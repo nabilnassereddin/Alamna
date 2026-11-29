@@ -84,8 +84,44 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .breath span{position:relative;font-family:Lalezar,serif;font-size:24px;color:#fff}
 @keyframes br{0%,100%{transform:scale(.55)}50%{transform:scale(1)}}
 .stage{animation:in .45s ease both}
+/* الظرف */
+.envbox{padding:26px 0 8px;text-align:center}
+.env{position:relative;width:min(300px,78vw);aspect-ratio:3/2;margin:120px auto 16px;perspective:900px}
+.env-back{position:absolute;inset:0;background:#e9bfb2;border-radius:10px}
+.env-letter{position:absolute;left:7%;right:7%;top:6%;height:88%;background:#fff8f5;border-radius:6px;z-index:1;padding:14px;transition:transform .9s .45s cubic-bezier(.3,1.2,.5,1);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.env-letter b{font:400 22px Lalezar,serif;color:#6b1d3e;display:block}
+.env-letter i{display:block;height:6px;border-radius:3px;background:#f1d6cf;margin:10px 0 0}
+.env-front{position:absolute;inset:0;z-index:2;background:#f7dcd2;border-radius:10px;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.env-flap{position:absolute;left:0;right:0;top:0;height:62%;z-index:3;background:#f0c7bb;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .55s ease,z-index 0s .3s}
+.env.open .env-flap{transform:rotateX(180deg);z-index:0}
+.env.open .env-letter{transform:translateY(-62%)}
+.env-seal{position:absolute;left:50%;top:58%;z-index:4;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#ff6b4a;border:0;display:grid;place-items:center;padding:0;box-shadow:0 4px 12px rgba(150,30,30,.35);animation:pulse 1.6s ease-in-out infinite;justify-content:center}
+.env.open .env-seal{opacity:0;pointer-events:none;transition:opacity .25s}
+@keyframes pulse{50%{transform:scale(1.12)}}
+/* قلوب */
+.hb{position:fixed;bottom:-50px;z-index:60;pointer-events:none;animation:hb var(--d) cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes hb{to{transform:translate(var(--x),-115vh) rotate(var(--r));opacity:0}}
+/* ختم الجواز */
+.stamp{position:relative}
+.pstamp{position:absolute;left:6px;top:6px;width:64px;height:64px;font-size:12px !important;border:3px double #c4313b;border-radius:50%;color:#c4313b;display:grid;place-items:center;text-align:center;font:400 13px/1.2 Lalezar,serif;transform:rotate(-14deg);opacity:.85;pointer-events:none;background:rgba(255,255,255,.35)}
+.stamping{animation:stampin .55s cubic-bezier(.2,1.5,.4,1) .35s both}
+@keyframes stampin{from{transform:scale(2.6) rotate(-35deg);opacity:0}to{transform:scale(1) rotate(-14deg);opacity:.85}}
+/* كرت الحك */
+.scr{position:relative;border-radius:18px;overflow:hidden;min-height:230px;margin:8px 0 16px;background:var(--tint);border:2px dashed var(--coral)}
+.scr-in{padding:28px 22px;display:grid;place-items:center;min-height:230px;text-align:center}
+.scr-in small{display:block;color:var(--coral);font-weight:600;font-size:14px}
+.scr-in strong{font-size:clamp(19px,4.8vw,22px);line-height:1.8}
+.scr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;transition:opacity .6s}
+/* الرسم */
+.pad{position:relative;width:100%;aspect-ratio:3/4;max-height:62vh;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fffaf6}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.sw{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.sw.on{box-shadow:0 0 0 3px var(--coral)}
+.sz{min-height:40px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--wine);font-size:15px}
+.sz.on{background:var(--btn);color:var(--btnink)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
+@media (prefers-reduced-motion:reduce){.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
 @media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -429,7 +465,50 @@ function dayNum(){
 }
 function hoursLeft(){ const t = new Date(); const m = new Date(t); m.setHours(24,0,0,0); return Math.max(1, Math.ceil((m - t) / 36e5)); }
 
-const TABS = [['letter','رسالة اليوم'],['wheel','عجلة الحظ'],['story','القصص'],['pass','جوازنا'],['calm','معصّبة؟']];
+const TABS = [['letter','رسالة اليوم'],['wheel','عجلة الحظ'],['scratch','كرت اليوم'],['story','القصص'],['pass','جوازنا'],['draw','ارسمي لي'],['calm','معصّبة؟']];
+const HEART_SVG = c => `<svg viewBox="-16 -16 32 26" width="100%" height="100%"><path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z" fill="${c}"/></svg>`;
+function hearts(n = 18){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols = ['#ff6b4a','#f07ea0','#c4313b','#ffb3c1','#9b3a62'];
+  for(let i = 0; i < n; i++){
+    const s = document.createElement('span'); const z = 16 + Math.random()*26;
+    s.className = 'hb'; s.innerHTML = HEART_SVG(cols[i % cols.length]);
+    s.style.cssText = `left:${Math.random()*92}vw;width:${z}px;height:${z}px;--d:${1.8+Math.random()*1.6}s;--x:${(Math.random()-.5)*120}px;--r:${(Math.random()-.5)*80}deg;animation-delay:${Math.random()*.5}s`;
+    document.body.appendChild(s); setTimeout(() => s.remove(), 4200);
+  }
+}
+const SCRATCH = [
+'كوبون: طلب واحد مني اليوم، بدون نقاش ولا سؤال.',
+'سر صغير: أول مرة سمعت ضحكتك، قلت بقلبي: هذي هي.',
+'الليلة مكالمة فيديو، وانتي تختارين الموضوع.',
+'كوبون: يوم كامل ما أقول فيه ولا كلمة باردة. (بحاول)',
+'لو كنتي جنبي الحين، كان سويت لك أحلى كوب شاي بحياتك.',
+'جائزة: فويس مني الليلة أقول فيه ليش أحبك، دقيقة كاملة.',
+'كوبون: اختاري فيلم، وأنا أشوفه بنفس الوقت معك، حتى لو ما يعجبني.',
+'تدرين وش أحلى شي اليوم؟ إنك فتحتي هالكرت.',
+'كوبون: توصيل حلا لين بابك، انتي اختاري المحل.',
+'سر: كل مرة تعصبين وأسكت، أكون أبتسم من داخل.',
+'جائزة: أغنية أرسلها لك الليلة، وأقول لك ليش اخترتها.',
+'كوبون: اعصبي علي ساعة كاملة، وأنا أوعدك ما أرد ببرود.',
+'لو المسافة بيننا خطوة، كان مشيتها ألف مرة باليوم.',
+'جائزة: رسالة طويلة مني الليلة، مو كلمتين.',
+'كوبون: انتي تختارين وجهتنا الأولى من الجواز، والقرار نهائي.',
+'اليوم بدون سبب: أحبك. بس كذا.',
+'جائزة: صورة مني الحين، وأنا أبتسم غصب.',
+'كوبون: مكالمة طويلة الليلة، بلا وقت ولا استعجال.',
+'سر: حافظ كل رسايلك القديمة، حتى اللي فيها زعل.',
+'جائزة: اسم دلع جديد، أختاره لك الليلة.',
+'كوبون: يوم كامل كلامك أوامر.',
+'لو تدرين كم مرة فكرت فيك اليوم، بتضحكين من كثرها.',
+'جائزة: أكتب لك عشر أشياء أحبها فيك، وأرسلها الليلة.',
+'كوبون: ورد يوصل لبيتك هالأسبوع.',
+'سر: اسمك محفوظ بجوالي بشي محد يعرفه غيري.',
+'جائزة: أحكي لك قصة قبل النوم بفويس، وانتي نامي على صوتي.',
+'كوبون: اعتذار مني على أي شي، حتى لو ما سويته.',
+'اليوم وعد: نتكلم عن بيتنا الليلة، وانتي ترسمين الصالة.',
+'جائزة: قائمة أغاني اسويها لك بس، اسمها باسمك.',
+'آخر كرت بالدورة: وكل يوم جديد، أحبك أكثر من اللي قبله.'
+];
 function header(){
   document.getElementById('hello').textContent = name ? `هلا ${name}` : 'عالمنا الصغير';
   const dayEl = document.getElementById('day');
@@ -447,6 +526,8 @@ function intro(){
     <p class="letter" style="font-size:19px">أدري إنك تطفشين كثير، وأدري إني ما أقدر أكون جنبك كل لحظة. فسويت لك هالمكان الصغير. كل ما طفشتي، افتحيه، وبتلقين فيه شي جديد مني. ما يخلص بسرعة، لأني ما أبي الطفش يلقى له مكان عندك.</p>
     <h3>وش فيه؟</h3>
     <div class="old"><b>رسالة اليوم</b>كل يوم رسالة جديدة مني، ستين يوم.</div>
+    <div class="old"><b>كرت اليوم</b>كرت تحكينه بإصبعك كل يوم، وتحته مفاجأة مني.</div>
+    <div class="old"><b>ارسمي لي</b>لوح رسم، ترسمين فيه أي شي وترسلينه لي.</div>
     <div class="old"><b>عجلة الحظ</b>لفة كل يوم: كلمة، أو ضحكة، أو شي نسويه سوا عن بعد، أو طلب أنا ملزوم فيه.</div>
     <div class="old"><b>القصص</b>حلقة جديدة كل يوم من يوميات بيتنا، ومغامرة لها ثمنطعش نهاية.</div>
     <div class="old"><b>جوازنا</b>واحد وعشرين بلد وعدتك فيهم، كل كم يوم ينفتح بلد ومعه رحلة أسبوع كامل لنا.</div>
@@ -465,8 +546,21 @@ function intro(){
 function showWelcome(){ const n = name; name = ''; header(); name = n; intro(); }
 
 /* ---------- رسالة اليوم ---------- */
+let openedL = store.get('n-opened', 0);
 function tLetter(){
   const d = dayNum(), n = Math.min(d, LETTERS.length);
+  if(openedL < n){
+    app.innerHTML = card(null, `<div class="envbox"><p class="kick">رسالة ${n} من ${LETTERS.length}</p><h2>وصلتك رسالة</h2>
+      <div class="env" id="env"><div class="env-back"></div><div class="env-letter"><b>إلى ${her()}</b><i></i><i style="width:80%"></i><i style="width:60%"></i></div><div class="env-front"></div><div class="env-flap"></div>
+      <button class="env-seal" id="seal" aria-label="افتحي الرسالة"><span style="width:30px;height:26px;display:block">${HEART_SVG('#fff')}</span></button></div>
+      <p style="color:var(--soft)">اضغطي على القلب وافتحيها</p></div>`);
+    document.getElementById('seal').addEventListener('click', () => {
+      document.getElementById('env').classList.add('open');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => { openedL = n; store.set('n-opened', n); tLetter(); hearts(14); }, reduce ? 50 : 1500);
+    });
+    return;
+  }
   const next = n < LETTERS.length ? `<p class="kick" style="margin-bottom:14px">الرسالة الجاية تنفتح بعد ${hoursLeft()} ساعة</p>` : '';
   const old = Array.from({length:n-1}, (_,i) => n-2-i).map(i => `<div class="old"><b>رسالة ${i+1}</b>${esc(LETTERS[i])}</div>`).join('');
   app.innerHTML = card('letter', `<p class="kick">رسالة ${n} من ${LETTERS.length}</p>
@@ -512,7 +606,7 @@ function doSpin(){
   store.set('n-spin', spin);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(() => {
-    document.getElementById('res').innerHTML = resultHtml(res);
+    document.getElementById('res').innerHTML = resultHtml(res); hearts(w.k === 'جائزة كبرى' ? 26 : 10);
     if(spin.extra || PREVIEW){ btn.disabled = false; btn.textContent = 'لفّي'; } else btn.textContent = 'ارجعي بكرة للفة الجاية';
   }, reduce ? 50 : 4300);
 }
@@ -540,7 +634,7 @@ function tStory(){
 }
 function go(id, push=true){
   const n = S[id]; if(push) hist.push(id);
-  if(n.end && !found.includes(id)){ found.push(id); store.set('n-found', found); }
+  if(n.end && !found.includes(id)){ found.push(id); store.set('n-found', found); setTimeout(() => hearts(20), 250); }
   const back = (hist.length > 1 ? `<button class="back" id="bk">→ ارجعي خطوة</button>` : '') + `<button class="back" id="hub" style="margin-inline-start:16px">القصص</button>`;
   const chips = `<div class="sec"><h3>النهايات اللي لقيتيها: ${found.length} من ${ENDS.length}</h3><div class="chips">${
     ENDS.map(k => found.includes(k) ? `<span class="chip on">${esc(S[k].end)}</span>` : `<span class="chip">؟</span>`).join('')}</div></div>`;
@@ -568,23 +662,28 @@ function go(id, push=true){
 /* ---------- جوازنا ---------- */
 const TRIPS = window.TRIPS || {};
 const EVERY = 3; // بلد جديد كل 3 أيام
-let trips = store.get('n-trips', {}), passView = null;
+let trips = store.get('n-trips', {}), passView = null, stamped = store.get('n-stamped', []);
 TRIPS['__series'] = SERIES;
 function tPass(){
   if(passView) return tTrip();
   const d = dayNum(), open = Math.min(PLACES.length, Math.floor((d-1)/EVERY)+1);
   const wait = k => k === 1 ? 'بكرة' : k === 2 ? 'بعد يومين' : `بعد ${k} أيام`;
+  let newStamp = false;
   const cards = PLACES.slice(0, Math.min(open + 1, PLACES.length)).map(([c,l],i) => {
     if(i >= open) return `<div class="stamp off"><b>ختم مقفول</b><span>ينفتح ${wait(i*EVERY + 1 - d)}</span></div>`;
     const tr = TRIPS[c], read = (trips[c] || []).length;
-    const btn = tr ? `<button class="choice" data-trip="${esc(c)}" style="margin-top:10px;min-height:44px;padding:8px 14px;font-size:15px;justify-content:center">${read === 0 ? 'ابدئي الرحلة' : read >= 7 ? 'رحلة مكتملة، اقريها ثاني' : `كملي الرحلة (${read} من 7)`}</button>` : `<span style="color:var(--soft);font-size:13px">الرحلة قيد الكتابة</span>`;
-    return `<div class="stamp on"><b>${esc(c)}</b><span>${esc(l)}</span>${btn}</div>`;
+    const btn = tr ? `<button class="choice" data-trip="${esc(c)}" style="margin-top:10px;min-height:44px;padding:8px 14px;font-size:15px;justify-content:center">${read === 0 ? 'ابدئي الرحلة' : read >= 7 ? 'اقريها ثاني' : `كملي الرحلة (${read} من 7)`}</button>` : `<span style="color:var(--soft);font-size:13px">الرحلة قيد الكتابة</span>`;
+    let st = '';
+    if(read >= 7){ const anim = !stamped.includes(c); if(anim){ stamped.push(c); store.set('n-stamped', stamped); newStamp = true; }
+      st = `<div class="pstamp ${anim ? 'stamping' : ''}">${esc(c)}<br>تمّت</div>`; }
+    return `<div class="stamp on"><b>${esc(c)}</b><span>${esc(l)}</span>${btn}${st}</div>`;
   }).join('') + (PLACES.length - open > 1 ? `<div class="stamp off wide" style="min-height:0"><span>وبعدها ${PLACES.length - open - 1} بلد ثاني، بلد جديد كل ${EVERY} أيام.</span></div>` : '');
   const last = open === PLACES.length
     ? `<div class="stamp on wide"><b>وكل مكان ثاني تبينه</b><span>أي بلد تحطين إصبعك عليه بالخريطة، بوديك. إلا تايلند، أدري، لا تعصبين.</span></div>` : '';
   app.innerHTML = card('plane', `<h2>جواز سفرنا</h2>
     <p>وعدتك نلف الدنيا. كل ${EVERY} أيام ينفتح بلد جديد، ومعه رحلة كاملة لنا الثنين: سبع أيام، وكل يوم فيه صبح وعصر وليل، واختياراتك تغير القصة.</p>
     <div class="sec"><h3>البلاد: ${open} من ${PLACES.length}</h3><div class="stamps">${cards}${last}</div></div>`);
+  if(newStamp) setTimeout(() => hearts(24), 700);
   app.querySelectorAll('[data-trip]').forEach(b => b.addEventListener('click', () => {
     const c = b.dataset.trip, read = trips[c] || [];
     passView = {c, day: read.length >= 7 ? 0 : read.length, picks: []}; render();
@@ -640,7 +739,8 @@ function tTrip(){
       : day < 6
       ? `<button class="choice go" id="nextDay">اليوم ${day+2}</button>`
       : `<div class="gift" style="border-style:solid"><small>وعد من نوني</small><strong>${esc(tr.promise)}</strong></div>
-         <a class="btn wa" href="${wa(`خلصت رحلتنا لـ${c} يا نوني. والوعد: ${tr.promise}`)}" target="_blank" rel="noopener">أرسلي الوعد لنوني</a>`;
+         <a class="btn wa" href="${wa(`خلصت رحلتنا لـ${c} يا نوني. والوعد: ${tr.promise}`)}" target="_blank" rel="noopener">أرسلي الوعد لنوني</a>
+         ${(trips[c] || []).length >= 7 ? `<button class="choice" id="seeStamp" style="justify-content:center;margin-top:10px">شوفي ختم ${esc(c)} على الجواز</button>` : ''}`;
   }
   app.innerHTML = `<nav class="tabs" style="padding-top:0">${pills}</nav>` + card(D.scene || tr.scene, `<button class="back" id="toPass">→ ${isS ? 'القصص' : 'الجواز'}</button>
     <p class="kick">${isS ? `${esc(tr.title)} · حلقة ${day+1}` : `${esc(c)} · اليوم ${day+1} من 7`}</p><h2>${esc(D.t)}</h2>
@@ -652,11 +752,13 @@ function tTrip(){
     if(k !== picks.length) return;
     picks.push(i);
     if(picks.length === 3 && !read.includes(day)){ trips[c] = read.concat(day); store.set('n-trips', trips); }
+    if(picks.length === 3) setTimeout(() => hearts((trips[c] || []).length >= tr.days.length && !isS ? 30 : 10), 300);
     render();
     const parts = app.querySelectorAll('.part'); const target = picks.length < 3 ? parts[picks.length] : document.getElementById('nextDay') || app.querySelector('.wa');
     if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
   }));
   const on = app.querySelector('[data-day].on'); if(on) on.scrollIntoView({inline:'center', block:'nearest'});
+  const ss = document.getElementById('seeStamp'); if(ss) ss.addEventListener('click', () => { passView = null; tab = 'pass'; render(); window.scrollTo({top:0}); });
   const nx = document.getElementById('nextDay');
   if(nx) nx.addEventListener('click', () => { passView = {c, day: day+1, picks:[]}; render(); window.scrollTo({top:0, behavior:'smooth'}); });
 }
@@ -675,10 +777,99 @@ function tCalm(){
   });
 }
 
+/* ---------- كرت اليوم ---------- */
+function tScratch(){
+  const d = dayNum(), i = (d - 1) % SCRATCH.length, done = store.get('n-scr', 0) === d && !PREVIEW;
+  app.innerHTML = card(null, `<h2>كرت اليوم</h2><p>حكّي بإصبعك، وشوفي وش مخبي لك نوني اليوم. كرت جديد كل يوم.</p>
+    <div class="scr" id="scr"><div class="scr-in"><div><small>من نوني</small><strong>${esc(SCRATCH[i])}</strong></div></div>${done ? '' : '<canvas id="sc"></canvas>'}</div>
+    <div id="scrAfter">${done ? scrAfter(i) : ''}</div>`);
+  if(done) return;
+  const cv = document.getElementById('sc'), box = document.getElementById('scr'), ctx = cv.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1); let W, H, gone = false, moves = 0;
+  const paint = () => {
+    W = cv.width = box.clientWidth * dpr; H = cv.height = box.clientHeight * dpr;
+    const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#ff6b4a'); g.addColorStop(1, '#9b3a62');
+    ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.18)';
+    for(let k = 0; k < 26; k++){ const x = (k * 97 % 100) / 100 * W, y = (k * 61 % 100) / 100 * H, s = (8 + k % 4 * 4) * dpr;
+      ctx.beginPath(); ctx.moveTo(x, y + s * .5); ctx.bezierCurveTo(x - s, y - s * .3, x - s * .4, y - s, x, y - s * .4); ctx.bezierCurveTo(x + s * .4, y - s, x + s, y - s * .3, x, y + s * .5); ctx.fill(); }
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = `${26 * dpr}px Lalezar, serif`; ctx.fillText('حكّي هنا', W / 2, H / 2);
+    ctx.font = `${15 * dpr}px "IBM Plex Sans Arabic", sans-serif`; ctx.fillText('بإصبعك', W / 2, H / 2 + 30 * dpr);
+  };
+  paint();
+  const scratch = e => {
+    if(gone) return; const r = cv.getBoundingClientRect();
+    const x = (e.clientX - r.left) * dpr, y = (e.clientY - r.top) * dpr;
+    ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(x, y, 24 * dpr, 0, Math.PI * 2); ctx.fill();
+    if(++moves % 12 === 0){
+      const data = ctx.getImageData(0, 0, W, H).data; let clear = 0, tot = 0;
+      for(let k = 3; k < data.length; k += 4 * 40){ tot++; if(data[k] === 0) clear++; }
+      if(clear / tot > .5){ gone = true; cv.style.opacity = 0; setTimeout(() => cv.remove(), 600);
+        store.set('n-scr', d); hearts(18); document.getElementById('scrAfter').innerHTML = scrAfter(i); }
+    }
+  };
+  let down = false;
+  cv.addEventListener('pointerdown', e => { down = true; cv.setPointerCapture(e.pointerId); scratch(e); });
+  cv.addEventListener('pointermove', e => { if(down) scratch(e); });
+  cv.addEventListener('pointerup', () => down = false); cv.addEventListener('pointercancel', () => down = false);
+}
+function scrAfter(i){
+  return `<a class="btn wa stage" href="${wa(`طلع لي بكرت اليوم: ${SCRATCH[i]}`)}" target="_blank" rel="noopener">أرسلي الكرت لنوني</a>
+    <p class="kick" style="margin-top:12px">الكرت الجاي بعد ${hoursLeft()} ساعة</p>`;
+}
+
+/* ---------- ارسمي لي ---------- */
+let strokes = [];
+function tDraw(){
+  const COLS = ['#3a0f24','#ff6b4a','#f07ea0','#c4313b','#f7c948','#4f8fd6','#3f7a4a','#ffffff'];
+  let col = COLS[0], size = 6;
+  app.innerHTML = card(null, `<h2>ارسمي لي</h2><p>ارسمي أي شي: وجهك وانتي معصبة، بيتنا، أو قلب معوج. وبعدين أرسليه لي.</p>
+    <div class="tools">${COLS.map((c,i) => `<button class="sw ${i?'':'on'}" data-c="${c}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>
+    <div class="tools"><button class="sz" data-s="3">رفيع</button><button class="sz on" data-s="6">وسط</button><button class="sz" data-s="14">عريض</button>
+      <button class="sz" id="undo">↶ تراجع</button><button class="sz" id="clr">امسحي الكل</button></div>
+    <div class="pad" id="pad"><canvas id="dc"></canvas></div>
+    <button class="choice" id="send" style="justify-content:center;margin-top:14px">أرسلي الرسمة لنوني</button>
+    <p id="sendNote" style="color:var(--soft);font-size:14px;margin-top:8px"></p>`);
+  const cv = document.getElementById('dc'), pad = document.getElementById('pad'), ctx = cv.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const redraw = () => {
+    cv.width = pad.clientWidth * dpr; cv.height = pad.clientHeight * dpr;
+    ctx.fillStyle = '#fffaf6'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.lineCap = ctx.lineJoin = 'round';
+    for(const s of strokes){ ctx.strokeStyle = s.c; ctx.lineWidth = s.w * dpr; ctx.beginPath();
+      s.p.forEach(([x,y],k) => { const X = x * cv.width, Y = y * cv.height; k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+      if(s.p.length === 1){ ctx.lineTo(s.p[0][0] * cv.width + .1, s.p[0][1] * cv.height); } ctx.stroke(); }
+  };
+  redraw();
+  const ro = new ResizeObserver(redraw); ro.observe(pad);
+  let cur = null;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); cur = {c:col, w:size, p:[pt(e)]}; strokes.push(cur); redraw(); });
+  cv.addEventListener('pointermove', e => { if(!cur) return; cur.p.push(pt(e)); const n = cur.p.length;
+    ctx.strokeStyle = cur.c; ctx.lineWidth = cur.w * dpr; ctx.beginPath();
+    ctx.moveTo(cur.p[n-2][0] * cv.width, cur.p[n-2][1] * cv.height); ctx.lineTo(cur.p[n-1][0] * cv.width, cur.p[n-1][1] * cv.height); ctx.stroke(); });
+  const end = () => cur = null; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  app.querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => { col = b.dataset.c; app.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b)); }));
+  app.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { size = +b.dataset.s; app.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b)); }));
+  document.getElementById('undo').addEventListener('click', () => { strokes.pop(); redraw(); });
+  document.getElementById('clr').addEventListener('click', () => { strokes = []; redraw(); });
+  document.getElementById('send').addEventListener('click', async () => {
+    const note = document.getElementById('sendNote');
+    if(!strokes.length){ note.textContent = 'ارسمي شي أول.'; return; }
+    const url = cv.toDataURL('image/png'), bin = atob(url.split(',')[1]), arr = new Uint8Array(bin.length);
+    for(let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+    const file = new File([arr], 'rasma-l-noni.png', {type:'image/png'});
+    try{
+      if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text:'رسمة لك يا نوني'}); note.textContent = 'اختاري نوني من القائمة وأرسليها.'; hearts(12); return; }
+    }catch(e){ if(e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = url; a.download = 'rasma-l-noni.png'; document.body.appendChild(a); a.click(); a.remove();
+    note.textContent = 'انحفظت الرسمة بجوالك. أرسليها لنوني على الواتساب من الصور.';
+  });
+}
+
 function render(){
   header();
   if(!name) return intro();
-  ({letter:tLetter, wheel:tWheel, story:tStory, pass:tPass, calm:tCalm})[tab]();
+  ({letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, calm:tCalm})[tab]();
 }
 render();
 }
