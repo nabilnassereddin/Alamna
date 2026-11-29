@@ -101,7 +101,7 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 /* قلوب */
 .secret{position:fixed;inset:0;z-index:70;background:rgba(20,5,14,.72);display:grid;place-items:center;padding:20px;overflow-y:auto;animation:in .4s ease both}
 .secret .card{max-width:420px;width:100%}
-#hello{cursor:default;user-select:none;-webkit-user-select:none}
+#hello{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .hb{position:fixed;bottom:-50px;z-index:60;pointer-events:none;animation:hb var(--d) cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes hb{to{transform:translate(var(--x),-115vh) rotate(var(--r));opacity:0}}
 /* ختم الجواز */
@@ -963,8 +963,8 @@ function render(){
   ({letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, calm:tCalm, backup:tBackup})[tab]();
 }
 let taps = 0, tapT = 0;
-document.getElementById('hello').addEventListener('click', () => {
-  const now = Date.now(); taps = now - tapT < 1200 ? taps + 1 : 1; tapT = now;
+document.getElementById('hello').addEventListener('pointerup', () => {
+  const now = Date.now(); taps = now - tapT < 1500 ? taps + 1 : 1; tapT = now;
   if(taps < 5 || !name) return; taps = 0;
   const o = document.createElement('div'); o.className = 'secret';
   o.innerHTML = card('letter', `<p class="kick">لقيتي السر</p><h2>ما توقعت تلقينه</h2>
