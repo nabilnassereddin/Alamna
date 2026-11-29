@@ -170,6 +170,40 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .bh svg{width:100%;height:100%;overflow:visible}
 .bh.hold{animation:beat .55s ease-in-out infinite}
 @keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.12)}50%{transform:scale(.98)}70%{transform:scale(1.08)}}
+.vnpic{border-radius:18px;overflow:hidden;margin:6px 0 4px;position:relative}
+.tod{position:absolute;inset:0;pointer-events:none;transition:background 1.2s}
+.tod.m{background:linear-gradient(rgba(255,214,170,.18),rgba(255,180,150,0))}
+.tod.af{background:linear-gradient(rgba(255,160,60,.22),rgba(255,120,60,.12))}
+.tod.n{background:linear-gradient(rgba(10,10,60,.55),rgba(30,10,50,.45))}
+.todl{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.35);color:#fff;font-size:13px;padding:3px 12px;border-radius:999px;pointer-events:none}
+.hint{font-size:13px;color:var(--soft);margin:0 0 6px;text-align:center}
+.hot{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 60%);border:0;min-height:0;padding:0;animation:tw 2.4s ease-in-out infinite;cursor:pointer}
+.hot.seen{animation:none;background:none}
+.hotmsg{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(255,248,245,.95);color:#3a0f24;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.6;animation:in .3s ease both;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.hotmsg small{display:block;color:#c4313b;font-weight:600;font-size:12px}
+.vn{min-height:120px;cursor:pointer}
+.ln{margin:0 0 10px;font-size:17.5px;line-height:1.9}
+.bub{max-width:84%;padding:10px 14px;border-radius:18px;margin:0 0 10px;font-size:17px;line-height:1.75}
+.bub small{display:block;font-size:12px;font-weight:600;opacity:.75}
+.bub.her{background:var(--tint);border:1px solid var(--line);margin-inline-start:0;margin-inline-end:auto;border-start-start-radius:6px}
+.bub.him{background:var(--btn);color:var(--btnink);margin-inline-start:auto;border-start-end-radius:6px}
+.vnin{animation:in .35s ease both}
+.vnq p{font-weight:600;color:var(--wine);margin:6px 0 8px}
+.ccard{background:var(--card);border:2px solid var(--line);color:var(--ink);width:100%;justify-content:flex-start}
+.ccard.on{border-color:var(--coral);background:var(--tint)}.ccard:disabled{opacity:.55}.ccard.on:disabled{opacity:1}
+.vnbar{position:sticky;bottom:10px;display:flex;gap:8px;margin-top:8px;z-index:5}
+.vnbar .choice{flex:1;box-shadow:0 8px 20px -8px rgba(0,0,0,.4)}
+.pols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pol{background:#fff;padding:8px 8px 12px;border-radius:4px;box-shadow:0 8px 20px -10px rgba(0,0,0,.45);transform:rotate(var(--r));color:#3a0f24}
+.pol .pic{border-radius:2px}
+.pol b{display:block;font:400 15px Lalezar,serif;margin-top:8px}
+.pol span{display:block;font-size:12px;line-height:1.5;color:#7a4a5c}
+.polwrap{max-width:240px;margin:16px auto;text-align:center}
+.polwrap .pol{animation:polin .7s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes polin{from{transform:translateY(30px) rotate(-12deg);opacity:0}to{transform:rotate(var(--r));opacity:1}}
+.wmap{position:relative;border-radius:18px;overflow:hidden;background:#cfe6f2;border:1px solid var(--line);margin:8px 0 6px}
+.wmap svg{display:block;width:100%;height:auto}
+.wpin{cursor:pointer}
 .hb{position:fixed;bottom:-50px;z-index:60;pointer-events:none;animation:hb var(--d) cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes hb{to{transform:translate(var(--x),-115vh) rotate(var(--r));opacity:0}}
 /* ختم الجواز */
@@ -707,8 +741,13 @@ function tStory(){
     <p>القصة اللي بديتي فيها. لها ${ENDS.length} نهاية، وكل نهاية فيها وعد من نوني.</p>
     <button class="choice go" id="adv">${found.length ? 'كملي المغامرة' : 'ابدئي المغامرة'}</button>
     <div class="sec"><h3>النهايات: ${found.length} من ${ENDS.length}</h3><div class="chips">${ENDS.map(k => found.includes(k) ? `<span class="chip on">${esc(S[k].end)}</span>` : `<span class="chip">؟</span>`).join('')}</div></div>`) + `</div>`;
-  app.querySelectorAll('[data-ep]').forEach(b => b.addEventListener('click', () => { passView = {c:'__series', day:+b.dataset.ep, picks:[]}; render(); window.scrollTo({top:0}); }));
+  app.querySelectorAll('[data-ep]').forEach(b => b.addEventListener('click', () => { passView = {c:'__series', day:+b.dataset.ep}; render(); window.scrollTo({top:0}); }));
   document.getElementById('adv').addEventListener('click', () => { advOpen = true; hist = ['start']; render(); });
+}
+function linesHtml(t){
+  return `<div class="vn" style="cursor:default">${toLines(String(t).replace(/\{n\}/g, name || 'حبيبتي')).map((l,i) => l.w === 'n'
+    ? `<p class="ln vnin" style="animation-delay:${i*.25}s">${esc(l.t)}</p>`
+    : `<div class="bub ${l.w} vnin" style="animation-delay:${i*.25}s"><small>${l.w === 'her' ? her() : 'نوني'}</small>${esc(l.t)}</div>`).join('')}</div>`;
 }
 function go(id, push=true){
   const n = S[id]; if(push) hist.push(id);
@@ -717,12 +756,12 @@ function go(id, push=true){
   const chips = `<div class="sec"><h3>النهايات اللي لقيتيها: ${found.length} من ${ENDS.length}</h3><div class="chips">${
     ENDS.map(k => found.includes(k) ? `<span class="chip on">${esc(S[k].end)}</span>` : `<span class="chip">؟</span>`).join('')}</div></div>`;
   if(!n.end){
-    app.innerHTML = card(n.scene, `${back}<h2>${fill(n.t)}</h2><p>${fill(n.p)}</p>
+    app.innerHTML = card(n.scene, `${back}<h2>${fill(n.t)}</h2>${linesHtml(n.p)}
       <div class="choices">${n.c.map(([l,to]) => `<button class="choice go" data-to="${to}">${fill(l)}</button>`).join('')}</div>`) + chips;
   } else {
     const all = found.length === ENDS.length;
     app.innerHTML = card(n.scene, `${back}<p class="kick">النهاية ${ENDS.indexOf(id)+1} من ${ENDS.length}</p>
-      <h2>${esc(n.end)}</h2><p>${fill(n.p)}</p>
+      <h2>${esc(n.end)}</h2>${linesHtml(n.p)}
       <div class="gift"><small>وعد من نوني</small><strong>${esc(n.g)}</strong></div>
       ${all ? `<div class="gift" style="border-style:solid"><small>لقيتي كل النهايات</small><strong>خلصتي كل الطرق، وكلها كانت توديك لي. أرسلي لنوني هالشاشة، عنده لك شي.</strong></div>` : ''}
       <a class="btn wa" href="${wa(`وصلت لنهاية «${n.end}» بالمغامرة. والوعد: ${n.g}`)}" target="_blank" rel="noopener">أرسلي الوعد لنوني</a>
@@ -733,8 +772,37 @@ function go(id, push=true){
   const bk = document.getElementById('bk');
   if(bk) bk.addEventListener('click', () => { hist.pop(); go(hist[hist.length-1], false); });
   document.getElementById('hub').addEventListener('click', () => { advOpen = false; render(); });
+  addHot(app.querySelector('.pic'), n.scene);
   app.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', () => go(b.dataset.to)));
   window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- خريطة العالم ---------- */
+const GEO = {'اليابان':[139,36],'بريطانيا':[-1,52],'إيطاليا':[12,42],'فرنسا':[2,47],'سويسرا':[8,46.5],'إسبانيا':[-4,40],'اليونان':[22,38],'تركيا':[32,39],'النمسا':[14,47.5],'النرويج':[10,61],'أيسلندا':[-19,65],'كوريا':[127,37],'المالديف':[73,3],'كندا':[-100,57],'أمريكا':[-98,39],'هولندا':[5,52.3],'التشيك':[15,50],'البرتغال':[-8,39.5],'المغرب':[-7,32],'الأردن':[36,31],'نيوزيلندا':[174,-41]};
+const LAND = [
+ [[-168,66],[-140,70],[-95,75],[-70,62],[-55,52],[-66,45],[-81,25],[-97,26],[-105,20],[-90,15],[-83,9],[-80,8],[-92,15],[-105,22],[-117,32],[-124,40],[-124,48],[-135,58],[-150,60],[-165,62]],
+ [[-55,82],[-25,82],[-20,70],[-42,60],[-55,68]],
+ [[-80,8],[-60,10],[-35,-6],[-40,-22],[-58,-38],[-68,-55],[-75,-45],[-71,-18],[-81,-5]],
+ [[-10,36],[-9,43],[-2,44],[-5,48],[3,51],[8,54],[5,58],[10,63],[20,70],[30,70],[40,66],[30,60],[28,45],[26,40],[22,37],[15,38],[12,44],[8,44],[3,43],[-5,36]],
+ [[-6,50],[2,51],[-2,56],[-6,58],[-5,54]],[[-24,64],[-13,64],[-15,66.5],[-22,66.5]],
+ [[-17,21],[-6,36],[10,37],[32,31],[43,12],[51,12],[40,-15],[32,-28],[20,-35],[12,-17],[9,4],[-8,5],[-17,14]],
+ [[28,45],[40,66],[60,70],[90,76],[130,72],[180,68],[170,60],[140,52],[135,35],[122,30],[120,22],[108,12],[103,1],[98,10],[92,22],[80,8],[72,20],[58,25],[56,22],[52,16],[43,12],[35,30],[36,36],[28,40]],
+ [[130,31],[140,35],[142,45],[140,41],[131,34]],[[114,-22],[130,-12],[142,-11],[153,-25],[150,-37],[140,-38],[115,-34]],
+ [[172,-35],[178,-38],[174,-41],[167,-46],[170,-46],[174,-41]]
+];
+const XY = ([lo, la]) => [lo + 180, 90 - la];
+function worldMap(open){
+  const home = XY([50,26]);
+  const land = LAND.map(poly => `<path d="M${poly.map(pt => XY(pt).join(' ')).join('L')}Z"/>`).join('');
+  let arcs = '', pins = '';
+  PLACES.forEach(([c], i) => {
+    const g = GEO[c]; if(!g) return; const [x, y] = XY(g), done = (trips[c] || []).length >= 7, un = i < open;
+    if(done){ const mx = (x + home[0]) / 2, my = Math.min(y, home[1]) - 18; arcs += `<path d="M${home[0]} ${home[1]}Q${mx} ${my} ${x} ${y}" fill="none" stroke="#ff6b4a" stroke-width=".8" stroke-dasharray="2 2"/>`; }
+    pins += `<g class="wpin" data-pin="${i}"><circle cx="${x}" cy="${y}" r="${done ? 3.2 : un ? 2.6 : 1.4}" fill="${done ? '#ff6b4a' : un ? '#fff' : '#9aa9b3'}" stroke="${un ? '#c4313b' : 'none'}" stroke-width=".9"/>${done ? `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#ff6b4a" stroke-width=".6" class="tw"/>` : ''}<circle cx="${x}" cy="${y}" r="7" fill="transparent"/></g>`;
+  });
+  return `<div class="wmap"><svg viewBox="0 12 360 135" aria-label="خريطة رحلاتنا"><rect x="0" y="0" width="360" height="180" fill="#cfe6f2"/><g fill="#f4e3d7" stroke="#e7cdbd" stroke-width=".5">${land}</g>${arcs}
+    <g><circle cx="${home[0]}" cy="${home[1]}" r="3" fill="#6b1d3e"/><text x="${home[0]+4}" y="${home[1]+8}" font-size="6" fill="#6b1d3e" font-family="IBM Plex Sans Arabic,sans-serif">احنا</text></g>${pins}</svg></div>
+    <p id="pinInfo" style="min-height:26px;margin:0 0 8px;font-size:15px;color:var(--soft);text-align:center">اضغطي على أي نقطة بالخريطة</p>`;
 }
 
 /* ---------- جوازنا ---------- */
@@ -758,13 +826,20 @@ function tPass(){
   }).join('') + (PLACES.length - open > 1 ? `<div class="stamp off wide" style="min-height:0"><span>وبعدها ${PLACES.length - open - 1} بلد ثاني، بلد جديد كل ${EVERY} أيام.</span></div>` : '');
   const last = open === PLACES.length
     ? `<div class="stamp on wide"><b>وكل مكان ثاني تبينه</b><span>أي بلد تحطين إصبعك عليه بالخريطة، بوديك. إلا تايلند، أدري، لا تعصبين.</span></div>` : '';
-  app.innerHTML = card('plane', `<h2>جواز سفرنا</h2>
+  app.innerHTML = card(null, `<h2>جواز سفرنا</h2>${worldMap(open)}
+    <button class="choice go" id="toAlbum" style="margin-bottom:6px">ألبوم صورنا <span style="font-size:14px;opacity:.8">${album.length} صورة</span></button>
     <p>وعدتك نلف الدنيا. كل ${EVERY} أيام ينفتح بلد جديد، ومعه رحلة كاملة لنا الثنين: سبع أيام، وكل يوم فيه صبح وعصر وليل، واختياراتك تغير القصة.</p>
     <div class="sec"><h3>البلاد: ${open} من ${PLACES.length}</h3><div class="stamps">${cards}${last}</div></div>`);
   if(newStamp) setTimeout(() => hearts(24), 700);
+  document.getElementById('toAlbum').addEventListener('click', () => { passView = {album:true}; render(); window.scrollTo({top:0}); });
+  app.querySelectorAll('[data-pin]').forEach(g => g.addEventListener('click', () => {
+    const i = +g.dataset.pin, [c] = PLACES[i], un = i < open, r = (trips[c] || []).length, info = document.getElementById('pinInfo');
+    info.innerHTML = un ? `<b style="color:var(--wine)">${esc(c)}</b> · ${r >= 7 ? 'رحلة مكتملة' : r ? `قريتي ${r} من 7` : 'مفتوحة'} ${TRIPS[c] ? `<a href="#" id="pinGo" style="color:var(--coral)">افتحيها</a>` : ''}` : `<b>${esc(c)}</b> · تنفتح بعدين`;
+    const pg = document.getElementById('pinGo'); if(pg) pg.addEventListener('click', e => { e.preventDefault(); passView = {c, day: r >= 7 ? 0 : r}; render(); window.scrollTo({top:0}); });
+  }));
   app.querySelectorAll('[data-trip]').forEach(b => b.addEventListener('click', () => {
     const c = b.dataset.trip, read = trips[c] || [];
-    passView = {c, day: read.length >= 7 ? 0 : read.length, picks: []}; render();
+    passView = {c, day: read.length >= 7 ? 0 : read.length}; render();
   }));
 }
 const DAYCALM = [
@@ -794,51 +869,152 @@ function tCalmTrip(c){
   setTimeout(() => { const r = document.getElementById('ready'); if(r) r.style.visibility = 'visible'; }, 10000);
   document.getElementById('ready').addEventListener('click', () => { clearInterval(window._bt); calmSeen[c] = 1; store.set('n-calm', calmSeen); render(); });
 }
+/* ---------- محرك القصص (زي اللعبة) ---------- */
+function toLines(text){
+  const out = [], t = String(text).replace(/[«»]/g, '');
+  const parts = t.split(/(قلتي:|قلت:|قال نوني:|قال لك نوني:|قال لنوني:)/);
+  const narr = s => s.split(/(?<=[.!؟])\s+/).map(x => x.trim()).filter(Boolean).forEach(x => out.push({w:'n', t:x}));
+  narr(parts[0] || '');
+  for(let i = 1; i < parts.length; i += 2){
+    const who = parts[i] === 'قلتي:' ? 'her' : parts[i] === 'قال لنوني:' ? 'n' : 'him';
+    const rest = (parts[i+1] || '').trim(), m = rest.match(/^(.+?[.!؟])(\s+|$)([\s\S]*)$/);
+    const say = m ? m[1] : rest, after = m ? m[3] : '';
+    if(who === 'n') out.push({w:'n', t:'قال لنوني: ' + say}); else out.push({w:who, t:say});
+    narr(after);
+  }
+  return out;
+}
+function lineEl(l){
+  const d = document.createElement('div');
+  if(l.w === 'n'){ d.className = 'ln vnin'; d.textContent = l.t; }
+  else { d.className = `bub ${l.w} vnin`; d.innerHTML = `<small>${l.w === 'her' ? her() : 'نوني'}</small>`; d.append(document.createTextNode(l.t)); }
+  return d;
+}
+const TOD = ['m','af','n'];
+/* أشياء مخبية بالرسمات */
+const HOT = {
+ sakura:[[90,70,45,'الشجرة','الساكورا تزهر أسبوعين بس بالسنة. وأنا أزهر كل ما شفتك.'],[240,205,22,'احنا','هذولا احنا. انتي اللي على اليمين، وتضحكين أكيد.']],
+ rain:[[202,160,24,'المظلة','مظلة وحدة، ومايلها عليك كلها. مثل كل مرة.'],[307,70,16,'الساعة','الساعة هذي تدق، وأنا قلبي يدق أسرع.']],
+ paris:[[200,110,30,'البرج','يلمع كل ساعة. وانتي تلمعين كل ثانية.']],
+ santorini:[[90,150,30,'الشمس','أشهر غروب بالدنيا، وأنا كنت أطالعك.'],[322,118,18,'القبة','زرقا مثل السما، ومثل هدوئي معك.']],
+ aurora:[[200,95,50,'الشفق','السما ترقص. ويقولون الشفق أرواح فرحانة.'],[318,210,18,'البيت','بيت صغير بالثلج، يكفينا.']],
+ balloons:[[250,80,28,'البالون','طرنا، وما خفتي، لأنك ماسكة يدي.'],[70,70,24,'بالون ثاني','هذا بالون أحمر، مثل خدك لما تستحين.']],
+ colors:[[330,50,24,'الشمس','شمس إيطاليا دافية، بس انتي أدفى.'],[180,226,26,'القارب','نركبه سوا، وأنا أجدف.']],
+ tulips:[[300,100,34,'الطاحونة','تدور مع الهوا، وأنا أدور حولك.']],
+ desert:[[250,196,24,'الجمل','هذا مبروك. يحبك بس يحب يخوفك.'],[300,150,26,'الشمس','غروب الصحرا، مثل البر عندنا.']],
+ snow:[[270,205,22,'البيت','فيه مدفأة، وانتي ملفوفة بحرامين.'],[210,60,30,'الجبل','ثابت وهادي، يذكرني فيني.']],
+ sea:[[200,150,30,'الشمس','تنزل بالبحر كأنها تسبح.'],[278,218,20,'احنا','احنا على الرمل، والموج يكتب أسامينا.']],
+ seaNight:[[300,58,24,'القمر','القمر شاهد على كل كلمة قلتها لك.'],[214,220,16,'الفانوس','فانوس صغير، يكفي يضوي لنا الثنين.']],
+ boat:[[90,60,24,'القمر','طالعي القمر، ونسيتي ليش عصبتي.'],[205,208,30,'القارب','المكينة طفت. عادي، كذا تصير مع القباطنة.']],
+ island:[[304,114,20,'الضو','ضو الصياد. الضو اللي أنقذنا.']],
+ plane:[[200,96,34,'الطيارة','رايحين لأي مكان تبينه. إلا تايلند.']],
+ home:[[320,72,24,'القمر','من شباك بيتنا. كل ليلة نطالعه سوا.'],[70,80,22,'الأباجورة','ضو خفيف، وريحة قهوة، وانتي.']],
+ door:[[201,120,30,'الباب','افتحي الباب، الكنافة تبرد.'],[300,180,20,'الكنافة','حارة، والقطعة الأكبر لك.']],
+ letter:[[200,150,40,'الظرف','كل رسالة فيه، انكتبت وأنا أبتسم.']],
+ village:[[245,158,20,'الشباك','ضو بيت الختيارة. والمقلوبة عالنار.']],
+ calm:[[200,130,24,'القلب','بين النار والموية، قلب واحد.']],
+ citynight:[[200,140,40,'المدينة','مدينة ما تنام، وأنا ما أنام وأنا أفكر فيك.']]
+};
+function addHot(pic, scene){
+  const hs = HOT[scene]; if(!hs || !pic) return;
+  const seen = store.get('n-hot', []);
+  hs.forEach(([x,y,r,name,line], i) => {
+    const id = scene + i, b = document.createElement('button');
+    b.className = 'hot' + (seen.includes(id) ? ' seen' : ''); b.setAttribute('aria-label', name);
+    b.style.cssText = `left:${(x - r) / 4}%;top:${(y - r) / 2.6}%;width:${r / 2}%;height:${r / 1.3}%`;
+    b.addEventListener('click', ev => { ev.stopPropagation();
+      const old = pic.querySelector('.hotmsg'); if(old) old.remove();
+      const m = document.createElement('div'); m.className = 'hotmsg'; m.innerHTML = `<small>${esc(name)}</small>`; m.append(document.createTextNode(line)); pic.appendChild(m);
+      setTimeout(() => m.remove(), 4200);
+      if(!seen.includes(id)){ seen.push(id); store.set('n-hot', seen); b.classList.add('seen'); hearts(6); }
+    });
+    pic.appendChild(b);
+  });
+}
+/* ألبوم البولارويد */
+let album = store.get('n-album', []);
+function polaroid(a, tilt){ return `<div class="pol" style="--r:${tilt}deg"><div class="pic">${svg(a.s)}</div><b>${esc(a.c)} · ${esc(a.t)}</b><span>${esc(a.l)}</span></div>`; }
+function tAlbum(){
+  const groups = {}; album.forEach(a => (groups[a.c] = groups[a.c] || []).push(a));
+  const keys = Object.keys(groups);
+  app.innerHTML = card(null, `<button class="back" id="toPass2">→ الجواز</button><h2>ألبوم صورنا</h2><p>كل يوم تخلصينه برحلة، تنحفظ له صورة هنا.</p>
+    ${keys.length ? keys.map(k => `<h3 style="margin-top:18px">${esc(k)}</h3><div class="pols">${groups[k].sort((x,y) => x.d - y.d).map((a,i) => polaroid(a, (i % 2 ? 2.5 : -2.5))).join('')}</div>`).join('') : '<div class="gift"><strong>الألبوم فاضي للحين. خلصي أول يوم برحلة، وتطلع أول صورة.</strong></div>'}`);
+  document.getElementById('toPass2').addEventListener('click', () => { passView = null; render(); });
+}
 function tTrip(){
+  if(passView.album) return tAlbum();
   const {c, day} = passView, tr = TRIPS[c], isS = c === '__series';
   if(!isS && !calmSeen[c] && !PREVIEW) return tCalmTrip(c);
   const nDays = isS ? Math.min(dayNum(), tr.days.length) : tr.days.length, unit = isS ? 'حلقة' : 'يوم';
-  const D = tr.days[day], read = trips[c] || [], picks = passView.picks;
+  const D = tr.days[day], read = trips[c] || [], picks = [], scene = D.scene || tr.scene;
   const pills = tr.days.slice(0, nDays).map((x,i) => `<button data-day="${i}" class="${i===day?'on':''}">${unit} ${i+1}${read.includes(i)?' ✓':''}</button>`).join('');
-  let body = '';
-  for(let k = 0; k < 3; k++){
-    if(k > picks.length) break;
-    const [key, label] = PARTS[k], P = D[key], ch = picks[k];
-    const lead = P.v ? fill(P.v[picks[k-1]]) + ' ' : '';
-    body += `<div class="part stage"><p class="kick">${label}</p><p>${lead}${fill(P.p)}</p>
-      <p style="font-weight:600;color:var(--wine)">${fill(P.q)}</p>
-      <div class="choices">${P.a.map(([l],i) => `<button class="${ch===i?'choice':'ghost'}" data-pick="${k}-${i}" ${ch!==undefined?'disabled':''} style="justify-content:flex-start">${fill(l)}</button>`).join('')}</div>
-      ${ch !== undefined ? `<div class="gift" style="margin-top:14px"><small>${esc(P.a[ch][0])}</small><strong>${fill(P.a[ch][1])}</strong></div>` : ''}</div>`;
-  }
-  if(picks.length === 3){
-    body += `<p class="letter stage" style="font-size:19px">${fill(D.e)}</p>`;
-    body += isS
+  app.innerHTML = `<nav class="tabs" style="padding-top:0">${pills}</nav>` + card(null, `<button class="back" id="toPass">→ ${isS ? 'القصص' : 'الجواز'}</button>
+    <p class="kick">${isS ? `${esc(tr.title)} · حلقة ${day+1}` : `${esc(c)} · اليوم ${day+1} من 7`}</p><h2>${esc(D.t)}</h2>
+    <p class="calmline">${esc(isS ? 'خذي نفس، وتخيلي إن هذا بيتنا، وإن الحين يومنا.' : DAYCALM[day])}</p>
+    <div class="pic vnpic" id="vnPic">${svg(scene)}<div class="tod m" id="tod"></div><span class="todl" id="todl">الصبح</span></div>
+    <p class="hint">في أشياء مخبية بالرسمة، اضغطي عليها</p>
+    <div id="vn" class="vn"></div>
+    <div class="vnbar" id="vnBar"><button class="choice" id="vnNext" style="justify-content:center">كملي</button><button class="ghost" id="vnAll" style="width:auto;padding:0 16px">اعرضي الكل</button></div>`);
+  const pic = document.getElementById('vnPic'), vn = document.getElementById('vn'), bar = document.getElementById('vnBar');
+  addHot(pic, scene);
+  let k = 0, queue = [], phase = 'lines', instant = false, asked = false;
+  const scrollTo = el => el.scrollIntoView({behavior:'smooth', block:'nearest'});
+  const push = el => { vn.appendChild(el); scrollTo(el); };
+  const startMoment = i => {
+    k = i; asked = false; const [key, label] = PARTS[i], P = D[key];
+    document.getElementById('tod').className = 'tod ' + TOD[i]; document.getElementById('todl').textContent = label;
+    const ch = document.createElement('p'); ch.className = 'kick vnin'; ch.style.marginTop = '14px'; ch.textContent = label; push(ch);
+    queue = toLines((P.v ? P.v[picks[i-1]] + ' ' : '') + P.p).map(l => ({...l, t:l.t.replace(/\{n\}/g, name || 'حبيبتي')}));
+    phase = 'lines'; next();
+  };
+  const showChoice = () => {
+    if(asked) return; asked = true;
+    const P = D[PARTS[k][0]]; phase = 'choice'; bar.style.display = 'none';
+    const q = document.createElement('div'); q.className = 'vnq vnin';
+    q.innerHTML = `<p>${fill(P.q)}</p><div class="choices">${P.a.map(([l],i) => `<button class="ccard" data-c="${i}">${fill(l)}</button>`).join('')}</div>`;
+    push(q);
+    q.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => {
+      if(phase !== 'choice') return; const i = +b.dataset.c; picks.push(i);
+      q.querySelectorAll('[data-c]').forEach(x => { x.disabled = true; x.classList.toggle('on', x === b); });
+      queue = toLines(P.a[i][1]).map(l => ({...l, t:l.t.replace(/\{n\}/g, name || 'حبيبتي')})); phase = 'out'; bar.style.display = ''; next();
+    }));
+  };
+  const finish = () => {
+    phase = 'end'; bar.style.display = 'none';
+    const e = document.createElement('p'); e.className = 'letter vnin'; e.style.fontSize = '19px'; e.textContent = (D.e || '').replace(/\{n\}/g, name || 'حبيبتي'); push(e);
+    const first = !read.includes(day);
+    if(first){ trips[c] = read.concat(day); store.set('n-trips', trips); }
+    if(!isS){
+      const lab = picks.map((p,i) => D[PARTS[i][0]].a[p][0]).join('، ');
+      album = album.filter(a => !(a.c === c && a.d === day)).concat({c, d:day, t:D.t, l:lab, s:scene}); store.set('n-album', album);
+      const pw = document.createElement('div'); pw.className = 'polwrap'; pw.innerHTML = `<p class="kick">انحفظت صورة بألبومنا</p>${polaroid({c, t:D.t, l:lab, s:scene}, -3)}`; push(pw);
+    }
+    setTimeout(() => hearts((trips[c] || []).length >= tr.days.length && !isS ? 30 : 12), 300);
+    const end = document.createElement('div'); end.className = 'vnin';
+    end.innerHTML = isS
       ? (day < nDays - 1 ? `<button class="choice go" id="nextDay">الحلقة ${day+2}</button>` : `<p class="kick">الحلقة الجاية تنزل بكرة.</p><a class="btn wa" href="${wa(`شفت حلقة «${D.t}» من يوميات بيتنا يا نوني`)}" target="_blank" rel="noopener">قولي لنوني رأيك بالحلقة</a>`)
-      : day < 6
-      ? `<button class="choice go" id="nextDay">اليوم ${day+2}</button>`
+      : day < 6 ? `<button class="choice go" id="nextDay">اليوم ${day+2}</button>`
       : `<div class="gift" style="border-style:solid"><small>وعد من نوني</small><strong>${esc(tr.promise)}</strong></div>
          <a class="btn wa" href="${wa(`خلصت رحلتنا لـ${c} يا نوني. والوعد: ${tr.promise}`)}" target="_blank" rel="noopener">أرسلي الوعد لنوني</a>
          ${(trips[c] || []).length >= 7 ? `<button class="choice" id="seeStamp" style="justify-content:center;margin-top:10px">شوفي ختم ${esc(c)} على الجواز</button>` : ''}`;
-  }
-  app.innerHTML = `<nav class="tabs" style="padding-top:0">${pills}</nav>` + card(D.scene || tr.scene, `<button class="back" id="toPass">→ ${isS ? 'القصص' : 'الجواز'}</button>
-    <p class="kick">${isS ? `${esc(tr.title)} · حلقة ${day+1}` : `${esc(c)} · اليوم ${day+1} من 7`}</p><h2>${esc(D.t)}</h2>
-    <p class="calmline">${esc(isS ? 'خذي نفس، وتخيلي إن هذا بيتنا، وإن الحين يومنا.' : DAYCALM[day])}</p>${body}`);
+    push(end);
+    const ss = document.getElementById('seeStamp'); if(ss) ss.addEventListener('click', () => { passView = null; tab = 'pass'; render(); window.scrollTo({top:0}); });
+    const nx = document.getElementById('nextDay'); if(nx) nx.addEventListener('click', () => { passView = {c, day: day+1}; render(); window.scrollTo({top:0, behavior:'smooth'}); });
+    huntKey();
+  };
+  const next = () => {
+    if(phase === 'choice' || phase === 'end') return;
+    if(queue.length){ if(instant){ while(queue.length) push(lineEl(queue.shift())); } else push(lineEl(queue.shift())); if(!queue.length && phase === 'lines') setTimeout(showChoice, instant ? 0 : 350); return; }
+    if(phase === 'lines') return showChoice();
+    if(phase === 'out'){ if(k < 2) startMoment(k + 1); else finish(); }
+  };
+  document.getElementById('vnNext').addEventListener('click', next);
+  vn.addEventListener('click', e => { if(!e.target.closest('button,a')) next(); });
+  document.getElementById('vnAll').addEventListener('click', () => { document.getElementById('vnAll').remove(); instant = true; next(); });
   document.getElementById('toPass').addEventListener('click', () => { passView = null; render(); });
-  app.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => { passView = {c, day:+b.dataset.day, picks:[]}; render(); }));
-  app.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
-    const [k, i] = b.dataset.pick.split('-').map(Number);
-    if(k !== picks.length) return;
-    picks.push(i);
-    if(picks.length === 3 && !read.includes(day)){ trips[c] = read.concat(day); store.set('n-trips', trips); }
-    if(picks.length === 3) setTimeout(() => hearts((trips[c] || []).length >= tr.days.length && !isS ? 30 : 10), 300);
-    render();
-    const parts = app.querySelectorAll('.part'); const target = picks.length < 3 ? parts[picks.length] : document.getElementById('nextDay') || app.querySelector('.wa');
-    if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
-  }));
+  app.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => { passView = {c, day:+b.dataset.day}; render(); }));
   const on = app.querySelector('[data-day].on'); if(on) on.scrollIntoView({inline:'center', block:'nearest'});
-  const ss = document.getElementById('seeStamp'); if(ss) ss.addEventListener('click', () => { passView = null; tab = 'pass'; render(); window.scrollTo({top:0}); });
-  const nx = document.getElementById('nextDay');
-  if(nx) nx.addEventListener('click', () => { passView = {c, day: day+1, picks:[]}; render(); window.scrollTo({top:0, behavior:'smooth'}); });
+  startMoment(0);
 }
 
 /* ---------- مزاجك؟ ---------- */
