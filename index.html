@@ -1140,10 +1140,11 @@ function tHome(){
    ['draw','ارسمي لي', 'ارسمي وأرسلي لنوني', false, '#f07ea0'],
    ['calm','مزاجك؟', 'كيف حالك اليوم؟', false, '#7a4256']
   ];
-  const hNew = !hunt || huntReady(), hDone = hunt && hunt.got >= HUNT.length;
-  T.unshift(['hunt','صيد الكنز', hDone ? 'لقيتي الكنز' : !hunt ? 'خبيت لك سبع مفاتيح، ابدي' : hNew ? `لغز جديد: ${hunt.got + 1} من ${HUNT.length}` : `لقيتي ${hunt.got} من ${HUNT.length}، الجاي بكرة`, hNew && !hDone, '#d99a10']);
+  const hNew = huntOpen() && (!hunt || huntReady()), hDone = hunt && hunt.got >= HUNT.length;
+  T.unshift(['hunt','صيد الكنز', !huntOpen() ? `يبدأ ٢ ديسمبر، يوم سفري` : hDone ? 'لقيتي الكنز' : !hunt ? 'خبيت لك سبع مفاتيح، ابدي' : hNew ? `لغز جديد: ${hunt.got + 1} من ${HUNT.length}` : `لقيتي ${hunt.got} من ${HUNT.length}، الجاي بكرة`, hNew && !hDone, '#d99a10']);
   const fresh = T.filter(t => t[3]).length;
-  app.innerHTML = `<p style="margin:0 0 14px;color:var(--soft)">${fresh ? `عندك ${fresh} ${fresh === 1 ? 'شي جديد' : 'أشياء جديدة'} اليوم` : 'شفتي كل شي اليوم. ارجعي بكرة، أو العبي شوي.'}</p>
+  const away = awayLine();
+  app.innerHTML = `${away ? `<div class="gift stage" style="margin:0 0 12px;border-style:solid;border-color:#d99a10"><strong style="font-size:17px">${away}</strong></div>` : ''}<p style="margin:0 0 14px;color:var(--soft)">${fresh ? `عندك ${fresh} ${fresh === 1 ? 'شي جديد' : 'أشياء جديدة'} اليوم` : 'شفتي كل شي اليوم. ارجعي بكرة، أو العبي شوي.'}</p>
     <div class="home stage">${T.map(([k,l,s,n,c]) => `<button class="tile${k === 'hunt' ? ' wide' : ''}" data-go="${k}">${n ? '<i class="dot"></i>' : ''}
       <div class="ic" style="background:${c}"><svg viewBox="0 0 30 30">${ICONS[k]}</svg></div><div><b>${l}</b><br><span>${esc(s)}</span></div></button>`).join('')}</div>`;
   app.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.go; render(); window.scrollTo({top:0}); }));
@@ -1159,16 +1160,28 @@ const HUNT = [
  {to:'calm', where:'مزاجك؟', q:'إذا سألتك كيف حالك وأنا بعيد، وين تجاوبيني؟ المفتاح السادس هناك.'},
  {to:'scratch', where:'كرت اليوم', q:'آخر لغز: شي تحكينه بإصبعك كل يوم، وتحته كلمة مني. المفتاح الأخير مستنيك تحته.'}
 ];
+// سفر نوني: من 2 ديسمبر لـ 9 ديسمبر. الصيد يبدأ يوم السفر، مفتاح كل يوم.
+const TRIP_START = new Date(2026, 11, 2), TRIP_END = new Date(2026, 11, 9);
 let hunt = store.get('n-hunt', null);
-const huntDay = () => { if(!hunt) return 0; const s = new Date(hunt.start); s.setHours(0,0,0,0); const t = new Date(); t.setHours(0,0,0,0); return PREVIEW ? 99 : Math.round((t - s) / 864e5); };
-const huntReady = () => hunt && hunt.got < HUNT.length && huntDay() >= hunt.got;
+const dayDiff = (a, b) => { const x = new Date(a); x.setHours(0,0,0,0); const y = new Date(b); y.setHours(0,0,0,0); return Math.round((y - x) / 864e5); };
+const huntDay = () => PREVIEW ? 99 : dayDiff(TRIP_START, new Date());
+const huntOpen = () => PREVIEW || huntDay() >= 0;
+const huntReady = () => huntOpen() && hunt && hunt.got < HUNT.length && huntDay() >= hunt.got;
+const awayLine = () => { const now = new Date(); if(now < TRIP_START || PREVIEW) return ''; const left = dayDiff(now, TRIP_END);
+  return left > 1 ? `نوني مسافر، باقي ${left} أيام ويرجع` : left === 1 ? 'نوني راجع بكرة' : left === 0 ? 'نوني راجع اليوم' : ''; };
 function tHunt(){
+  if(!huntOpen()){
+    const n = dayDiff(new Date(), TRIP_START);
+    app.innerHTML = card('desert', `<h2>صيد الكنز</h2><p>يوم ٢ ديسمبر بسافر أسبوع. وقبل لا أسافر، خبيت لك سبع مفاتيح بالتطبيق، مفتاح لكل يوم وأنا بعيد. وبآخرها، الكنز.</p>
+      <div class="gift"><small>الصيد يبدأ يوم ٢ ديسمبر</small><strong>${n === 1 ? 'باقي يوم واحد. بكرة أول مفتاح.' : `باقي ${n} أيام. استنيني.`}</strong></div>`);
+    return;
+  }
   if(!hunt){ hunt = {start: Date.now(), got: 0}; store.set('n-hunt', hunt); }
   const done = hunt.got >= HUNT.length, ready = huntReady(), cur = HUNT[hunt.got];
   const keys = HUNT.map((_,i) => `<i class="${i < hunt.got ? 'on' : ''}">${i < hunt.got ? '✦' : i + 1}</i>`).join('');
   let body;
   if(done) body = `<div class="gift stage" style="border-style:solid"><small>لقيتي الكنز</small><strong>الكنز مو شي ينمسك. الكنز إنك ضليتي تدورين سبع أيام، وأنا بعيد، وكل يوم كنتي تفكرين فيني وانتي تحلين اللغز. وهذا بالضبط اللي كنت أبيه: إن الغياب ما يكون غياب.</strong></div>
-    <p class="letter" style="font-size:19px">والمفتاح السابع؟ هو مفتاح الباب اللي بدقه أول ما أرجع. جهزي نفسك، لأني جاي.</p><p style="color:var(--soft)">نوني</p>
+    <p class="letter" style="font-size:19px">والمفتاح السابع؟ هو مفتاح الباب اللي بدقه أول ما أرجع${dayDiff(new Date(), TRIP_END) === 1 ? '، بكرة' : ''}. جهزي نفسك، لأني جاي.</p><p style="color:var(--soft)">نوني</p>
     <a class="btn wa" href="${wa('لقيت الكنز يا نوني. يلا ارجع.')}" target="_blank" rel="noopener">قولي لنوني إنك لقيتي الكنز</a>`;
   else if(ready) body = `<div class="gift stage"><small>اللغز ${hunt.got + 1} من ${HUNT.length}</small><strong>${esc(cur.q)}</strong></div>
     <p style="color:var(--soft);font-size:15px">دوري على مفتاح ذهبي. إذا علقتي، المكان هو: <span id="hint" style="filter:blur(5px);cursor:pointer">${esc(cur.where)}</span> (اضغطي عليه يبان)</p>`;
