@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6b1d3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="عالمنا">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>عالمنا الصغير</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender and poetic, with her laugh in it — a love letter that keeps opening
+   IDEA: a little keepsake box: a daily letter, a luck wheel, a story, a passport of promised trips, a calm-down button
+   PICTURE: a drawn night scene per page; the wheel and the passport are themselves the picture
+   COLOUR and TYPE: wine + blush, one coral accent; Lalezar titles, IBM Plex Sans Arabic text
+   LAYOUT: one centred column; tab row on top; picture, title, words, big buttons */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbece6,#1a0912);--card:light-dark(#fff8f5,#2a111e);--ink:light-dark(#3a0f24,#fbe6ea);
+--soft:light-dark(#7a4a5c,#d9aebb);--wine:light-dark(#6b1d3e,#f19ab4);--line:light-dark(#efcfc6,#4a2234);
+--coral:#ff6b4a;--btn:light-dark(#6b1d3e,#f4b6c6);--btnink:light-dark(#fff,#2a0d1b);--tint:light-dark(#fff1ec,#3a1424)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.wrap{max-width:600px;margin:0 auto;padding:max(14px,3vw) 16px 56px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font-size:14px;color:var(--soft)}
+.top b{font-family:Lalezar,serif;font-weight:400;font-size:22px;color:var(--wine)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--wine);font:600 15px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.tabs[hidden]{display:none}.tabs button:disabled{opacity:1}.tabs button.on{background:var(--btn);color:var(--btnink);border-color:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(80,10,40,.45)}
+.pic{position:relative;aspect-ratio:400/260;background:#2a1240}
+.pic svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.body{padding:22px clamp(18px,4vw,30px) 26px}
+h1,h2,h3{font-family:Lalezar,serif;font-weight:400;line-height:1.15;margin:0 0 10px;color:var(--wine);text-wrap:balance}
+h1{font-size:clamp(34px,8vw,46px)}h2{font-size:clamp(28px,6vw,36px)}h3{font-size:22px}
+p{margin:0 0 16px}
+.kick{margin:0;font-size:14px;color:var(--coral);font-weight:600}
+.choices{display:grid;gap:10px;margin-top:6px}
+button,.btn{font:600 17px/1.4 "IBM Plex Sans Arabic",sans-serif;min-height:52px;padding:12px 18px;border-radius:14px;border:0;cursor:pointer;text-align:start;text-decoration:none;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:transform .15s}
+.choice{background:var(--btn);color:var(--btnink);width:100%}
+.choice.go::after{content:"←";opacity:.7}
+.ghost{background:transparent;color:var(--wine);border:1.5px solid var(--line);justify-content:center;width:100%}
+button:disabled{opacity:.5;cursor:default}.choice:disabled{opacity:1}
+button:active,.btn:active{transform:scale(.98)}
+button:focus-visible,.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input{font:16px "IBM Plex Sans Arabic",sans-serif;width:100%;min-height:52px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:10px}
+.gift{margin:4px 0 16px;padding:16px 18px;border:2px dashed var(--coral);border-radius:16px;background:var(--tint)}
+.gift small{display:block;font-size:13px;color:var(--coral);font-weight:600}
+.gift strong{font-size:18px;line-height:1.6;display:block}
+.letter{font-size:clamp(19px,4.6vw,22px);line-height:2;margin:0 0 18px}
+.wa{background:#1f8f55;color:#fff;justify-content:center;width:100%}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);color:var(--soft)}
+.chip.on{background:var(--coral);border-color:var(--coral);color:#fff}
+.back{display:inline-flex !important;background:none;border:0;color:var(--soft);min-height:44px;padding:0;font-size:14px;justify-content:flex-start}
+.sec{margin-top:22px}
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display:flex;align-items:center}
+.old{padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.old b{color:var(--coral);font-size:13px;display:block}
+.wheel{position:relative;max-width:360px;margin:6px auto 18px;aspect-ratio:1}
+.wheel .disc{position:absolute;inset:0;transition:transform 4.2s cubic-bezier(.17,.84,.2,1)}
+.wheel svg{width:100%;height:100%;display:block}
+.pin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-inline:14px solid transparent;border-top:26px solid var(--coral);filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));z-index:2}
+.stamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stamp{border:2px dashed var(--line);border-radius:16px;padding:14px;background:var(--tint);min-height:120px}
+.stamp.on{border-color:var(--coral);border-style:solid}
+.stamp b{font-family:Lalezar,serif;font-weight:400;font-size:22px;color:var(--wine);display:block;line-height:1.3}
+.stamp span{font-size:15px;line-height:1.7;display:block}
+.stamp.off b{color:var(--soft)}.stamp.off span{color:var(--soft);font-size:13px}
+.stamp.wide{grid-column:1/-1}
+.part{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.calmline{margin:0 0 4px;padding:12px 16px;border-radius:14px;background:var(--tint);color:var(--soft);font-size:16px}
+.breath{position:relative;width:190px;height:190px;margin:10px auto 6px;display:grid;place-items:center}
+.breath .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,var(--coral) 0,rgba(255,107,74,.25) 60%,transparent 70%);animation:br 8s ease-in-out infinite}
+.breath span{position:relative;font-family:Lalezar,serif;font-size:24px;color:#fff}
+@keyframes br{0%,100%{transform:scale(.55)}50%{transform:scale(1)}}
+.stage{animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
+@media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><b id="hello">عالمنا الصغير</b><span id="day"></span></div>
+  <nav class="tabs" id="tabs" hidden></nav>
+  <div id="app"></div>
+</div>
+<script src="trips1.js"></script>
+<script src="trips2.js"></script>
+<script src="trips3.js"></script>
+<script src="trips4.js"></script>
+<script src="trips4b.js"></script>
+<script src="trips5.js"></script>
+<script src="trips6.js"></script>
+<script src="eps.js"></script>
+<script>
+{
+// رقم نوني بصيغة دولية بدون + (مثال: 9665XXXXXXXX). إذا تركته فاضي، واتساب يخليها تختار جهة الاتصال.
+const NONI_PHONE = '966568591331';
+// افتح الرابط مع #preview بآخره عشان تشوف كل شي مفتوح قبل ما ترسلها.
+const PREVIEW = location.hash === '#preview';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const wa = t => `https://wa.me/${NONI_PHONE}?text=${encodeURIComponent(t)}`;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const ymd = d => `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+
+/* ================= المحتوى ================= */
+const LETTERS = [
+'من اليوم، كل يوم بتلقين هنا كلمة مني. ما أبي أكون شي تفتحينه وقت الطفش وبس، أبي أكون الشي اللي يخلي الطفش يستحي ويمشي.',
+'تدرين وش أحلى شي فيك؟ إنك تضحكين على كل شي، حتى على نكتي الماصخة. وأنا مستعد أقول نكت ماصخة طول عمري، بس عشان أسمع هالضحكة.',
+'لو الدنيا كلها سكتت، يكفيني صوتك وهو يقول اسمي.',
+'أعرف إنك تعصبين بسرعة، وأعرف إني بارد. بس فكري فيها: ربي خلقنا كذا عشان لما تولعين أكون أنا الموية، ولما أبرد تكونين انتي الدفا.',
+'وعدتك أوديك كل مكان. اليابان، بريطانيا، وكل بلد يخطر على بالك. وكل بلد نوصله بقول لك فيه نفس الكلمة: معك صار للمكان معنى.',
+'ما أبي منك شي إلا إنك تكونين بخير. وإذا ما كنتي بخير، تعالي لي.',
+'لو أقدر أجمع النجوم بكيس، كان جبتها لك كلها. وبما إني ما أقدر، خذي هالرسالة بدالها.',
+'يقولون الحب يخف مع الوقت. أنا كل يوم أتعلق فيك أكثر، يمكن أنا حالة خاصة.',
+'اليوم تخيلتنا بطوكيو تحت شجر الساكورا، وانتي تتذمرين من البرد وأنا أضحك. أحلى حلم حلمته وأنا صاحي.',
+'إذا طفشتي، تذكري إن فيه واحد بمكان ما، الحين، يفكر فيك.',
+'أنا ما أعرف أكتب شعر، بس كل ما شفتك أحس إني قصيدة ناقصة، وانتي آخر بيت فيها.',
+'ترا زعلك يهمني، حتى لو سويت نفسي بارد. البرود عندي بس على الوجه، أما القلب فيحترق لين ترضين.',
+'شكراً إنك اخترتيني. من بين كل الناس، اخترتي واحد بارد يحبك بحرارة.',
+'بلندن بنمشي تحت المطر، وبعطيك المظلة كلها، وبتعصبين لأني تبللت. وأنا ببتسم، لأني أعرف إن عصبيتك هي خوفك علي.',
+'أحبك مثل ما تحب الأرض المطر: بدون شروط، وبكل انتظار.',
+'إذا جا يوم وحسيتي إن الدنيا ضاقت، تذكري إن عندي لك مكان واسع ما يضيق.',
+'تدرين إن ضحكتك تعدي؟ أول ما أسمعها أضحك وأنا ما أدري على وش.',
+'أوعدك: ولا مرة بتحسين إنك لحالك، حتى لو كان بيننا ألف مسافة.',
+'كل الأماكن اللي بنروحها، أهم شي فيها إنك جنبي. حتى لو كان المكان مطبخ بيتنا.',
+'ودي أقول لك شي مهم: انتي أحلى صدفة صارت لي، وأحلى قرار أخذته.',
+'اليوم ما عندي كلام كثير. بس أبيك تعرفين إني أحبك، وإن هالشي ما يتغير مع المزاج ولا مع الأيام.',
+'لو تعصبين علي ألف مرة، بحبك ألف مرة ومرة.',
+'بإيطاليا بنتمشى بفينيسيا بالقارب، وبحاول أغني لك بالإيطالي. لا تضحكين من الحين.',
+'انتي الشي الوحيد اللي ما أعرف أبرد عليه.',
+'تخيلي بيت صغير، ريحة قهوة، وانتي تضحكين على شي سخيف قلته. هذا حلمي كله.',
+'إذا ما لقيتي سبب تبتسمين له اليوم، ابتسمي لأني أحبك. يكفي سبب.',
+'أحب فيك إنك صادقة. إذا زعلتي يبان، وإذا فرحتي يبان. ما عندك نص نص، وهذا أحلى شي فيك.',
+'بسويسرا بنطلع فوق الجبال، وبقول لك: شوفي، الدنيا كلها تحت، وانتي فوق، بقلبي.',
+'الطفش يجي ويروح. أما أنا فجيت، وما ناوي أروح.',
+'نص الطريق. ثلاثين رسالة، وكلها تقول نفس الشي بكلام مختلف: انتي عمري.',
+'تدرين وش أكثر شي أنتظره؟ اليوم اللي ما نحتاج فيه رسايل، لأنك بتكونين قدامي.',
+'حتى لما تعصبين تطلعين حلوة. أدري إن هالكلام بيعصبك أكثر. معليش.',
+'بالنرويج بنشوف الشفق القطبي. يقولون السما ترقص هناك. بس أنا بكون أطالع فيك.',
+'اسمك صار أحلى كلمة أقراها على شاشة جوالي.',
+'إذا الدنيا قست عليك، تعالي. ما عندي حل لكل شي، بس عندي حضن يكفي.',
+'أحبك لأنك انتي. مو لأنك مثالية، لأنك حقيقية.',
+'كل مرة تضحكين على شي ما يضحك، أتأكد إن ربي عطاني قلب أنقى من الدنيا.',
+'باريس؟ إيه. بس مو عشان برج إيفل. عشان أشوف وجهك وانتي تشوفينه.',
+'اليوم أبي أقول لك شكراً. على صبرك، على ضحكتك، وعلى إنك تتحملين بروده.',
+'تعرفين إني حافظ تفاصيلك؟ كيف تضحكين، كيف تعصبين، وكيف تهدين بعدها بدقيقة.',
+'الحب مو كلمة نقولها. الحب إني أفكر فيك وأنا مشغول، وأبتسم وأنا تعبان.',
+'بإسبانيا بنرقص بالشارع حتى لو ما نعرف نرقص. المهم نضحك.',
+'كل ما طال الانتظار، صار اللقا أحلى. وأنا أصبر، بس لا تطولين علي.',
+'انتي الصفحة اللي ما أبي أقلبها.',
+'إذا عصبتي اليوم، تذكري إن هالرسالة انكتبت قبل لا تعصبين، وأنا من الحين قلت: سامحتك.',
+'باليونان بنشوف الغروب على البيوت البيضا والأبواب الزرقا. وبعرف إن أحلى لون بالدنيا هو لون خدك لما تستحين.',
+'مو لازم كل يوم يكون حلو. بس لازم كل يوم تعرفين إنك محبوبة.',
+'بعض الناس يدورون السعادة. أنا لقيتها، وخطبتها.',
+'لو أرجع ورا، باختارك مرة ثانية. وثالثة. وكل مرة.',
+'خمسين رسالة، وللحين ما قلت ولا ربع اللي بقلبي.',
+'بكوريا بناكل أكل حار، وبتعصبين من الحرارة، وبضحك، وبعطيك موية. نفس قصتنا، بس بالأكل.',
+'تبين تعرفين سر بروده؟ إني مطمّن. لأنك معي.',
+'كل شي يتغير، إلا مكانك عندي.',
+'لو الكلام قليل اليوم، فعشان العيون تقول الباقي. وبما إنك ما تشوفين عيوني الحين، خذيها مني: أحبك.',
+'بأيسلندا بنسبح بالينابيع الحارة وسط الثلج. غريبة؟ إيه. مثلنا: نار وثلج، وحلوين.',
+'انتي مو بس حبيبتي. انتي صاحبتي، وضحكتي، وأماني.',
+'قربنا من الستين. ودي أكتب لك ستين سنة، مو ستين يوم.',
+'أحلم بيوم نكبر فيه، وانتي للحين تضحكين على كل شي، وأنا للحين بارد، وللحين أحبك.',
+'أي مكان بالدنيا تبينه، بوديك. وإذا قلتي: بس جنبك، أحسن.',
+'هذي آخر رسالة بهالصندوق، بس مو آخر رسالة بيننا. خلصت الستين، وأنا ما خلصت. قولي لنوني يعبي لك صندوق جديد.'
+];
+
+const PLACES = [
+['اليابان','طوكيو بالليل، وكيوتو بالربيع تحت الساكورا.'],
+['بريطانيا','لندن والمطر، ومظلة وحدة لنا الثنين.'],
+['إيطاليا','فينيسيا بالقارب، وروما على صحن باستا.'],
+['فرنسا','باريس، وأنا أطالع وجهك قدام البرج.'],
+['سويسرا','فوق الجبال والثلج، والدنيا كلها تحتنا.'],
+['إسبانيا','برشلونة، شمس ورقص بالشارع.'],
+['اليونان','سانتوريني، غروب على بيوت بيضا.'],
+['تركيا','إسطنبول، البوسفور وشاي وسميت.'],
+['النمسا','فيينا، موسيقى وقصور كأنها حكايات.'],
+['النرويج','الشفق القطبي، والسما ترقص لنا.'],
+['أيسلندا','ينابيع حارة وسط الثلج.'],
+['كوريا','سيول، أكل حار وضحك أكثر.'],
+['المالديف','بيت على الموية، والبحر شبابيكنا.'],
+['كندا','بحيرات زرقا وغابات ما تخلص.'],
+['أمريكا','نيويورك بالشتاء، وأضواء ما تنام.'],
+['هولندا','أمستردام، دراجات وحقول توليب.'],
+['التشيك','براغ، جسر حجري وفوانيس بالليل.'],
+['البرتغال','لشبونة، ترام أصفر وطلعات ونزلات.'],
+['المغرب','مراكش، أسواق وريحة بهارات.'],
+['الأردن','البترا ووادي رم، وأعرّفك على أرضي.'],
+['نيوزيلندا','أبعد مكان بالخريطة، عشان أثبت إن ما فيه مكان بعيد علينا.']
+];
+
+const WHEEL = [
+ {k:'كلمة حب', c:'#6b1d3e', a:['ودي لو أقدر أوقف الوقت كل ما ضحكتي.','انتي أحلى شي صار لي، حتى من بعيد.','قلبي ما يعرف يبرد عليك.','لو تسألين النجوم عنك، بتقول: هذي اللي نوني ما ينام وهو يفكر فيها.','كل يوم معك أحلى من أمس، وأقل من بكرة.','المسافة بيننا كيلومترات، بس بقلبي انتي أقرب شي.','أحبك على قد ما تضحكين. يعني كثير مرة.','كل ما طالعت السما، أتذكر إنك تحتها بعد، وأرتاح.']},
+ {k:'ضحكة', c:'#ff6b4a', a:['مرة وحدة عصبية خطبت واحد بارد، وصار عندهم جو معتدل طول السنة.','نوني سأل الدكتور: ليش أنا بارد؟ قال له: عشان ربي يدري مين بتخطب.','مرة نملة عصبت، شافت فيل هادي، قالت: أكيد اسمه نوني.','سألوا البطريق: ليش دايم هادي؟ قال: أخذت كورس عند نوني.','الثلاجة سألت نوني: ليش انت أبرد مني؟','وحدة سألت خطيبها: تحبني ولا تحب الأكل؟ سكت يفكر. وللحين يفكر.','مرة واحد بخيل كتب لخطيبته رسالة حب، وكتب بآخرها: الرد على حسابك.','سألوا نوني: وش أصعب شي سويته بحياتك؟ قال: أقنعتها إن البرود صفة مو مرض.']},
+ {k:'طلب من نوني', c:'#9b3a62', a:['نوني يرسل لك فويس يقول فيه ثلاث أشياء يحبها فيك.','نوني يرسل لك أغنية تذكّره فيك.','نوني يتصل عليك الحين، بدون أعذار.','نوني يكتب لك بيت شعر، مهما كان مكسور.','نوني يرسل لك صورته وهو مبتسم.','نوني يحكي لك بفويس عن أول مرة شافك فيها.','نوني يختار لك اسم دلع جديد.','نوني يكتب لك عشر أشياء يحبها فيك.']},
+ {k:'سؤال لنا', c:'#c4506e', a:['وش أول شي بنسويه لما نتقابل؟','لو بيتنا له لون واحد، وش بيكون؟','وش أكثر شي يضحكك فيني؟','وين تبيننا نكون بعد خمس سنين؟','وش الأكلة اللي ودك نطبخها سوا؟','لو نقدر نسافر بكرة، وين؟','وش أحلى ذكرى لنا لين الحين؟','وش الشي اللي يوحشك فيني أكثر شي؟']},
+ {k:'وجهة', c:'#6b1d3e', a:null},
+ {k:'سوا عن بعد', c:'#ff6b4a', a:['مكالمة فيديو الليلة، ونشرب شاي سوا كل واحد بمكانه.','نشغل نفس الفيلم بنفس الوقت، ونعلق عليه بالرسايل.','كل واحد يصور السما اللي فوقه الحين ويرسلها للثاني.','ناكل نفس الأكلة الليلة، كل واحد بمكانه، ونتصور فيها.','نسمع نفس الأغنية بنفس اللحظة. اختاري انتي الأغنية.','نكتب لبعض رسالة طويلة الليلة، ونفتحها بنفس الوقت.','كل واحد يرسل للثاني صورة لشي حوله ذكره فيه اليوم.','نلعب لعبة على الجوال سوا الليلة، واللي يخسر ينفذ طلب.']},
+ {k:'جائزة كبرى', c:'#9b3a62', a:['نوني يطلب لك توصيل أكلة تحبينها لين الباب.','هدية مفاجأة من نوني توصلك بالبريد.','يوم كامل كلامك أوامر، ونوني ينفذ من بعيد.','نوني يلبي لك طلب واحد، أي طلب.','مكالمة طويلة الليلة، بلا وقت ولا استعجال.','نوني يرسل لك باقة ورد لين البيت.']},
+ {k:'لفة ثانية', c:'#c4506e', a:['حظك حلو اليوم: لفي مرة ثانية.']}
+];
+
+const CALM = [
+'خذي نفس. واحد، اثنين، ثلاثة. الحين قولي لي: مين أكثر واحد يحبك؟ صح، أنا.',
+'أدري إني بارد. بس فكري: لو كنا ثنيننا نار، كان احترق البيت.',
+'عصبيتك حلوة، بس ضحكتك أحلى. ودي نرجع لها.',
+'أنا آسف. ما أدري على وش، بس آسف.',
+'معك حق. وحتى لو مو معك حق، معك حق.',
+'تبين أعصب معك عشان ما تحسين إنك لحالك؟ ما أقدر، أنا بارد. بس أحبك، وهذا أقوى.',
+'قبل لا تكملين: ترا شكلك حلو وانتي معصبة. خلاص، كملي.',
+'تخيلي نفسك بسويسرا فوق الجبل، والهوا بارد. شفتي؟ حتى الجبال باردة مثلي، وكل الناس تحبها.',
+'عدي لعشرة. إذا ما هديتي، عدي لعشرين. إذا للحين، اتصلي علي.',
+'العصبية تطلع وتروح، والحب يبقى.',
+'أنا هنا، ما رحت مكان. عصبي براحتك، وأنا أنتظرك على الجهة الثانية.',
+'مين زعلك؟ عطيني اسمه. بس أكيد مو أنا… صح؟',
+'اشربي موية. هذي نصيحة طبية من دكتور الحب.',
+'لو كنتي معصبة مني، أعتذر. ولو من غيري، أنا معك عليه.',
+'يوم من الأيام بنكون بالمالديف وما فيه شي يعصب. إلا لو نسيت الشاحن.',
+'انتي النار اللي تدفيني، وأنا الموية اللي تبردك. فريق ما ينغلب.',
+'ترا بروده مو قلة اهتمام. هو ثقة إننا دايم بنرجع بخير.',
+'ابتسمي ثانية وحدة بس… شفتي؟ ما قدرتي تمسكين نفسك. انتي تضحكين على كل شي.'
+];
+
+/* ================= الرسومات ================= */
+let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const starList = Array.from({length:60}, () => [rnd()*400, rnd()*150, rnd()*1.3+.4, rnd()*.6+.4]);
+const stars = (n=60) => starList.slice(0,n).map(([x,y,r,o]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${o.toFixed(2)}"/>`).join('');
+const petals = Array.from({length:22}, () => [rnd()*400, rnd()*230, rnd()*2+2]);
+const defs = `<defs>
+ <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e0b33"/><stop offset=".7" stop-color="#5b2150"/><stop offset="1" stop-color="#a34a63"/></linearGradient>
+ <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b2a5e"/><stop offset=".55" stop-color="#e86a5c"/><stop offset="1" stop-color="#ffc58f"/></linearGradient>
+ <linearGradient id="blush" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b8c8"/><stop offset="1" stop-color="#fff0ee"/></linearGradient>
+ <linearGradient id="grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3350"/><stop offset="1" stop-color="#8a6a86"/></linearGradient>
+ <linearGradient id="seaN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2350"/><stop offset="1" stop-color="#1a0a24"/></linearGradient>
+ <linearGradient id="seaS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d25a6a"/><stop offset="1" stop-color="#5a1a3c"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#ffe6b8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe6b8" stop-opacity="0"/></radialGradient>
+ <g id="p"><circle cx="0" cy="-35" r="9"/><path d="M-12 0Q-13-25 0-25Q13-25 12 0Z"/></g>
+ <path id="heart" d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z"/>
+</defs>`;
+const couple = (x,y,s=1,c='#22091a') => `<g fill="${c}"><use href="#p" transform="translate(${x} ${y}) scale(${s})"/><use href="#p" transform="translate(${x+24*s} ${y+1}) scale(${s*.9})"/></g>`;
+const moon = (x,y) => `<circle cx="${x}" cy="${y}" r="46" fill="url(#glow)"/><circle cx="${x}" cy="${y}" r="17" fill="#fff1d6"/>`;
+const waves = (y0,c='#fff') => [0,1,2,3].map(i => `<path d="M${-20+i*37} ${y0+i*18}q20-6 40 0t40 0" stroke="${c}" stroke-width="2" fill="none" opacity="${.35-i*.06}"/>`).join('');
+const nightSky = n => `<rect width="400" height="260" fill="url(#night)"/>${stars(n)}`;
+const scenes = {
+  home: () => `<rect width="400" height="260" fill="#4b1c3a"/><clipPath id="w"><rect x="228" y="34" width="132" height="112" rx="6"/></clipPath>
+    <rect x="228" y="34" width="132" height="112" rx="6" fill="#1e0b33"/><g clip-path="url(#w)">${stars(40)}${moon(320,72)}</g>
+    <rect x="228" y="34" width="132" height="112" rx="6" fill="none" stroke="#2b0f1f" stroke-width="8"/><path d="M294 34v112M228 90h132" stroke="#2b0f1f" stroke-width="5"/>
+    <rect y="206" width="400" height="54" fill="#36122a"/>
+    <circle cx="70" cy="120" r="60" fill="url(#glow)" opacity=".7"/><path d="M62 70h18l8 24H54z" fill="#ffcf9a"/><rect x="69" y="94" width="4" height="96" fill="#2b0f1f"/>
+    <path d="M110 214v-52q0-18 18-18h150q18 0 18 18v52z" fill="#ff6b4a"/><rect x="100" y="172" width="216" height="42" rx="14" fill="#e2553a"/>
+    ${couple(176,186,1.05)}<rect x="171" y="160" width="10" height="15" rx="2" fill="#bfe3ff" opacity=".9"/>`,
+  sea: () => `<rect width="400" height="260" fill="url(#sunset)"/><circle cx="200" cy="150" r="70" fill="url(#glow)"/><circle cx="200" cy="150" r="30" fill="#ffe0a8"/>
+    <rect y="150" width="400" height="110" fill="url(#seaS)"/>${waves(165)}
+    <path d="M0 260V216Q120 196 220 214T400 206V260Z" fill="#f2c39a"/>${couple(266,226,1)}`,
+  seaNight: () => `${nightSky(60)}${moon(300,58)}<rect y="150" width="400" height="110" fill="url(#seaN)"/>${waves(162)}
+    <path d="M285 150l-12 60h24z" fill="#fff1d6" opacity=".12"/>
+    <path d="M0 260V218Q120 198 220 216T400 208V260Z" fill="#7b4256"/>${couple(150,232,1)}
+    <circle cx="214" cy="226" r="26" fill="url(#glow)"/><rect x="209" y="214" width="10" height="13" rx="3" fill="#ffd48a"/>`,
+  boat: () => `${nightSky(50)}${moon(90,60)}<rect y="140" width="400" height="120" fill="url(#seaN)"/>${waves(150)}
+    <path d="M140 198h130l-20 26h-92z" fill="#ff6b4a"/><rect x="200" y="140" width="4" height="58" fill="#2b0f1f"/>${couple(186,198,.9)}${waves(222,'#ffb4a2')}`,
+  island: () => `${nightSky(60)}<rect y="150" width="400" height="110" fill="url(#seaN)"/>${waves(165)}
+    <path d="M250 158q30-34 64-26q28 6 46 26z" fill="#2b0f1f"/><rect x="300" y="112" width="8" height="26" fill="#f4d9c6"/>
+    <path d="M304 116L150 70v70z" fill="#ffe6b8" opacity=".18"/><circle cx="304" cy="114" r="20" fill="url(#glow)"/>
+    <path d="M70 210h66l-10 14h-46z" fill="#ff6b4a"/>${couple(92,210,.6)}`,
+  plane: () => `<rect width="400" height="260" fill="url(#sunset)"/>${stars(12)}
+    <circle cx="300" cy="190" r="80" fill="url(#glow)"/><circle cx="300" cy="190" r="34" fill="#ffe0a8"/>
+    <g fill="#fff" opacity=".85"><ellipse cx="80" cy="200" rx="90" ry="26"/><ellipse cx="150" cy="215" rx="80" ry="24"/><ellipse cx="330" cy="232" rx="110" ry="28"/><ellipse cx="40" cy="235" rx="80" ry="22"/></g>
+    <path d="M150 112q-6 30 0 40" stroke="#fff" stroke-width="2" stroke-dasharray="4 6" fill="none" opacity=".6"/>
+    <g transform="translate(200 96) rotate(-12)" fill="#2b0f1f"><rect x="-46" y="-6" width="92" height="12" rx="6"/><path d="M-6-4l-20-30h12l26 30z"/><path d="M-6 4l-20 30h12l26-30z"/><path d="M-44-4l-8-14h8l10 14z"/></g>`,
+  sakura: () => `<rect width="400" height="260" fill="url(#blush)"/>
+    <path d="M70 260V150q-4-40 20-70M90 120q30-20 60-14M80 150q-30-20-50-10" stroke="#3a1424" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <g fill="#f07ea0">${[[90,70,46],[150,96,40],[40,120,38],[120,40,34],[30,70,30],[190,70,28]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" opacity=".85"/>`).join('')}</g>
+    <g fill="#ffc2d3">${[[110,60,24],[60,100,22],[160,80,20],[80,40,18]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+    ${petals.map(([x,y,r])=>`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${r.toFixed(1)}" ry="${(r/2).toFixed(1)}" fill="#f07ea0" opacity=".7"/>`).join('')}
+    <rect y="226" width="400" height="34" fill="#e9a8b8"/>${couple(230,232,1.05,'#3a1424')}`,
+  rain: () => `<rect width="400" height="260" fill="url(#grey)"/>
+    <g fill="#2a1a30"><rect x="20" y="120" width="60" height="140"/><rect x="290" y="40" width="34" height="220"/><path d="M290 40l17-26 17 26z"/><rect x="330" y="140" width="70" height="120"/><rect x="90" y="150" width="50" height="110"/></g>
+    <circle cx="307" cy="70" r="11" fill="#ffe6b8"/>
+    <g stroke="#e8d6ea" stroke-width="1.5" opacity=".45">${Array.from({length:40},(_,i)=>{const x=(i*37)%400,y=(i*53)%220;return `<path d="M${x} ${y}l-6 16"/>`}).join('')}</g>
+    <rect y="230" width="400" height="30" fill="#3a2a3e"/>
+    <path d="M170 168q32-34 64 0z" fill="#ff6b4a"/><rect x="201" y="168" width="2" height="36" fill="#22091a"/>${couple(186,232,1)}`,
+  colors: () => `<rect width="400" height="260" fill="#ffd9c2"/><circle cx="330" cy="50" r="60" fill="url(#glow)"/><circle cx="330" cy="50" r="22" fill="#fff1d6"/>
+    ${[['#ff6b4a',0,90],['#f7c948',56,70],['#4f8fd6',108,96],['#f07ea0',170,80],['#6bbf8a',228,104],['#9b3a62',292,76],['#f7c948',350,92]].map(([c,x,h])=>`<rect x="${x}" y="${190-h}" width="58" height="${h}" fill="${c}"/><rect x="${x+12}" y="${200-h}" width="12" height="16" fill="#fff" opacity=".7"/><rect x="${x+34}" y="${200-h}" width="12" height="16" fill="#fff" opacity=".7"/><rect x="${x+22}" y="${166}" width="14" height="24" fill="#3a1424" opacity=".6"/>`).join('')}
+    <rect y="190" width="400" height="70" fill="#3c6f9c"/>${waves(204)}
+    <path d="M120 226q60 10 120 0l-10 10h-100z" fill="#22091a"/><path d="M234 214q8-6 6 12" stroke="#22091a" stroke-width="3" fill="none"/>${couple(166,226,.7)}`,
+  paris: () => `${nightSky(50)}<rect y="200" width="400" height="60" fill="#2b0f1f"/>
+    <circle cx="200" cy="120" r="90" fill="url(#glow)" opacity=".5"/>
+    <path d="M200 30L188 110L170 200H186L200 150L214 200H230L212 110Z" fill="#22091a"/><rect x="180" y="104" width="40" height="8" fill="#22091a"/><rect x="172" y="150" width="56" height="8" fill="#22091a"/>
+    <g fill="#ffe6b8">${[60,80,100,120,140].map(y=>`<circle cx="${200+(y-30)*.18}" cy="${y}" r="1.6"/><circle cx="${200-(y-30)*.18}" cy="${y}" r="1.6"/>`).join('')}</g>
+    <g fill="#3a1424"><rect x="0" y="170" width="90" height="40"/><rect x="300" y="160" width="100" height="50"/></g>${couple(260,232,.95,'#14050f')}`,
+  snow: () => `<linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b8c8"/><stop offset="1" stop-color="#ffe6d6"/></linearGradient><rect width="400" height="260" fill="url(#dawn)"/>
+    <path d="M0 200L80 90L130 140L210 40L290 150L340 100L400 160V260H0z" fill="#9b6a86"/>
+    <path d="M80 90L100 118L88 116L72 124ZM210 40L238 80L222 76L206 86L194 74ZM340 100L356 122L340 118L326 124Z" fill="#fff"/>
+    <path d="M0 230Q200 200 400 226V260H0z" fill="#fff"/><g fill="#5a2148"><path d="M60 230l10-30 10 30z"/><path d="M84 232l8-24 8 24z"/><path d="M330 228l10-30 10 30z"/></g>
+    <rect x="250" y="196" width="40" height="30" fill="#8a3a5c"/><path d="M244 198h52l-26-18z" fill="#fff"/><rect x="262" y="206" width="10" height="10" fill="#ffd48a"/>
+    ${couple(170,240,.95)}${Array.from({length:30},(_,i)=>`<circle cx="${(i*67)%400}" cy="${(i*41)%200}" r="1.6" fill="#fff" opacity=".8"/>`).join('')}`,
+  santorini: () => `<rect width="400" height="260" fill="url(#sunset)"/><circle cx="90" cy="150" r="70" fill="url(#glow)"/><circle cx="90" cy="150" r="26" fill="#ffe0a8"/>
+    <rect y="160" width="400" height="100" fill="url(#seaS)"/>${waves(176)}
+    <path d="M180 260V150Q260 120 400 110V260Z" fill="#c98a7a"/>
+    <g fill="#fff">${[[210,150,40,30],[256,136,36,34],[300,124,44,40],[350,116,50,44],[230,186,46,34],[286,176,50,40],[344,166,56,46]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`).join('')}</g>
+    <path d="M300 124a22 22 0 0 1 44 0z" fill="#3c6fc4"/><path d="M286 176a20 20 0 0 1 40 0z" fill="#3c6fc4"/>
+    <g fill="#3c6fc4"><rect x="220" y="160" width="8" height="12"/><rect x="266" y="148" width="8" height="12"/><rect x="360" y="130" width="10" height="14"/><rect x="244" y="196" width="10" height="14"/></g>
+    ${couple(206,226,.9)}`,
+  balloons: () => `<rect width="400" height="260" fill="url(#sunset)"/><circle cx="200" cy="230" r="90" fill="url(#glow)"/>
+    ${[[70,70,22,'#ff6b4a'],[150,40,16,'#f7c948'],[250,80,26,'#6b1d3e'],[330,50,18,'#4f8fd6'],[200,130,14,'#f07ea0'],[30,140,12,'#6bbf8a'],[370,130,13,'#ff6b4a']].map(([x,y,r,c])=>`<g><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*1.15}" fill="${c}"/><path d="M${x-r*.8} ${y+r*.6}L${x-r*.25} ${y+r*1.6}M${x+r*.8} ${y+r*.6}L${x+r*.25} ${y+r*1.6}" stroke="#3a1424" stroke-width="1"/><rect x="${x-r*.28}" y="${y+r*1.6}" width="${r*.56}" height="${r*.45}" fill="#3a1424"/></g>`).join('')}
+    <g fill="#c77a64"><path d="M0 260V200q20-40 30 0q10-50 24 0q12-30 26 0V260z"/><path d="M300 260V196q14-46 28 0q12-36 26 0q14-50 30 0q8-20 16 0V260z"/></g>
+    <path d="M80 260V220Q200 200 300 222V260z" fill="#a85a52"/>${couple(180,236,.9)}`,
+  aurora: () => `<rect width="400" height="260" fill="#0d0820"/>${stars(60)}
+    <path d="M-20 120Q60 40 140 100T300 70T420 90L420 150Q320 120 280 150T120 160T-20 180Z" fill="#46e0a0" opacity=".35"/>
+    <path d="M-20 100Q80 30 170 80T330 50T420 70L420 110Q330 90 260 120T100 120T-20 140Z" fill="#9a6cff" opacity=".3"/>
+    <path d="M40 140Q120 90 200 120T380 100" stroke="#7cffc4" stroke-width="3" fill="none" opacity=".5"/>
+    <path d="M0 260V200L60 170L110 196L170 160L240 200L300 176L360 196L400 186V260Z" fill="#fff" opacity=".9"/>
+    <path d="M0 260V226Q200 206 400 222V260Z" fill="#dfe6f5"/>
+    <g fill="#c4313b"><rect x="300" y="200" width="36" height="24"/><path d="M296 202h44l-22-14z" fill="#7a1e2a"/></g><rect x="312" y="208" width="10" height="9" fill="#ffd48a"/>
+    ${couple(150,236,.95,'#0d0820')}`,
+  citynight: () => `<rect width="400" height="260" fill="url(#night)"/>${stars(30)}
+    <g fill="#2a0f22">${[[0,120,40],[44,80,36],[84,140,30],[118,60,34],[156,100,44],[204,40,30],[238,110,36],[278,70,40],[322,130,34],[360,90,40]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${260-y}"/>`).join('')}</g>
+    <g fill="#ffd48a" opacity=".85">${Array.from({length:70},(_,i)=>{const x=[4,48,88,122,160,208,242,282,326,364][i%10]+((i*7)%3)*10+4,y=60+((i*37)%170);return y>([120,80,140,60,100,40,110,70,130,90][i%10]+6)?`<rect x="${x}" y="${y}" width="5" height="7"/>`:''}).join('')}</g>
+    <rect y="232" width="400" height="28" fill="#1a0912"/>${couple(186,240,.9,'#0d0510')}`,
+  tulips: () => `<rect width="400" height="260" fill="url(#blush)"/><circle cx="320" cy="60" r="50" fill="url(#glow)"/>
+    <g transform="translate(300 70)"><rect x="-6" y="0" width="12" height="90" fill="#7a4256"/><g stroke="#7a4256" stroke-width="6"><path d="M0 0L-44-30M0 0L44 30M0 0L30-44M0 0L-30 44"/></g><path d="M-14 90h28l6 40h-40z" fill="#9b6a86"/></g>
+    ${['#ff6b4a','#f7c948','#9b3a62','#f07ea0','#ff6b4a','#6b1d3e'].map((c,r)=>`<g fill="${c}">${Array.from({length:22},(_,i)=>`<ellipse cx="${i*19+(r%2)*9}" cy="${168+r*15}" rx="5" ry="7"/>`).join('')}</g>`).join('')}
+    <g stroke="#3f7a4a" stroke-width="1.5">${Array.from({length:22},(_,i)=>`<path d="M${i*19} 175v80"/>`).join('')}</g>${couple(120,176,.8)}`,
+  desert: () => `<rect width="400" height="260" fill="url(#sunset)"/>${stars(16)}<circle cx="300" cy="150" r="70" fill="url(#glow)"/><circle cx="300" cy="150" r="26" fill="#ffe0a8"/>
+    <path d="M30 200V120q0-20 20-20h30q20 0 20 20v80z" fill="#8a3a3c"/><path d="M320 200V100q0-14 14-14h24q14 0 14 14v100z" fill="#7a3034"/>
+    <path d="M0 260V190Q90 150 180 186T400 176V260Z" fill="#e08a5a"/><path d="M0 260V220Q140 190 260 214T400 208V260Z" fill="#c9683f"/>
+    <g fill="#3a1424" transform="translate(250 196)"><ellipse cx="0" cy="0" rx="22" ry="10"/><path d="M-8-8q4-12 10-4q4-12 10 0"/><path d="M18-4l10-16 5 3-8 16z"/><rect x="-16" y="6" width="4" height="16"/><rect x="10" y="6" width="4" height="16"/></g>
+    ${couple(150,226,.95)}`,
+  door: () => `<rect width="400" height="260" fill="#5a2240"/><rect y="214" width="400" height="46" fill="#36122a"/>
+    <rect x="140" y="34" width="122" height="180" rx="6" fill="#2b0f1f"/><rect x="150" y="44" width="102" height="170" fill="#8a3a5c"/>
+    <circle cx="201" cy="92" r="6" fill="#ffe6b8"/><circle cx="236" cy="134" r="5" fill="#ffcf9a"/>
+    <g fill="#22091a"><use href="#p" transform="translate(320 214) scale(1.15)"/></g>
+    <ellipse cx="300" cy="182" rx="26" ry="8" fill="#ffb347"/><ellipse cx="300" cy="178" rx="22" ry="6" fill="#ff8c2a"/>`,
+  letter: () => `${nightSky(50)}${moon(330,50)}<rect y="210" width="400" height="50" fill="#36122a"/>
+    <g transform="translate(200 150) rotate(-4)"><rect x="-110" y="-70" width="220" height="140" rx="8" fill="#fff4ee"/>
+    <path d="M-110-70L0 10L110-70" fill="none" stroke="#e9c6bd" stroke-width="3"/><path d="M-110 70L-30 0M110 70L30 0" stroke="#f1d6cf" stroke-width="3"/>
+    <use href="#heart" transform="translate(0 6) scale(1.5)" fill="#ff6b4a"/></g>`,
+  calm: () => `<rect width="200" height="260" fill="#ff6b4a"/><rect x="200" width="200" height="260" fill="#3c6f9c"/>
+    <path d="M100 210q-50-20-30-80q10 30 26 26q-10-50 28-86q-4 50 30 70q20 40-16 70z" fill="#ffcf9a"/><path d="M100 210q-22-14-10-46q10 16 20 6q16 22-10 40z" fill="#fff1d6"/>
+    <path d="M300 60q44 70 44 100a44 44 0 0 1-88 0q0-30 44-100z" fill="#cfe8ff"/><circle cx="286" cy="160" r="8" fill="#fff" opacity=".7"/>
+    <use href="#heart" transform="translate(200 130) scale(2.4)" fill="#fff"/>`
+};
+const svg = k => `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${defs}${scenes[k]()}</svg>`;
+
+/* ================= القصة ================= */
+const S = {
+  start:{scene:'home',t:'ليلة طفش عادية',p:'الساعة تسع بالليل، و{n} منسدحة على الكنب تقلّب بالجوال للمرة المية، وما فيه شي جديد. فجأة توصلها رسالة من نوني: «طفشانة؟ عندي لك شي. بس انتي اللي تختارين.»',
+    c:[['أبي بحر','sea1'],['أبي سفر بعيد','airport'],['خلني نايمة، ما لي خلق','lazy1']]},
+  airport:{scene:'plane',t:'المطار',p:'وصلتوا المطار، ونوني ماسك شنطة صغيرة ومسوي نفسه عارف كل شي. وفجأة على الشاشة: الرحلة متأخرة ساعتين. وانتي بديتي تعصبين على الشاشة كأنها تسمعك.',
+    c:[['نستغل الساعتين','travel1'],['خلاص، نتمشى بالمطار ونشوف','E_airport']]},
+  sea1:{scene:'sea',t:'على البحر',p:'طلعتوا للبحر، والهوا بارد خفيف والموج هادي. نوني ماسك شنطة صغيرة، مخبيها ورا ظهره ومسوي نفسه بريء.',
+    c:[['وش فيها؟ افتحها الحين','bag'],['ما يهمني، أبي البحر','water']]},
+  bag:{scene:'seaNight',t:'الشنطة',p:'فتح الشنطة: ترمس شاي، وورقة مكتوب فيها «أشياء أبي أسويها مع {n}». القايمة طويلة مرة، وأول سطر فيها: نعد النجوم لين نوصل مية.',
+    c:[['يلا نعدها','E_stars'],['وش ثاني سطر؟','boat1']]},
+  water:{scene:'sea',t:'حافة الموج',p:'مشيتي على حافة الموج وضحكتي على شي ما يضحك، ونوني واقف يطالعك ويبتسم. قال: «تدرين إن البحر نفسه يغار من ضحكتك؟»',
+    c:[['أرش عليه موية','E_splash'],['أمسك يده ونمشي','E_walk']]},
+  boat1:{scene:'boat',t:'القبطان نوني',p:'ثاني سطر: «نركب قارب ونضيع شوي». بنص البحر طفت المكينة. نوني ولا كأن شي صار: «عادي، كذا تصير مع القباطنة الكبار.» وانتي بديتي تعصبين.',
+    c:[['أعصب عليه','E_angry'],['أشوف ضو بعيد هناك','E_island']]},
+  travel1:{scene:'plane',t:'تذكرتين',p:'طلّع نوني من جيبه تذكرتين، وقال بكل برود: «اختاري. وين؟»',
+    c:[['اليابان','tokyo'],['لندن','london'],['باريس','paris'],['أي مكان… إلا تايلند','E_anywhere']]},
+  paris:{scene:'paris',t:'باريس بالليل',p:'وصلتوا باريس بالليل، والبرج يلمع قدامكم كل ما دقت الساعة. نوني وقف، وما طالع البرج، طالعك انتي. قلتي: وش فيك؟ قال: وعدتك أشوف وجهك قدامه.',
+    c:[['نطلع فوق البرج','E_eiffel'],['ناكل كريب بالشارع','E_crepe']]},
+  tokyo:{scene:'sakura',t:'طوكيو بالربيع',p:'شجر الساكورا وردي لين آخر الشارع، والورد يطيح عليك كأنه يسلّم. نوني يحاول يقرا لوحة يابانية من عشر دقايق وما فهم ولا حرف.',
+    c:[['نسأل أحد عن الطريق','E_lost'],['نجلس تحت الشجرة','E_sakura']]},
+  london:{scene:'rain',t:'لندن',p:'المطر نازل بدون استئذان، والشوارع تلمع. نوني معه مظلة وحدة بس، ومسوي نفسه ما انتبه.',
+    c:[['نتشارك المظلة','E_umbrella'],['نترك المظلة ونركض','E_rain']]},
+  lazy1:{scene:'door',t:'دق الباب',p:'طنشتي الرسالة وتغطيتي. بعد عشر دقايق دق الجرس: نوني عند الباب، ماسك صحن كنافة حارة ومسوي وجه مسكين.',
+    c:[['أفتح له','kunafa'],['أسوي نفسي نايمة','E_stairs']]},
+  kunafa:{scene:'door',t:'الكنافة',p:'فتحتي الباب، ونوني دخل بالكنافة كأنه فاتح مدينة. حطها على الطاولة وقال: «حارة، لازم تنأكل الحين. بس وين؟»',
+    c:[['هنا على الكنب','home2'],['نطلع السطح','rooftop']]},
+  rooftop:{scene:'seaNight',t:'السطح',p:'طلعتوا السطح بالكنافة والبطانية، والحي كله نايم، والقمر فوقكم كبير. جلستوا على الأرض، ونوني يقسم الكنافة بالملعقة بكل جدية، ويعطيك القطعة الأكبر.',
+    c:[['نطالع النجوم','E_roofStars'],['أبيك تغني لي','E_roofSong']]},
+  home2:{scene:'home',t:'الليلة لك',p:'دخل نوني، حط الكنافة، وجلس قدامك: «الليلة لك. تبين فيلم، ولا تبيني أقول لك كلام؟»',
+    c:[['فيلم','E_movie'],['كلام','E_words']]},
+
+  E_stars:{scene:'seaNight',end:'نهاية النجوم',p:'وصلتوا لسبعة وأربعين نجمة، ونمتي على كتفه. كمل نوني العد لحاله لين المية، وكل نجمة سماها باسمك.',g:'ليلة تحت السما، أنا وانتي وبس'},
+  E_splash:{scene:'sea',end:'حرب الموية',p:'رشيتيه ورشك، وضحكتي لين دمعت عيونك. نوني مبلول من راسه لرجوله، وقال: «يستاهل. هالضحكة تسوى البحر كله.»',g:'يوم بحر كامل، والضحك علي'},
+  E_walk:{scene:'sea',end:'على حافة الموج',p:'مشيتوا ساكتين، والموج يكتب ويمسح. قال لك نوني: «لو الموج كتب اسمك، ما أبيه يمسحه.»',g:'مشوار على البحر وقت الغروب'},
+  E_angry:{scene:'boat',end:'النار والموية',p:'عصبتي، ونوني بكل برود رفع إصبعه للسما: «شوفي القمر.» طالعتي، ونسيتي ليش عصبتي. هذا سره: ما يطفي نارك، يخليك تشوفين شي أحلى منها.',g:'كل مرة تعصبين، علي أذكرك بشي حلو'},
+  E_island:{scene:'island',end:'ضو الصياد',p:'طلع الضو قارب صياد. سحبكم للشط، وعزمكم على سمك مشوي، وقال لنوني: «القبطان الشاطر يسمع كلام خطيبته.»',g:'عشا سمك، وأنا أسمع الكلام'},
+  E_anywhere:{scene:'plane',end:'كل مكان',p:'قال نوني: «أبشري. اليابان، بريطانيا، إيطاليا، والدنيا كلها. وتايلند؟ أدري، شطبناها من زمان.» وطلّع خريطة، كل بلد فيها عليه دائرة، إلا وحدة.',g:'وعد: نلف الدنيا مع بعض'},
+  E_lost:{scene:'sakura',end:'ضايعين بطوكيو',p:'سألتوا رجال ياباني، وجاوبكم ربع ساعة بالياباني، ونوني يهز راسه كأنه فاهم. ضحكتي لين جلستي على الرصيف. ضعتوا، بس أحلى ضياع.',g:'نضيع مع بعض بأي مدينة تختارينها'},
+  E_sakura:{scene:'sakura',end:'تحت الساكورا',p:'جلستوا تحت الشجرة، والورد يطيح على شعرك. قال نوني: «الناس جاية تشوف الساكورا، وأنا جاي أشوفك.»',g:'ربيع بطوكيو، وعد'},
+  E_umbrella:{scene:'rain',end:'مظلة وحدة',p:'مشيتوا لاصقين تحت المظلة، ونوني مايلها كلها عليك وكتفه يتبلل. عصبتي عليه، وابتسم: «أدري. عصبيتك هذي خوف.»',g:'شتاء بلندن، والمظلة لك'},
+  E_rain:{scene:'rain',end:'تحت المطر',p:'تركتوا المظلة وركضتوا تحت المطر، والناس تطالعكم كأنكم مجانين. وكنتوا كذا فعلاً: مجانين ببعض.',g:'نركض تحت أول مطر نشوفه سوا'},
+  E_stairs:{scene:'door',end:'نوني على الدرج',p:'جلس نوني على الدرج ربع ساعة، وأكل نص الكنافة من القهر. بعدين ترك الباقي عند الباب مع ورقة: «المرة الجاية افتحي. الكنافة تبرد، بس أنا ما أبرد عليك.»',g:'ارجعي جربي، وافتحي لي الباب'},
+  E_movie:{scene:'home',end:'سهرة فيلم',p:'اختار نوني فيلم، رفضتيه، اخترتي غيره، ونمتي بأول ربع ساعة. كمل الفيلم لحاله، وغطاك، وطفى النور على أطراف أصابعه.',g:'سهرة فيلم، وانتي تختارين'},
+  E_airport:{scene:'plane',end:'ساعتين بالمطار',p:'تمشيتوا بالمطار، وجربتي كل عطر بالسوق الحرة، ونوني صار ريحته مثل محل عطور. أكلتوا، وصورتوا الطيارات، ونمتي على كتفه بالكراسي. وبالآخر قلتي: أحلى ساعتين، وما طرنا أصلاً.',g:'مشوار بلا خطة، والمهم احنا سوا'},
+  E_eiffel:{scene:'paris',end:'فوق البرج',p:'طلعتوا فوق البرج، وباريس كلها تحتكم أضواء. والهوا بارد، ولفك بالشال حقه. قلتي: من هنا كل شي صغير. قال: إلا انتي.',g:'ليلة بباريس، وأشوف وجهك قدام البرج'},
+  E_crepe:{scene:'paris',end:'كريب بالشارع',p:'وقفتوا عند بسطة كريب، وطلبتي بالشوكولاتة، وطاحت على قميصه مثل جيلاتي روما. قلتي: آسفة. قال: عادي، الحين القميص صار بنكهة باريس.',g:'كريب بالشارع، والقميص فدا لك'},
+  E_roofStars:{scene:'seaNight',end:'نجوم السطح',p:'انسدحتوا على السطح تحت البطانية، وعديتي النجوم ونسيتي العد مثل كل مرة. قال نوني: ما يحتاج نسافر عشان نشوف النجوم. قلتي: إيه، بس السفر حلو. قال: كل شي حلو معك.',g:'ليلة على السطح، أنا وانتي والنجوم'},
+  E_roofSong:{scene:'seaNight',end:'أغنية السطح',p:'غنى لك نوني بصوته البارد، وكانت أسوأ أغنية بتاريخ السطوح. ضحكتي لين الجيران فتحوا الشبابيك. بس بآخرها، قال آخر سطر بصوت واطي، وما ضحكتي، ابتسمتي بس.',g:'أغني لك كل ما طلبتي، حتى لو صوتي ثلاجة'},
+  E_words:{scene:'home',end:'كلام الليل',p:'قال لك: «أحبك. مو لأنك كاملة، لأنك تضحكين على كل شي، وتعصبين على كل شي، وترجعين تضحكين. أحبك بكل نسخك.»',g:'كل ما طلبتي كلام حلو، علي'}
+};
+const ENDS = Object.keys(S).filter(k => S[k].end);
+
+/* ================= الحالة ================= */
+const app = document.getElementById('app');
+let name = store.get('n-name', '');
+let start = store.get('n-start', null);
+let found = store.get('n-found', []).filter(k => ENDS.includes(k));
+let spin = store.get('n-spin', {date:'', res:null, extra:false});
+let tab = 'letter', hist = [], rot = 0, lastCalm = -1;
+const her = () => esc(name || 'حبيبتي');
+const fill = s => esc(s).replace(/\{n\}/g, her());
+function dayNum(){
+  if(PREVIEW) return 999;
+  const s = new Date(start || Date.now()); s.setHours(0,0,0,0);
+  const t = new Date(); t.setHours(0,0,0,0);
+  return Math.max(1, Math.round((t - s) / 864e5) + 1);
+}
+function hoursLeft(){ const t = new Date(); const m = new Date(t); m.setHours(24,0,0,0); return Math.max(1, Math.ceil((m - t) / 36e5)); }
+
+const TABS = [['letter','رسالة اليوم'],['wheel','عجلة الحظ'],['story','القصص'],['pass','جوازنا'],['calm','معصّبة؟']];
+function header(){
+  document.getElementById('hello').textContent = name ? `هلا ${name}` : 'عالمنا الصغير';
+  const dayEl = document.getElementById('day');
+  dayEl.innerHTML = name ? `${PREVIEW ? 'وضع المعاينة' : `يومنا ${dayNum()}`} · <a href="#" id="wel" style="color:var(--coral)">الرسالة الأولى</a>` : '';
+  const wl = document.getElementById('wel'); if(wl) wl.addEventListener('click', e => { e.preventDefault(); showWelcome(); });
+  const nav = document.getElementById('tabs'); nav.hidden = !name;
+  nav.innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
+  nav.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; passView = null; advOpen = false; render(); }));
+}
+const card = (scene, inner) => `<div class="card stage">${scene ? `<div class="pic">${svg(scene)}</div>` : ''}<div class="body">${inner}</div></div>`;
+
+/* ---------- البداية ---------- */
+function intro(){
+  app.innerHTML = card('letter', `<p class="kick">من نوني</p><h1>عالمنا الصغير</h1>
+    <p class="letter" style="font-size:19px">أدري إنك تطفشين كثير، وأدري إني ما أقدر أكون جنبك كل لحظة. فسويت لك هالمكان الصغير. كل ما طفشتي، افتحيه، وبتلقين فيه شي جديد مني. ما يخلص بسرعة، لأني ما أبي الطفش يلقى له مكان عندك.</p>
+    <h3>وش فيه؟</h3>
+    <div class="old"><b>رسالة اليوم</b>كل يوم رسالة جديدة مني، ستين يوم.</div>
+    <div class="old"><b>عجلة الحظ</b>لفة كل يوم: كلمة، أو ضحكة، أو شي نسويه سوا عن بعد، أو طلب أنا ملزوم فيه.</div>
+    <div class="old"><b>القصص</b>حلقة جديدة كل يوم من يوميات بيتنا، ومغامرة لها ثمنطعش نهاية.</div>
+    <div class="old"><b>جوازنا</b>واحد وعشرين بلد وعدتك فيهم، كل كم يوم ينفتح بلد ومعه رحلة أسبوع كامل لنا.</div>
+    <div class="old" style="border:0"><b>معصّبة؟</b>إذا عصبتي، اضغطي، وأنا أرد عليك ببرودي المعتاد.</div>
+    <p style="margin-top:16px">أي شي يعجبك أو يطلع لك، فيه زر يرسله لي على الواتساب. وأنا أنتظرك.</p>
+    <form id="f"><label for="nm" style="font-size:14px;color:var(--soft)">وش اسمك؟ (أعرفه، بس أبي أسمعه منك)</label>
+    <input id="nm" autocomplete="off" value="${esc(name)}" placeholder="اكتبي اسمك هنا">
+    <button class="choice go" type="submit">ادخلي عالمنا</button></form>
+    <p style="text-align:center;color:var(--soft);margin:14px 0 0">نوني</p>`);
+  document.getElementById('f').addEventListener('submit', e => {
+    e.preventDefault(); name = document.getElementById('nm').value.trim() || 'حبيبتي'; store.set('n-name', name);
+    if(!start){ start = Date.now(); store.set('n-start', start); }
+    tab = 'letter'; render(); window.scrollTo({top:0});
+  });
+}
+function showWelcome(){ const n = name; name = ''; header(); name = n; intro(); }
+
+/* ---------- رسالة اليوم ---------- */
+function tLetter(){
+  const d = dayNum(), n = Math.min(d, LETTERS.length);
+  const next = n < LETTERS.length ? `<p class="kick" style="margin-bottom:14px">الرسالة الجاية تنفتح بعد ${hoursLeft()} ساعة</p>` : '';
+  const old = Array.from({length:n-1}, (_,i) => n-2-i).map(i => `<div class="old"><b>رسالة ${i+1}</b>${esc(LETTERS[i])}</div>`).join('');
+  app.innerHTML = card('letter', `<p class="kick">رسالة ${n} من ${LETTERS.length}</p>
+    <h2>إلى ${her()}</h2><p class="letter">${esc(LETTERS[n-1])}</p><p style="color:var(--soft)">نوني</p>${next}
+    <a class="btn wa" href="${wa('قريت رسالة اليوم يا نوني')}" target="_blank" rel="noopener">ردّي على نوني</a>
+    ${old ? `<details><summary>الرسايل اللي فاتت (${n-1})</summary>${old}</details>` : ''}`);
+}
+
+/* ---------- عجلة الحظ ---------- */
+function wheelSvg(){
+  const R = 150, segs = WHEEL.length, a = 360/segs;
+  const pt = deg => { const r = (deg-90)*Math.PI/180; return [160+R*Math.cos(r), 160+R*Math.sin(r)]; };
+  return `<svg viewBox="0 0 320 320">${WHEEL.map((w,i) => {
+    const [x1,y1] = pt(i*a), [x2,y2] = pt((i+1)*a), mid = i*a + a/2;
+    return `<path d="M160 160L${x1.toFixed(1)} ${y1.toFixed(1)}A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}Z" fill="${w.c}" stroke="#fff4ee" stroke-width="2"/>
+      <text transform="rotate(${mid} 160 160) translate(160 ${160-R*.66})${mid>90&&mid<270?' rotate(180)':''}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="13" font-weight="600" font-family="IBM Plex Sans Arabic,sans-serif">${w.k}</text>`;
+  }).join('')}<circle cx="160" cy="160" r="26" fill="#fff4ee"/><path d="M160 170C146 160 148 148 155 148C158 148 160 150 160 153C160 150 162 148 165 148C172 148 174 160 160 170Z" fill="#ff6b4a"/></svg>`;
+}
+function tWheel(){
+  const today = ymd(new Date());
+  const can = PREVIEW || spin.date !== today || spin.extra;
+  const r = spin.date === today ? spin.res : null;
+  app.innerHTML = card(null, `<h2>عجلة الحظ</h2><p>لفة وحدة كل يوم. اللي يطلع لك، نوني ملزوم فيه.</p>
+    <div class="wheel"><div class="pin"></div><div class="disc" id="disc" style="transform:rotate(${rot}deg)">${wheelSvg()}</div></div>
+    <button class="choice" id="spin" style="justify-content:center" ${can ? '' : 'disabled'}>${can ? 'لفّي' : 'ارجعي بكرة للفة الجاية'}</button>
+    <div id="res">${r ? resultHtml(r) : ''}</div>`);
+  document.getElementById('spin').addEventListener('click', doSpin);
+}
+function resultHtml(r){
+  return `<div class="gift stage" style="margin-top:16px"><small>${esc(r.k)}</small><strong>${esc(r.t)}</strong></div>
+    <a class="btn wa" href="${wa(`طلع لي بعجلة الحظ (${r.k}): ${r.t}`)}" target="_blank" rel="noopener">أرسليها لنوني</a>`;
+}
+function doSpin(){
+  const btn = document.getElementById('spin'); btn.disabled = true;
+  const i = Math.floor(Math.random() * WHEEL.length), w = WHEEL[i], a = 360 / WHEEL.length;
+  let t;
+  if(w.a) t = pick(w.a); else { const p = pick(PLACES); t = `${p[0]}: ${p[1]}`; }
+  const target = 360 - (i*a + a/2) + (Math.random()*a*.6 - a*.3);
+  rot = rot - (rot % 360) + 360*6 + target;
+  document.getElementById('disc').style.transform = `rotate(${rot}deg)`;
+  const res = {k:w.k, t};
+  spin = {date: ymd(new Date()), res, extra: w.k === 'لفة ثانية'};
+  store.set('n-spin', spin);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => {
+    document.getElementById('res').innerHTML = resultHtml(res);
+    if(spin.extra || PREVIEW){ btn.disabled = false; btn.textContent = 'لفّي'; } else btn.textContent = 'ارجعي بكرة للفة الجاية';
+  }, reduce ? 50 : 4300);
+}
+
+/* ---------- المغامرة ---------- */
+const SERIES = window.SERIES;
+let advOpen = false, epsRead = store.get('n-eps', []);
+function tStory(){
+  if(passView) return tTrip();
+  if(advOpen){ if(!hist.length) hist = ['start']; return go(hist[hist.length-1], false); }
+  const d = dayNum(), open = Math.min(d, SERIES.days.length);
+  const eps = SERIES.days.slice(0, open).map((D,i) => `<button class="${i===open-1?'choice':'ghost'}" data-ep="${i}" style="justify-content:space-between">
+     <span>حلقة ${i+1}: ${esc(D.t)}</span><span style="font-size:14px">${(trips['__series']||[]).includes(i)?'✓':(i===open-1?'جديدة':'')}</span></button>`).reverse().join('');
+  const more = open < SERIES.days.length ? `<p class="kick" style="margin-top:10px">الحلقة الجاية تنزل بعد ${hoursLeft()} ساعة</p>`
+    : `<p class="kick" style="margin-top:10px">خلصت حلقات هالموسم. قولي لنوني يكتب الموسم الثاني.</p>`;
+  app.innerHTML = card('home', `<h2>${esc(SERIES.title)}</h2>
+    <p>مسلسل عن بيتنا الجاي، حلقة جديدة كل يوم. كل حلقة فيها صبح وعصر وليل، واختياراتك تغير اللي يصير.</p>
+    <div class="choices">${eps}</div>${more}`)
+  + `<div class="sec">` + card('seaNight', `<h2>مغامرة ليلة الطفش</h2>
+    <p>القصة اللي بديتي فيها. لها ${ENDS.length} نهاية، وكل نهاية فيها وعد من نوني.</p>
+    <button class="choice go" id="adv">${found.length ? 'كملي المغامرة' : 'ابدئي المغامرة'}</button>
+    <div class="sec"><h3>النهايات: ${found.length} من ${ENDS.length}</h3><div class="chips">${ENDS.map(k => found.includes(k) ? `<span class="chip on">${esc(S[k].end)}</span>` : `<span class="chip">؟</span>`).join('')}</div></div>`) + `</div>`;
+  app.querySelectorAll('[data-ep]').forEach(b => b.addEventListener('click', () => { passView = {c:'__series', day:+b.dataset.ep, picks:[]}; render(); window.scrollTo({top:0}); }));
+  document.getElementById('adv').addEventListener('click', () => { advOpen = true; hist = ['start']; render(); });
+}
+function go(id, push=true){
+  const n = S[id]; if(push) hist.push(id);
+  if(n.end && !found.includes(id)){ found.push(id); store.set('n-found', found); }
+  const back = (hist.length > 1 ? `<button class="back" id="bk">→ ارجعي خطوة</button>` : '') + `<button class="back" id="hub" style="margin-inline-start:16px">القصص</button>`;
+  const chips = `<div class="sec"><h3>النهايات اللي لقيتيها: ${found.length} من ${ENDS.length}</h3><div class="chips">${
+    ENDS.map(k => found.includes(k) ? `<span class="chip on">${esc(S[k].end)}</span>` : `<span class="chip">؟</span>`).join('')}</div></div>`;
+  if(!n.end){
+    app.innerHTML = card(n.scene, `${back}<h2>${fill(n.t)}</h2><p>${fill(n.p)}</p>
+      <div class="choices">${n.c.map(([l,to]) => `<button class="choice go" data-to="${to}">${fill(l)}</button>`).join('')}</div>`) + chips;
+  } else {
+    const all = found.length === ENDS.length;
+    app.innerHTML = card(n.scene, `${back}<p class="kick">النهاية ${ENDS.indexOf(id)+1} من ${ENDS.length}</p>
+      <h2>${esc(n.end)}</h2><p>${fill(n.p)}</p>
+      <div class="gift"><small>وعد من نوني</small><strong>${esc(n.g)}</strong></div>
+      ${all ? `<div class="gift" style="border-style:solid"><small>لقيتي كل النهايات</small><strong>خلصتي كل الطرق، وكلها كانت توديك لي. أرسلي لنوني هالشاشة، عنده لك شي.</strong></div>` : ''}
+      <a class="btn wa" href="${wa(`وصلت لنهاية «${n.end}» بالمغامرة. والوعد: ${n.g}`)}" target="_blank" rel="noopener">أرسلي الوعد لنوني</a>
+      <div class="row"><button class="ghost" id="again">جربي طريق ثاني</button><button class="ghost" id="first">من البداية</button></div>`) + chips;
+    document.getElementById('again').addEventListener('click', () => { hist = ['start']; go('start', false); });
+    document.getElementById('first').addEventListener('click', () => { hist = ['start']; go('start', false); });
+  }
+  const bk = document.getElementById('bk');
+  if(bk) bk.addEventListener('click', () => { hist.pop(); go(hist[hist.length-1], false); });
+  document.getElementById('hub').addEventListener('click', () => { advOpen = false; render(); });
+  app.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', () => go(b.dataset.to)));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- جوازنا ---------- */
+const TRIPS = window.TRIPS || {};
+const EVERY = 3; // بلد جديد كل 3 أيام
+let trips = store.get('n-trips', {}), passView = null;
+TRIPS['__series'] = SERIES;
+function tPass(){
+  if(passView) return tTrip();
+  const d = dayNum(), open = Math.min(PLACES.length, Math.floor((d-1)/EVERY)+1);
+  const wait = k => k === 1 ? 'بكرة' : k === 2 ? 'بعد يومين' : `بعد ${k} أيام`;
+  const cards = PLACES.slice(0, Math.min(open + 1, PLACES.length)).map(([c,l],i) => {
+    if(i >= open) return `<div class="stamp off"><b>ختم مقفول</b><span>ينفتح ${wait(i*EVERY + 1 - d)}</span></div>`;
+    const tr = TRIPS[c], read = (trips[c] || []).length;
+    const btn = tr ? `<button class="choice" data-trip="${esc(c)}" style="margin-top:10px;min-height:44px;padding:8px 14px;font-size:15px;justify-content:center">${read === 0 ? 'ابدئي الرحلة' : read >= 7 ? 'رحلة مكتملة، اقريها ثاني' : `كملي الرحلة (${read} من 7)`}</button>` : `<span style="color:var(--soft);font-size:13px">الرحلة قيد الكتابة</span>`;
+    return `<div class="stamp on"><b>${esc(c)}</b><span>${esc(l)}</span>${btn}</div>`;
+  }).join('') + (PLACES.length - open > 1 ? `<div class="stamp off wide" style="min-height:0"><span>وبعدها ${PLACES.length - open - 1} بلد ثاني، بلد جديد كل ${EVERY} أيام.</span></div>` : '');
+  const last = open === PLACES.length
+    ? `<div class="stamp on wide"><b>وكل مكان ثاني تبينه</b><span>أي بلد تحطين إصبعك عليه بالخريطة، بوديك. إلا تايلند، أدري، لا تعصبين.</span></div>` : '';
+  app.innerHTML = card('plane', `<h2>جواز سفرنا</h2>
+    <p>وعدتك نلف الدنيا. كل ${EVERY} أيام ينفتح بلد جديد، ومعه رحلة كاملة لنا الثنين: سبع أيام، وكل يوم فيه صبح وعصر وليل، واختياراتك تغير القصة.</p>
+    <div class="sec"><h3>البلاد: ${open} من ${PLACES.length}</h3><div class="stamps">${cards}${last}</div></div>`);
+  app.querySelectorAll('[data-trip]').forEach(b => b.addEventListener('click', () => {
+    const c = b.dataset.trip, read = trips[c] || [];
+    passView = {c, day: read.length >= 7 ? 0 : read.length, picks: []}; render();
+  }));
+}
+const DAYCALM = [
+ 'خذي نفس، وتخيلي إنك تنزلين من الطيارة ويدك بيدي.',
+ 'هدّي، ما فيه شي مستعجل. اليوم كله لنا.',
+ 'خلي الجوال بعيد عن كل شي ثاني، وهالدقايق لنا بس.',
+ 'تخيلي ريحة الصبح بمدينة جديدة، وصوتي يقول: صباح الخير.',
+ 'اقري على مهلك، كأنك تمشين معي مو تركضين.',
+ 'إذا ابتسمتي وانتي تقرين، ترا أنا هناك أبتسم معك.',
+ 'آخر يوم. اقريه ببطء، عشان ما يخلص بسرعة.'
+];
+const PARTS = [['m','الصبح'],['af','العصر'],['n','الليل']];
+let calmSeen = store.get('n-calm', {});
+function tCalmTrip(c){
+  const tr = TRIPS[c];
+  app.innerHTML = card(tr.scene, `<button class="back" id="toPass">→ الجواز</button>
+    <p class="kick">قبل ما نسافر لـ${esc(c)}</p><h2>اقري بهدوء، وحسّي اللحظة</h2>
+    <p>هالرحلة مو للقراءة السريعة. حطي الجوال على الصامت، جيبي شي دافي تشربينه، واجلسي بمكان تحبينه.</p>
+    <p>سبع أيام، وكل يوم فيه صبح وعصر وليل، وكل لحظة فيها اختيار لك، واختيارك يغير اللي بعده. ما فيه جواب غلط.</p>
+    <div class="breath"><div class="ring"></div><span id="bt">شهيق</span></div>
+    <p style="text-align:center;color:var(--soft);font-size:15px">تنفسي مع الدائرة، وأنا أنتظرك بالمطار.</p>
+    <button class="choice" id="ready" style="justify-content:center;visibility:hidden">جاهزة</button>`);
+  document.getElementById('toPass').addEventListener('click', () => { clearInterval(window._bt); passView = null; render(); });
+  let i = 0; const bt = document.getElementById('bt');
+  clearInterval(window._bt);
+  window._bt = setInterval(() => { i++; if(bt.isConnected) bt.textContent = i % 2 ? 'زفير' : 'شهيق'; }, 4000);
+  setTimeout(() => { const r = document.getElementById('ready'); if(r) r.style.visibility = 'visible'; }, 10000);
+  document.getElementById('ready').addEventListener('click', () => { clearInterval(window._bt); calmSeen[c] = 1; store.set('n-calm', calmSeen); render(); });
+}
+function tTrip(){
+  const {c, day} = passView, tr = TRIPS[c], isS = c === '__series';
+  if(!isS && !calmSeen[c] && !PREVIEW) return tCalmTrip(c);
+  const nDays = isS ? Math.min(dayNum(), tr.days.length) : tr.days.length, unit = isS ? 'حلقة' : 'يوم';
+  const D = tr.days[day], read = trips[c] || [], picks = passView.picks;
+  const pills = tr.days.slice(0, nDays).map((x,i) => `<button data-day="${i}" class="${i===day?'on':''}">${unit} ${i+1}${read.includes(i)?' ✓':''}</button>`).join('');
+  let body = '';
+  for(let k = 0; k < 3; k++){
+    if(k > picks.length) break;
+    const [key, label] = PARTS[k], P = D[key], ch = picks[k];
+    const lead = P.v ? fill(P.v[picks[k-1]]) + ' ' : '';
+    body += `<div class="part stage"><p class="kick">${label}</p><p>${lead}${fill(P.p)}</p>
+      <p style="font-weight:600;color:var(--wine)">${fill(P.q)}</p>
+      <div class="choices">${P.a.map(([l],i) => `<button class="${ch===i?'choice':'ghost'}" data-pick="${k}-${i}" ${ch!==undefined?'disabled':''} style="justify-content:flex-start">${fill(l)}</button>`).join('')}</div>
+      ${ch !== undefined ? `<div class="gift" style="margin-top:14px"><small>${esc(P.a[ch][0])}</small><strong>${fill(P.a[ch][1])}</strong></div>` : ''}</div>`;
+  }
+  if(picks.length === 3){
+    body += `<p class="letter stage" style="font-size:19px">${fill(D.e)}</p>`;
+    body += isS
+      ? (day < nDays - 1 ? `<button class="choice go" id="nextDay">الحلقة ${day+2}</button>` : `<p class="kick">الحلقة الجاية تنزل بكرة.</p><a class="btn wa" href="${wa(`شفت حلقة «${D.t}» من يوميات بيتنا يا نوني`)}" target="_blank" rel="noopener">قولي لنوني رأيك بالحلقة</a>`)
+      : day < 6
+      ? `<button class="choice go" id="nextDay">اليوم ${day+2}</button>`
+      : `<div class="gift" style="border-style:solid"><small>وعد من نوني</small><strong>${esc(tr.promise)}</strong></div>
+         <a class="btn wa" href="${wa(`خلصت رحلتنا لـ${c} يا نوني. والوعد: ${tr.promise}`)}" target="_blank" rel="noopener">أرسلي الوعد لنوني</a>`;
+  }
+  app.innerHTML = `<nav class="tabs" style="padding-top:0">${pills}</nav>` + card(D.scene || tr.scene, `<button class="back" id="toPass">→ ${isS ? 'القصص' : 'الجواز'}</button>
+    <p class="kick">${isS ? `${esc(tr.title)} · حلقة ${day+1}` : `${esc(c)} · اليوم ${day+1} من 7`}</p><h2>${esc(D.t)}</h2>
+    <p class="calmline">${esc(isS ? 'خذي نفس، وتخيلي إن هذا بيتنا، وإن الحين يومنا.' : DAYCALM[day])}</p>${body}`);
+  document.getElementById('toPass').addEventListener('click', () => { passView = null; render(); });
+  app.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => { passView = {c, day:+b.dataset.day, picks:[]}; render(); }));
+  app.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+    const [k, i] = b.dataset.pick.split('-').map(Number);
+    if(k !== picks.length) return;
+    picks.push(i);
+    if(picks.length === 3 && !read.includes(day)){ trips[c] = read.concat(day); store.set('n-trips', trips); }
+    render();
+    const parts = app.querySelectorAll('.part'); const target = picks.length < 3 ? parts[picks.length] : document.getElementById('nextDay') || app.querySelector('.wa');
+    if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+  }));
+  const on = app.querySelector('[data-day].on'); if(on) on.scrollIntoView({inline:'center', block:'nearest'});
+  const nx = document.getElementById('nextDay');
+  if(nx) nx.addEventListener('click', () => { passView = {c, day: day+1, picks:[]}; render(); window.scrollTo({top:0, behavior:'smooth'}); });
+}
+
+/* ---------- معصّبة؟ ---------- */
+function tCalm(){
+  app.innerHTML = card('calm', `<h2>معصّبة؟</h2><p>انتي النار وأنا الموية. اضغطي، ونوني يرد عليك بكل برود.</p>
+    <button class="choice" id="calmBtn" style="justify-content:center">إيه، معصّبة</button>
+    <div id="calmRes"></div>
+    <a class="btn wa" style="margin-top:12px" href="${wa('نوني، أنا معصبة. تعال راضني.')}" target="_blank" rel="noopener">قولي لنوني يجي يراضيك</a>`);
+  document.getElementById('calmBtn').addEventListener('click', () => {
+    let i; do { i = Math.floor(Math.random() * CALM.length); } while(i === lastCalm && CALM.length > 1);
+    lastCalm = i;
+    document.getElementById('calmRes').innerHTML = `<div class="gift stage" style="margin-top:14px"><small>نوني يقول</small><strong>${esc(CALM[i])}</strong></div>`;
+    document.getElementById('calmBtn').textContent = 'للحين معصّبة';
+  });
+}
+
+function render(){
+  header();
+  if(!name) return intro();
+  ({letter:tLetter, wheel:tWheel, story:tStory, pass:tPass, calm:tCalm})[tab]();
+}
+render();
+}
+</script>
+<script>
+// طلب حفظ دائم من المتصفح + تشغيل الكاش
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+if('serviceWorker' in navigator){ window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
