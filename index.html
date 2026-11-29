@@ -119,6 +119,15 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .tile .ic svg{width:30px;height:30px}
 .tile b{font:400 21px/1.2 Lalezar,serif;color:var(--wine)}
 .tile span{font-size:13.5px;line-height:1.5;color:var(--soft)}
+.hsec{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px}.hsec h3{margin:0;font:400 22px Lalezar,serif;color:var(--wine)}.hsec span{font-size:14px;color:var(--soft)}
+.tile.dn{opacity:.78}.tile .ok{position:absolute;top:12px;left:12px;width:22px;height:22px;border-radius:50%;background:#3f7a4a;color:#fff;font-size:13px;display:grid;place-items:center}
+.trip{position:relative;border-radius:20px;padding:16px 18px;margin:0 0 14px;background:linear-gradient(135deg,#2a1640,#6b1d3e);color:#fff;overflow:hidden}
+.trip b{font:400 22px/1.3 Lalezar,serif;display:block}.trip p{margin:4px 0 10px;color:rgba(255,255,255,.8);font-size:15px}
+.trip .rail{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin:22px 4px 8px}.trip .rail i{position:absolute;inset:0 0 0 auto;border-radius:3px;background:#ffd36b}
+.trip .plane{position:absolute;top:-13px;width:26px;height:26px;transform:translateX(50%)}
+.trip .ends{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.7)}
+.trip .btn{margin-top:12px;background:#ffd36b;color:#3a1424}
+.note{border-radius:18px;padding:14px 16px;margin:0 0 14px;background:var(--tint);border:1px dashed var(--coral)}.note small{color:var(--coral);font-weight:700}.note p{margin:6px 0 0;font-size:17px;line-height:1.7}
 .tile .dot{position:absolute;top:14px;left:14px;width:12px;height:12px;border-radius:50%;background:#e8354a;box-shadow:0 0 0 3px var(--card);animation:pulse 1.6s ease-in-out infinite}
 .tile.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px}
 .tile.wide .ic{margin:0}
@@ -268,6 +277,7 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 <script src="trips6.js"></script>
 <script src="eps.js"></script>
 <script src="eps2.js"></script>
+<script src="extra.js" onerror="window.EXTRA={}"></script>
 <script>
 {
 // رقم نوني بصيغة دولية بدون + (مثال: 9665XXXXXXXX). إذا تركته فاضي، واتساب يخليها تختار جهة الاتصال.
@@ -682,6 +692,8 @@ function showWelcome(){ const n = name; name = ''; header(); name = n; intro(); 
 
 /* ---------- رسالة اليوم ---------- */
 let openedL = store.get('n-opened', 0);
+const EX = window.EXTRA || {};
+try { (EX.letters || []).forEach(t => { if(typeof t === 'string' && t.trim()) LETTERS.push(t.trim()); }); } catch(e){}
 function tLetter(){
   const d = dayNum(), n = Math.min(d, LETTERS.length);
   if(openedL < n){
@@ -1101,7 +1113,7 @@ function showMood(){
 }
 
 /* ---------- حفظ التقدم ---------- */
-const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr'];
+const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps'];
 const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 function backupCode(){ const o = {}; KEYS.forEach(k => { const v = store.get(k, null); if(v !== null) o[k] = v; }); return 'NONI-' + b64e(JSON.stringify(o)); }
@@ -1424,23 +1436,35 @@ function tHome(){
    ['draw','ارسمي لي', 'ارسمي وأرسلي لنوني', false, '#f07ea0'],
    ['calm','مزاجك؟', 'كيف حالك اليوم؟', false, '#7a4256'],
    ['openwhen','افتحي لما…', `${OPENW.length - owOpen.length} ظرف مسكّر`, false, '#e8354a'],
-   ['cat', catState().name, catState().fed === today ? 'أكلت اليوم' : 'جوعانة، أكليها', catState().fed !== today, '#8a7a82']
+   ['cat', catState().name, catState().fed === today ? 'أكلت اليوم' : catNight() ? 'نايمة الحين' : 'جوعانة، أكليها', catState().fed !== today && !catNight(), '#8a7a82']
   ];
   const daysT = Math.floor((Date.now() - MET.getTime()) / 864e5);
   T.push(['stars','نجومنا', `سوا من ${daysT} يوم`, false, '#3b1d5a']);
   const hNew = huntOpen() && (!hunt || huntReady()), hDone = hunt && hunt.got >= HUNT.length;
   T.unshift(['hunt','صيد الكنز', !huntOpen() ? `يبدأ ٢ ديسمبر، يوم سفري` : hDone ? 'لقيتي الكنز' : !hunt ? 'خبيت لك سبع مفاتيح، ابدي' : hNew ? `لغز جديد: ${hunt.got + 1} من ${HUNT.length}` : `لقيتي ${hunt.got} من ${HUNT.length}، الجاي بكرة`, hNew && !hDone, '#d99a10']);
-  const fresh = T.filter(t => t[3]).length;
-  const away = awayLine(), sk = skySvg();
-  app.innerHTML = `<div class="sky stage"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sk.s}</svg><b>${sk.t}</b></div>${away ? `<div class="gift stage" style="margin:0 0 12px;border-style:solid;border-color:#d99a10"><strong style="font-size:17px">${away}</strong></div>` : ''}<p style="margin:0 0 14px;color:var(--soft)">${fresh ? `عندك ${fresh} ${fresh === 1 ? 'شي جديد' : 'أشياء جديدة'} اليوم` : 'شفتي كل شي اليوم. ارجعي بكرة، أو العبي شوي.'}</p>
-    <div class="home stage">${T.map(([k,l,s,n,c]) => `<button class="tile${k === 'hunt' || k === 'stars' ? ' wide' : ''}" data-go="${k}">${n ? '<i class="dot"></i>' : ''}
-      <div class="ic" style="background:${c}"><svg viewBox="0 0 30 30">${ICONS[k]}</svg></div><div><b>${l}</b><br><span>${esc(s)}</span></div></button>`).join('')}</div>
+  const DAILY = ['letter','wheel','scratch','games','cat'];
+  if(huntOpen()) DAILY.unshift('hunt');
+  const dT = DAILY.map(k => T.find(t => t[0] === k)), wT = T.filter(t => !DAILY.includes(t[0]));
+  const doneN = dT.filter(t => !t[3]).length, fresh = T.filter(t => t[3]).length;
+  const sk = skySvg();
+  const isW = k => k === 'hunt' || k === 'stars';
+  const lone = arr => { const n = arr.filter(t => !isW(t[0])); return n.length % 2 ? n[n.length-1][0] : ''; };
+  const loneD = lone(dT), loneW = lone(wT);
+  const tile = ([k,l,s,n,c], daily) => `<button class="tile${isW(k) || k === (daily ? loneD : loneW) ? ' wide' : ''}${daily && !n ? ' dn' : ''}" data-go="${k}">${n ? '<i class="dot"></i>' : daily ? '<i class="ok">✓</i>' : ''}
+      <div class="ic" style="background:${c}"><svg viewBox="0 0 30 30">${ICONS[k]}</svg></div><div><b>${l}</b><br><span>${esc(s)}</span></div></button>`;
+  const notes = (EX.notes || []).filter(x => x && x.text && String(x.date || '').trim().split('-').map(Number).join('-') === today);
+  app.innerHTML = `<div class="sky stage"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sk.s}</svg><b>${sk.t}</b></div>
+    ${tripBox()}${notes.map(x => `<div class="note stage"><small>كلمة من نوني لليوم</small><p>${esc(x.text)}</p></div>`).join('')}
+    <div class="hsec"><h3>اليوم</h3><span>${doneN === dT.length ? 'خلصتي كل شي اليوم' : `خلصتي ${doneN} من ${dT.length}`}</span></div>
+    <div class="home stage">${dT.map(t => tile(t, true)).join('')}</div>
+    <div class="hsec"><h3>عالمنا</h3><span>${fresh - dT.filter(t => t[3]).length ? 'فيه جديد هنا' : 'ارجعي له وقت ما تبين'}</span></div>
+    <div class="home stage">${wT.map(t => tile(t, false)).join('')}</div>
     <div class="sec">${card(null, `<div class="beat"><h3 style="margin:0">نبضة لنوني</h3><p style="margin:0;color:var(--soft);font-size:15px">اضغطي على القلب وثبتي إصبعك لين يمتلي</p>
       <button class="bh" id="bh" aria-label="نبضة"><svg viewBox="-16 -16 32 26"><defs><clipPath id="hc"><path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z"/></clipPath></defs>
         <path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z" fill="var(--tint)" stroke="#e8354a" stroke-width="1"/>
         <rect id="bfill" x="-16" y="8" width="32" height="0" fill="#e8354a" clip-path="url(#hc)"/></svg></button><div id="bmsg"></div></div>`)}</div>
     <div class="sec">${card(null, `<h3>لون التطبيق</h3><div class="pals">${PALS.map(([k,c]) => `<button class="pal ${store.get('n-pal','wine') === k ? 'on' : ''}" data-pal="${k}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>`)}</div>`;
-  bindBeat();
+  bindBeat(); welcomeBack();
   app.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => { store.set('n-pal', b.dataset.pal); applyPal(); app.querySelectorAll('.pal').forEach(x => x.classList.toggle('on', x === b)); }));
   app.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.go; render(); window.scrollTo({top:0}); }));
 }
@@ -1464,6 +1488,30 @@ const huntOpen = () => PREVIEW || huntDay() >= 0;
 const huntReady = () => huntOpen() && hunt && hunt.got < HUNT.length && huntDay() >= hunt.got;
 const awayLine = () => { const now = new Date(); if(now < TRIP_START || PREVIEW) return ''; const left = dayDiff(now, TRIP_END);
   return left > 1 ? `نوني مسافر، باقي ${left} أيام ويرجع` : left === 1 ? 'نوني راجع بكرة' : left === 0 ? 'نوني راجع اليوم' : ''; };
+function tripBox(){
+  if(PREVIEW) return '';
+  const now = new Date(), k = dayDiff(TRIP_START, now), left = dayDiff(now, TRIP_END), total = dayDiff(TRIP_START, TRIP_END);
+  if(k < 0){ const n = -k; if(n > 3) return '';
+    return `<div class="trip stage"><b>${n === 1 ? 'بكرة أسافر' : `باقي ${n === 2 ? 'يومين' : n + ' أيام'} وأسافر`}</b><p>أسبوع من ٢ لـ ٩ ديسمبر. بس لا تخافين، خبيت لك سبع مفاتيح بالتطبيق، مفتاح لكل يوم وأنا بعيد.</p></div>`; }
+  if(left < 0) return '';
+  if(left === 0) return `<div class="trip stage" style="background:linear-gradient(135deg,#c4313b,#ff6b4a)"><b>نوني راجع اليوم</b><p>خلص الأسبوع. جهزي ضحكتك، لأني جاي.</p></div>`;
+  const pct = Math.round(k / total * 100), ready = huntReady();
+  return `<div class="trip stage"><b>نوني مسافر · اليوم ${k + 1} من ${total}</b><p>${left === 1 ? 'بكرة أرجع.' : `باقي ${left === 2 ? 'يومين' : left + ' أيام'} وأرجع.`} وكل يوم يعدي، أقرب لك بيوم.</p>
+    <div class="rail"><i style="width:${pct}%"></i><svg class="plane" style="right:${pct}%" viewBox="0 0 24 24"><path fill="#ffd36b" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(-90 12 12)"/></svg></div>
+    <div class="ends"><span>٢ ديسمبر</span><span>٩ ديسمبر</span></div>
+    ${ready ? `<button class="btn" data-go="hunt">مفتاح اليوم ينتظرك</button>` : hunt && hunt.got >= HUNT.length ? '' : hunt ? '<p style="margin:12px 0 0">لقيتي مفتاح اليوم. الجاي بكرة.</p>' : `<button class="btn" data-go="hunt">ابدي صيد الكنز</button>`}</div>`;
+}
+function welcomeBack(){
+  if(PREVIEW) return; const k = dayDiff(TRIP_END, new Date());
+  if(k < 0 || k > 3 || store.get('n-back', 0)) return;
+  store.set('n-back', 1);
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = card(null, `<p class="kick">٩ ديسمبر</p><h2>رجعت</h2><p class="letter" style="font-size:19px">أسبوع كامل وانتي تفتحين هالتطبيق كل يوم، وتحلين الألغاز، وتأكلين ثلجة، وتنتظرين. وأنا كنت أعد الأيام مثلك بالضبط. خلص، الغياب انتهى. ما أبي أكون بعيد عنك ولا يوم زيادة.</p><p style="color:var(--soft)">نوني</p>
+    <a class="btn wa" href="${wa('رجعت يا نوني؟ وحشتني')}" target="_blank" rel="noopener">قولي لنوني «وحشتني»</a><button class="ghost" id="wbx" style="margin-top:10px">سكّري</button>`);
+  m.querySelector('#wbx').addEventListener('click', () => m.remove());
+  m.addEventListener('click', e => { if(e.target === m) m.remove(); });
+  document.body.appendChild(m); setTimeout(() => hearts(24), 300);
+}
 function tHunt(){
   if(!huntOpen()){
     const n = dayDiff(new Date(), TRIP_START);
@@ -1617,6 +1665,7 @@ const OPENW = [
  ['تحتاجين تبكين','ابكي. ما فيه عيب. الدموع تغسل اللي ما ينقال. وبعدين امسحيها، وتذكري إن فيه واحد بعيد، يتمنى لو كان هو اللي يمسحها. وبيمسحها، أول ما يقدر.'],
  ['تبين تعرفين ليش اخترتك','لأنك تضحكين على كل شي، وتعصبين على كل شي، وترجعين تضحكين. لأنك صادقة، ما عندك نص نص. لأن معك، حتى البارد يدفى. وهذي بس البداية.']
 ];
+try { (EX.openwhen || []).forEach(x => { if(Array.isArray(x) && x[0] && x[1]) OPENW.push([String(x[0]), String(x[1])]); }); } catch(e){}
 let owOpen = store.get('n-ow', []);
 function tOpenWhen(){
   app.innerHTML = card(null, `<h2>افتحي لما…</h2><p>ظروف كتبتها لك لأوقات معينة. لا تفتحين الظرف إلا لما يجي وقته. كل ظرف ينفتح مرة، ويبقى عندك بعدها.</p>
@@ -1652,6 +1701,7 @@ const CAT_SAY = {
  night:['ثلجة نايمة… zzz','تحلم بالسمك، وتحرك رجولها وهي نايمة.']
 };
 const CAT_STAGES = ['قطوة صغيرة','قطوة شقية','قطة حلوة','قطة كبيرة ومدللة'];
+function catNight(){ const h = new Date().getHours(); return h >= 23 || h < 6; }
 function catState(){ return store.get('n-cat', {name:'ثلجة', days:[], fed:'', played:'', pets:0}); }
 function catSvg(stage, mood){
   const s = [150, 175, 200, 225][stage];
