@@ -102,6 +102,16 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .secret{position:fixed;inset:0;z-index:70;background:rgba(20,5,14,.72);display:grid;place-items:center;padding:20px;overflow-y:auto;animation:in .4s ease both}
 .secret .card{max-width:420px;width:100%}
 #hello{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.xo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:14px auto}
+.xo button{aspect-ratio:1;min-height:0;justify-content:center;font:400 46px Lalezar,serif;border-radius:16px;background:var(--tint);border:2px solid var(--line);color:var(--wine);padding:0}
+.xo button:disabled{opacity:1}.xo button.o{color:#4f8fd6}.xo button.win{background:#ff6b4a;color:#fff;border-color:#ff6b4a}
+.gcv{position:relative;width:100%;aspect-ratio:3/4;max-height:64vh;border-radius:18px;overflow:hidden;background:linear-gradient(#2a1240,#7b3a5e);touch-action:none}
+.gcv canvas{position:absolute;inset:0;width:100%;height:100%}
+.gcv .ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:20px;background:rgba(20,5,14,.45)}
+.pz{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%;aspect-ratio:400/260;margin:12px 0;background:var(--line);border-radius:14px;overflow:hidden}
+.pz button{min-height:0;padding:0;border:0;border-radius:0;background-size:300% 300%;transition:transform .15s}
+.pz button.blank{background:var(--tint) !important}
+.ghub{display:grid;gap:10px}
 .hb{position:fixed;bottom:-50px;z-index:60;pointer-events:none;animation:hb var(--d) cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes hb{to{transform:translate(var(--x),-115vh) rotate(var(--r));opacity:0}}
 /* ختم الجواز */
@@ -469,7 +479,7 @@ function dayNum(){
 }
 function hoursLeft(){ const t = new Date(); const m = new Date(t); m.setHours(24,0,0,0); return Math.max(1, Math.ceil((m - t) / 36e5)); }
 
-const TABS = [['letter','رسالة اليوم'],['wheel','عجلة الحظ'],['scratch','كرت اليوم'],['story','القصص'],['pass','جوازنا'],['draw','ارسمي لي'],['calm','مزاجك؟']];
+const TABS = [['letter','رسالة اليوم'],['wheel','عجلة الحظ'],['scratch','كرت اليوم'],['story','القصص'],['pass','جوازنا'],['draw','ارسمي لي'],['games','ألعاب'],['calm','مزاجك؟']];
 const HEART_SVG = c => `<svg viewBox="-16 -16 32 26" width="100%" height="100%"><path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z" fill="${c}"/></svg>`;
 function hearts(n = 18){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -524,7 +534,7 @@ function header(){
   const wl = document.getElementById('wel'); if(wl) wl.addEventListener('click', e => { e.preventDefault(); showWelcome(); });
   const nav = document.getElementById('tabs'); nav.hidden = !name;
   nav.innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
-  nav.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; passView = null; advOpen = false; render(); }));
+  nav.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; passView = null; advOpen = false; game = null; render(); }));
 }
 const card = (scene, inner) => `<div class="card stage">${scene ? `<div class="pic">${svg(scene)}</div>` : ''}<div class="body">${inner}</div></div>`;
 
@@ -950,6 +960,140 @@ function tDraw(){
   });
 }
 
+/* ---------- ألعاب ---------- */
+let game = null;
+function tGames(){
+  if(game === 'xo') return gXO(); if(game === 'catch') return gCatch(); if(game === 'pz') return gPuzzle();
+  const best = store.get('n-best', 0), xs = store.get('n-xo', {w:0,l:0,d:0});
+  app.innerHTML = card('home', `<h2>ألعاب</h2><p>لما يطول الطفش، العبي. وكل فوز له رسالة مني.</p>
+    <div class="ghub">
+      <button class="choice go" data-g="xo">XO ضد نوني البارد <span style="font-size:14px;opacity:.8">فزتي ${xs.w} · خسرتي ${xs.l}</span></button>
+      <button class="choice go" data-g="catch">التقطي القلوب <span style="font-size:14px;opacity:.8">أعلى نتيجة ${best}</span></button>
+      <button class="choice go" data-g="pz">بازل الرسمات</button>
+    </div>`);
+  app.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { game = b.dataset.g; render(); }));
+}
+const gBack = () => `<button class="back" id="gback">→ الألعاب</button>`;
+const bindBack = (stop) => document.getElementById('gback').addEventListener('click', () => { if(stop) stop(); game = null; render(); });
+
+/* XO */
+const NONI_SAYS = ['عادي.','حركة متوقعة.','أنا بارد، بس ذكي.','فكري زين، ما فيه استعجال.','هذي حركة واحد مطمّن.','لا تعصبين، باقي اللعب.','خذي وقتك، أنا مو مستعجل.','أعرف وش بتسوين بعدها.'];
+function gXO(){
+  let b = Array(9).fill(''), over = false;
+  const L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const win = (s,p) => L.find(l => l.every(i => s[i] === p));
+  const mm = (s, p) => { if(win(s,'O')) return {v:1}; if(win(s,'X')) return {v:-1}; const fr = s.map((v,i) => v ? -1 : i).filter(i => i >= 0); if(!fr.length) return {v:0};
+    let best = {v: p === 'O' ? -2 : 2}; for(const i of fr){ s[i] = p; const r = mm(s, p === 'O' ? 'X' : 'O'); s[i] = '';
+      if(p === 'O' ? r.v > best.v : r.v < best.v) best = {v:r.v, i}; } return best; };
+  const draw = (say) => {
+    app.innerHTML = card(null, `${gBack()}<h2>XO ضد نوني البارد</h2><p>انتي X وتبدين. نوني O.</p>
+      <div class="xo">${b.map((v,i) => `<button data-i="${i}" class="${v === 'O' ? 'o' : ''}" ${v || over ? 'disabled' : ''} aria-label="خانة ${i+1}">${v}</button>`).join('')}</div>
+      <div class="gift" style="margin-top:6px"><small>نوني يقول</small><strong id="say">${esc(say)}</strong></div><div id="xoEnd"></div>`);
+    bindBack();
+    app.querySelectorAll('[data-i]').forEach(x => x.addEventListener('click', () => play(+x.dataset.i)));
+  };
+  const end = (res, line) => {
+    over = true; const xs = store.get('n-xo', {w:0,l:0,d:0}); xs[res]++; store.set('n-xo', xs);
+    const t = res === 'w' ? 'فزتي! بس لا تقولين لأحد إن البارد خسر.' : res === 'l' ? 'فزت… بس الجولة الجاية لك، يمكن.' : 'تعادل. مثل نقاشاتنا، ما أحد يفوز.';
+    draw(t); if(line) line.forEach(i => app.querySelector(`[data-i="${i}"]`).classList.add('win'));
+    if(res === 'w') hearts(26);
+    document.getElementById('xoEnd').innerHTML = `<button class="choice" id="again" style="justify-content:center;margin-top:10px">جولة ثانية</button>
+      ${res === 'w' ? `<a class="btn wa" style="margin-top:10px" href="${wa('فزت عليك بـ XO يا نوني 😌')}" target="_blank" rel="noopener">قولي لنوني إنك فزتي</a>` : ''}`;
+    document.getElementById('again').addEventListener('click', gXO);
+  };
+  const play = i => {
+    if(over || b[i]) return; b[i] = 'X'; let w = win(b,'X'); if(w) return end('w', w);
+    if(!b.includes('')) return end('d');
+    const fr = b.map((v,k) => v ? -1 : k).filter(k => k >= 0);
+    const j = Math.random() < .35 ? fr[Math.floor(Math.random() * fr.length)] : mm(b.slice(), 'O').i;
+    b[j] = 'O'; w = win(b,'O'); if(w) return end('l', w);
+    if(!b.includes('')) return end('d');
+    draw(pick(NONI_SAYS));
+  };
+  draw('يلا، ابدي. أنا ما أعصب لو خسرت.');
+}
+
+/* التقطي القلوب */
+function gCatch(){
+  app.innerHTML = card(null, `${gBack()}<h2>التقطي القلوب</h2><p>حركي السلة بإصبعك. التقطي القلوب، وابعدي عن الثلج البارد. عندك 3 قلوب.</p>
+    <div class="gcv" id="gcv"><canvas id="gc"></canvas><div class="ov" id="gov"><div><h3 style="color:#fff">جاهزة؟</h3><button class="choice" id="gstart" style="justify-content:center">ابدي</button></div></div></div>
+    <div id="gEnd"></div>`);
+  const box = document.getElementById('gcv'), cv = document.getElementById('gc'), ctx = cv.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1); let W, H, raf = 0, running = false;
+  const size = () => { W = cv.width = box.clientWidth * dpr; H = cv.height = box.clientHeight * dpr; };
+  size();
+  let bx, items, score, lives, t, speed, last;
+  const heart = (x, y, s, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y + s * .35);
+    ctx.bezierCurveTo(x - s, y - s * .25, x - s * .45, y - s, x, y - s * .45); ctx.bezierCurveTo(x + s * .45, y - s, x + s, y - s * .25, x, y + s * .35); ctx.fill(); };
+  const flake = (x, y, s) => { ctx.strokeStyle = '#cfe8ff'; ctx.lineWidth = 2.5 * dpr; ctx.beginPath();
+    for(let k = 0; k < 3; k++){ const a = k * Math.PI / 3; ctx.moveTo(x - Math.cos(a) * s, y - Math.sin(a) * s); ctx.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); } ctx.stroke(); };
+  const stop = () => { running = false; cancelAnimationFrame(raf); };
+  const move = e => { if(!running) return; const r = cv.getBoundingClientRect(); bx = Math.max(30 * dpr, Math.min(W - 30 * dpr, (e.clientX - r.left) * dpr)); };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); move(e); }); cv.addEventListener('pointermove', move);
+  const loop = now => {
+    if(!running) return; const dt = Math.min(50, now - last) / 16.7; last = now; t += dt;
+    speed = (2.2 + t / 900) * dpr;
+    if(Math.random() < .035 * dt) items.push({x: (20 + Math.random() * (W / dpr - 40)) * dpr, y: -20 * dpr, cold: Math.random() < .28, s: (14 + Math.random() * 8) * dpr});
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; for(let k = 0; k < 30; k++) ctx.fillRect((k * 53 % 100) / 100 * W, (k * 37 % 100) / 100 * H, 2 * dpr, 2 * dpr);
+    const by = H - 40 * dpr, bw = 64 * dpr;
+    ctx.fillStyle = '#ff6b4a'; ctx.beginPath(); ctx.moveTo(bx - bw / 2, by); ctx.lineTo(bx + bw / 2, by); ctx.lineTo(bx + bw / 2 - 10 * dpr, by + 26 * dpr); ctx.lineTo(bx - bw / 2 + 10 * dpr, by + 26 * dpr); ctx.fill();
+    ctx.fillStyle = '#c4313b'; ctx.fillRect(bx - bw / 2 - 4 * dpr, by - 4 * dpr, bw + 8 * dpr, 6 * dpr);
+    for(const it of items){ it.y += speed * dt * (it.cold ? 1.15 : 1);
+      if(!it.hit && it.y > by - 6 * dpr && it.y < by + 18 * dpr && Math.abs(it.x - bx) < bw / 2 + 6 * dpr){ it.hit = true;
+        if(it.cold){ lives--; if(navigator.vibrate) navigator.vibrate(60); } else score++; }
+      if(!it.hit) it.cold ? flake(it.x, it.y, it.s * .8) : heart(it.x, it.y, it.s, it.s > 18 * dpr ? '#ff6b4a' : '#f07ea0'); }
+    items = items.filter(it => !it.hit && it.y < H + 30 * dpr);
+    ctx.fillStyle = '#fff'; ctx.font = `${20 * dpr}px Lalezar, serif`; ctx.textAlign = 'right'; ctx.fillText(`${score}`, W - 14 * dpr, 30 * dpr);
+    for(let k = 0; k < 3; k++) heart(18 * dpr + k * 26 * dpr, 24 * dpr, 10 * dpr, k < lives ? '#ff6b4a' : 'rgba(255,255,255,.25)');
+    if(lives <= 0) return over();
+    raf = requestAnimationFrame(loop);
+  };
+  const over = () => {
+    stop(); const best = store.get('n-best', 0), nb = score > best; if(nb) store.set('n-best', score);
+    const msg = score >= 50 ? 'خمسين قلب؟ هذا أكثر من اللي يقدر البارد يتحمله.' : score >= 25 ? 'التقطتي قلوب كثيرة، بس قلبي التقطتيه من أول مرة.' : score >= 10 ? 'حلو! بس أعرف إنك تقدرين أكثر.' : 'الثلج غلبك هالمرة. البارد دايم يعطل الأشياء الحلوة.';
+    document.getElementById('gov').style.display = 'grid';
+    document.getElementById('gov').innerHTML = `<div><h3 style="color:#fff;font-size:34px">${score} قلب</h3><p style="color:#fff">${nb ? 'أعلى نتيجة جديدة! ' : ''}${esc(msg)}</p>
+      <button class="choice" id="gstart" style="justify-content:center">مرة ثانية</button></div>`;
+    document.getElementById('gstart').addEventListener('click', start);
+    document.getElementById('gEnd').innerHTML = `<a class="btn wa" style="margin-top:12px" href="${wa(`التقطت ${score} قلب يا نوني. حاول تغلبني.`)}" target="_blank" rel="noopener">أرسلي نتيجتك لنوني</a>`;
+    if(nb && score > 0) hearts(20);
+  };
+  const start = () => { size(); bx = W / 2; items = []; score = 0; lives = 3; t = 0; document.getElementById('gov').style.display = 'none'; document.getElementById('gEnd').innerHTML = '';
+    running = true; last = performance.now(); raf = requestAnimationFrame(loop); };
+  document.getElementById('gstart').addEventListener('click', start);
+  bindBack(stop);
+  const nav = document.getElementById('tabs'); nav.addEventListener('click', stop, {once:true});
+}
+
+/* بازل الرسمات */
+const PZ_SCENES = ['sakura','paris','santorini','aurora','balloons','colors','tulips','rain','desert','island'];
+let pzIdx = 0;
+function gPuzzle(){
+  const k = PZ_SCENES[pzIdx % PZ_SCENES.length];
+  const img = `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg(k).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ')).replace(/'/g, '%27')}')`;
+  let tiles = [0,1,2,3,4,5,6,7,8], moves = 0, done = false;
+  const nb = i => [i-3, i+3, i%3 ? i-1 : -1, i%3 < 2 ? i+1 : -1].filter(j => j >= 0 && j < 9);
+  for(let s = 0; s < 120; s++){ const e = tiles.indexOf(8), o = nb(e); const j = o[Math.floor(Math.random() * o.length)]; [tiles[e], tiles[j]] = [tiles[j], tiles[e]]; }
+  if(tiles.every((v,i) => v === i)){ [tiles[7], tiles[8]] = [tiles[8], tiles[7]]; [tiles[6], tiles[7]] = [tiles[7], tiles[6]]; }
+  const draw = () => {
+    app.innerHTML = card(null, `${gBack()}<h2>بازل الرسمات</h2><p>اضغطي على أي قطعة جنب المربع الفاضي عشان تتحرك، ورجعي الرسمة.</p>
+      <div class="pz">${tiles.map((t,i) => t === 8 && !done ? `<button class="blank" disabled aria-label="فاضي"></button>`
+        : `<button data-p="${i}" aria-label="قطعة" style="background-image:${img};background-position:${(t%3)*50}% ${Math.floor(t/3)*50}%"></button>`).join('')}</div>
+      <p class="kick">الحركات: ${moves}</p><div id="pzEnd"></div>
+      <div class="row"><button class="ghost" id="pzNew">رسمة ثانية</button><button class="ghost" id="pzPeek">شوفي الرسمة</button></div>
+      <div id="peek"></div>`);
+    bindBack();
+    app.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { if(done) return; const i = +b.dataset.p, e = tiles.indexOf(8);
+      if(nb(e).includes(i)){ [tiles[e], tiles[i]] = [tiles[i], tiles[e]]; moves++; if(tiles.every((v,x) => v === x)){ done = true; draw(); win(); } else draw(); } }));
+    document.getElementById('pzNew').addEventListener('click', () => { pzIdx++; gPuzzle(); });
+    document.getElementById('pzPeek').addEventListener('click', () => { const p = document.getElementById('peek'); p.innerHTML = p.innerHTML ? '' : `<div class="pic" style="border-radius:14px;overflow:hidden;margin-top:10px">${svg(k)}</div>`; });
+  };
+  const win = () => { hearts(24); document.getElementById('pzEnd').innerHTML = `<div class="gift stage"><small>رجعتيها بـ ${moves} حركة</small><strong>${moves < 40 ? 'سريعة! مثل ما تعصبين، بس بشي حلو.' : 'خلصتيها. والصبر هذا تعلمتيه مني.'}</strong></div>
+    <a class="btn wa" href="${wa(`حليت بازل الرسمة بـ ${moves} حركة يا نوني`)}" target="_blank" rel="noopener">قولي لنوني</a>`; };
+  draw();
+}
+
 function render(){
   header();
   if(!name) return intro();
@@ -960,7 +1104,7 @@ function render(){
     n.innerHTML = `<small>صار لك أسبوع</small><strong style="font-size:16px">احفظي تقدمك عشان ما يضيع شي.</strong> <a href="#" id="nudge" style="color:var(--coral);font-weight:600">احفظي الحين</a>`;
     app.before(n); n.querySelector('#nudge').addEventListener('click', e => { e.preventDefault(); n.remove(); tab = 'backup'; render(); });
   }
-  ({letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, calm:tCalm, backup:tBackup})[tab]();
+  ({letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, games:tGames, calm:tCalm, backup:tBackup})[tab]();
 }
 let taps = 0, tapT = 0;
 document.getElementById('hello').addEventListener('pointerup', () => {
