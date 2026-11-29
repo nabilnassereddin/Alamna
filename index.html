@@ -144,6 +144,32 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .mc .fr{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg)}
 .mc .fr svg{width:62%}
 .mc.ok .fr{border-color:#3f9a5a;background:#eaf7ee}
+/* ألوان تختارها */
+:root[data-pal=purple]{--bg:light-dark(#f3eefb,#120b1f);--card:light-dark(#fcfaff,#1f1533);--ink:light-dark(#2a1645,#efe6ff);--soft:light-dark(#6b5a88,#b9a8d8);--wine:light-dark(#5a2d91,#c7a6f7);--line:light-dark(#e2d8f3,#3a2b58);--coral:#a46bff;--btn:light-dark(#5a2d91,#d4bff9);--btnink:light-dark(#fff,#1d0f33);--tint:light-dark(#f1eafd,#2a1d45)}
+:root[data-pal=ocean]{--bg:light-dark(#ebf4f8,#08141c);--card:light-dark(#f8fcfe,#10212d);--ink:light-dark(#0f2a3a,#e3f2fa);--soft:light-dark(#4f6d80,#9ec0d2);--wine:light-dark(#1b5c86,#8fd0f5);--line:light-dark(#d3e6f0,#24404f);--coral:#2fa3c8;--btn:light-dark(#1b5c86,#a9dcf6);--btnink:light-dark(#fff,#08202e);--tint:light-dark(#e6f3f9,#132c3a)}
+:root[data-pal=olive]{--bg:light-dark(#f1f3ea,#0f140b);--card:light-dark(#fbfcf7,#1a2214);--ink:light-dark(#26301a,#eaf2df);--soft:light-dark(#66714f,#b2c09a);--wine:light-dark(#4d6a2a,#b9d98d);--line:light-dark(#dde4cc,#33412a);--coral:#8aa83f;--btn:light-dark(#4d6a2a,#c8e3a2);--btnink:light-dark(#fff,#16200d);--tint:light-dark(#eef2e2,#222d1a)}
+:root[data-pal=rose]{--bg:light-dark(#fff1f4,#1d0b11);--card:light-dark(#fffafb,#2c121b);--ink:light-dark(#4a1527,#ffe6ee);--soft:light-dark(#8f5a6b,#e0aebe);--wine:light-dark(#c2185b,#ff9fc3);--line:light-dark(#f8d3de,#4d2333);--coral:#ff5c8a;--btn:light-dark(#c2185b,#ffb8d2);--btnink:light-dark(#fff,#2c0a17);--tint:light-dark(#ffe8ef,#3a1522)}
+.pals{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pal{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line)}
+.pal.on{box-shadow:0 0 0 3px var(--coral)}
+/* سما حية */
+.sky{position:relative;height:150px;border-radius:22px;overflow:hidden;margin:0 0 14px;border:1px solid var(--line)}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky .cl{animation:drift 38s linear infinite -14s}.sky .cl2{animation:drift 60s linear infinite -38s}
+@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(460px)}}
+.sky .tw{animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.sky .rise{animation:rise 2.5s ease-out both}@keyframes rise{from{transform:translateY(40px)}to{transform:none}}
+.sky .shoot{animation:shoot 9s linear infinite 3s;opacity:0}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0)}2%{opacity:1}8%{opacity:0;transform:translate(-160px,70px)}100%{opacity:0}}
+.sky .bird{animation:bird 20s linear infinite -6s}@keyframes bird{from{transform:translateX(420px)}to{transform:translateX(-80px)}}
+.sky b{position:absolute;right:16px;bottom:12px;font:400 22px Lalezar,serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+/* نبضة */
+.beat{display:grid;place-items:center;gap:8px;text-align:center;padding:10px 0 4px}
+.bh{position:relative;width:120px;height:110px;min-height:0;padding:0;border:0;background:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bh svg{width:100%;height:100%;overflow:visible}
+.bh.hold{animation:beat .55s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.12)}50%{transform:scale(.98)}70%{transform:scale(1.08)}}
 .hb{position:fixed;bottom:-50px;z-index:60;pointer-events:none;animation:hb var(--d) cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes hb{to{transform:translate(var(--x),-115vh) rotate(var(--r));opacity:0}}
 /* ختم الجواز */
@@ -166,7 +192,7 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .sz{min-height:40px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--wine);font-size:15px}
 .sz.on{background:var(--btn);color:var(--btnink)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
+@media (prefers-reduced-motion:reduce){.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
 @media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -1131,6 +1157,28 @@ function gPuzzle(){
 }
 
 /* ---------- الرئيسية ---------- */
+const PALS = [['wine','#6b1d3e'],['rose','#c2185b'],['purple','#5a2d91'],['ocean','#1b5c86'],['olive','#4d6a2a']];
+const applyPal = () => { const pl = store.get('n-pal', 'wine'); if(pl === 'wine') delete document.documentElement.dataset.pal; else document.documentElement.dataset.pal = pl; };
+applyPal();
+function skySvg(){
+  const hr = new Date().getHours();
+  const stars = Array.from({length:40}, (_,i) => `<circle class="tw" cx="${(i*83)%400}" cy="${(i*47)%110}" r="${i%3?1:1.6}" fill="#fff" style="animation-delay:${(i%7)*.4}s"/>`).join('');
+  const cloud = (x,y,s,c) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><ellipse cx="0" cy="0" rx="34" ry="14"/><ellipse cx="-18" cy="4" rx="22" ry="11"/><ellipse cx="20" cy="5" rx="24" ry="11"/></g>`;
+  if(hr >= 5 && hr < 9) return {t:'صباح الخير', s:`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b8fd6"/><stop offset=".6" stop-color="#f7b8c8"/><stop offset="1" stop-color="#ffd59e"/></linearGradient><radialGradient id="sg"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="150" fill="url(#sk)"/><g class="rise"><circle cx="300" cy="125" r="60" fill="url(#sg)"/><circle cx="300" cy="125" r="24" fill="#ffe7a8"/></g>
+    <g class="cl" opacity=".8">${cloud(60,50,1,'#fff')}</g><path d="M0 150V128q100-20 200 0t200-4V150z" fill="#c98a9a"/>`};
+  if(hr >= 9 && hr < 16) return {t:'يوم حلو', s:`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9e6"/><stop offset="1" stop-color="#bfe3f7"/></linearGradient></defs>
+    <rect width="400" height="150" fill="url(#sk)"/><circle cx="330" cy="38" r="20" fill="#ffe27a"/>
+    <g class="cl">${cloud(40,52,1.1,'#fff')}</g><g class="cl2" opacity=".85">${cloud(0,92,.8,'#fff')}</g>
+    <g class="bird" fill="none" stroke="#2b3a55" stroke-width="2"><path d="M0 60q6-6 12 0q6-6 12 0"/><path d="M30 50q5-5 10 0q5-5 10 0"/></g><path d="M0 150V130q120-22 220-2t180-6V150z" fill="#7fb77e"/>`};
+  if(hr >= 16 && hr < 19) return {t:'وقت الغروب', s:`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b2a5e"/><stop offset=".6" stop-color="#e86a5c"/><stop offset="1" stop-color="#ffc58f"/></linearGradient></defs>
+    <rect width="400" height="150" fill="url(#sk)"/><circle cx="110" cy="120" r="30" fill="#ffd9a0"/>
+    <g class="cl2" opacity=".55">${cloud(0,60,1,'#ffb3a7')}</g><g class="bird" fill="none" stroke="#3a1424" stroke-width="2"><path d="M0 70q6-6 12 0q6-6 12 0"/></g>
+    <path d="M0 150V126q100-14 210 2t190-8V150z" fill="#5a2148"/>`};
+  return {t:'ليلة هادية', s:`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120626"/><stop offset="1" stop-color="#4b1c4a"/></linearGradient><radialGradient id="mg"><stop offset="0" stop-color="#ffe6b8" stop-opacity=".7"/><stop offset="1" stop-color="#ffe6b8" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="150" fill="url(#sk)"/>${stars}<circle cx="70" cy="45" r="40" fill="url(#mg)"/><circle cx="70" cy="45" r="15" fill="#fff1d6"/>
+    <path class="shoot" d="M330 20l26-10" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M0 150V132q110-16 220 0t180-6V150z" fill="#2b0f1f"/>`};
+}
 const ICONS = {
  letter:'<path d="M3 7h24v16H3z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M3 7l12 9 12-9" fill="none" stroke="#fff" stroke-width="2.2"/>',
  wheel:'<circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M15 4v22M4 15h22M7 7l16 16M23 7L7 23" stroke="#fff" stroke-width="1.6"/><circle cx="15" cy="15" r="3" fill="#fff"/>',
@@ -1142,6 +1190,20 @@ const ICONS = {
  hunt:'<circle cx="10" cy="15" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15.5 15H27M23 15v4M26 15v3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
  calm:'<circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="11" cy="13" r="1.6" fill="#fff"/><circle cx="19" cy="13" r="1.6" fill="#fff"/><path d="M10 18.5c3 3 7 3 10 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'
 };
+function bindBeat(){
+  const bh = document.getElementById('bh'), fill = document.getElementById('bfill'); let raf = 0, t0 = 0, done = false;
+  const DUR = 2200;
+  const set = f => { fill.setAttribute('y', 8 - 22 * f); fill.setAttribute('height', 22 * f); };
+  const tick = now => { const f = Math.min(1, (now - t0) / DUR); set(f);
+    if(f >= 1){ done = true; bh.classList.remove('hold'); if(navigator.vibrate) navigator.vibrate([40,60,40]); hearts(20);
+      const n = store.get('n-beats', 0) + 1; store.set('n-beats', n);
+      document.getElementById('bmsg').innerHTML = `<a class="btn wa stage" href="${wa('💓 أفكر فيك الحين')}" target="_blank" rel="noopener">أرسلي النبضة لنوني</a><p class="kick" style="margin-top:8px">نبضة رقم ${n}</p>`;
+      return; }
+    raf = requestAnimationFrame(tick); };
+  const start = e => { e.preventDefault(); if(done){ done = false; document.getElementById('bmsg').innerHTML = ''; } bh.classList.add('hold'); t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); try{ bh.setPointerCapture(e.pointerId); }catch(_){} };
+  const stop = () => { if(done) return; cancelAnimationFrame(raf); bh.classList.remove('hold'); set(0); };
+  bh.addEventListener('pointerdown', start); bh.addEventListener('pointerup', stop); bh.addEventListener('pointercancel', stop); bh.addEventListener('contextmenu', e => e.preventDefault());
+}
 function tHome(){
   const d = dayNum(), today = ymd(new Date());
   const nL = Math.min(d, LETTERS.length), letterNew = openedL < nL;
@@ -1163,10 +1225,17 @@ function tHome(){
   const hNew = huntOpen() && (!hunt || huntReady()), hDone = hunt && hunt.got >= HUNT.length;
   T.unshift(['hunt','صيد الكنز', !huntOpen() ? `يبدأ ٢ ديسمبر، يوم سفري` : hDone ? 'لقيتي الكنز' : !hunt ? 'خبيت لك سبع مفاتيح، ابدي' : hNew ? `لغز جديد: ${hunt.got + 1} من ${HUNT.length}` : `لقيتي ${hunt.got} من ${HUNT.length}، الجاي بكرة`, hNew && !hDone, '#d99a10']);
   const fresh = T.filter(t => t[3]).length;
-  const away = awayLine();
-  app.innerHTML = `${away ? `<div class="gift stage" style="margin:0 0 12px;border-style:solid;border-color:#d99a10"><strong style="font-size:17px">${away}</strong></div>` : ''}<p style="margin:0 0 14px;color:var(--soft)">${fresh ? `عندك ${fresh} ${fresh === 1 ? 'شي جديد' : 'أشياء جديدة'} اليوم` : 'شفتي كل شي اليوم. ارجعي بكرة، أو العبي شوي.'}</p>
+  const away = awayLine(), sk = skySvg();
+  app.innerHTML = `<div class="sky stage"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sk.s}</svg><b>${sk.t}</b></div>${away ? `<div class="gift stage" style="margin:0 0 12px;border-style:solid;border-color:#d99a10"><strong style="font-size:17px">${away}</strong></div>` : ''}<p style="margin:0 0 14px;color:var(--soft)">${fresh ? `عندك ${fresh} ${fresh === 1 ? 'شي جديد' : 'أشياء جديدة'} اليوم` : 'شفتي كل شي اليوم. ارجعي بكرة، أو العبي شوي.'}</p>
     <div class="home stage">${T.map(([k,l,s,n,c]) => `<button class="tile${k === 'hunt' ? ' wide' : ''}" data-go="${k}">${n ? '<i class="dot"></i>' : ''}
-      <div class="ic" style="background:${c}"><svg viewBox="0 0 30 30">${ICONS[k]}</svg></div><div><b>${l}</b><br><span>${esc(s)}</span></div></button>`).join('')}</div>`;
+      <div class="ic" style="background:${c}"><svg viewBox="0 0 30 30">${ICONS[k]}</svg></div><div><b>${l}</b><br><span>${esc(s)}</span></div></button>`).join('')}</div>
+    <div class="sec">${card(null, `<div class="beat"><h3 style="margin:0">نبضة لنوني</h3><p style="margin:0;color:var(--soft);font-size:15px">اضغطي على القلب وثبتي إصبعك لين يمتلي</p>
+      <button class="bh" id="bh" aria-label="نبضة"><svg viewBox="-16 -16 32 26"><defs><clipPath id="hc"><path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z"/></clipPath></defs>
+        <path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z" fill="var(--tint)" stroke="#e8354a" stroke-width="1"/>
+        <rect id="bfill" x="-16" y="8" width="32" height="0" fill="#e8354a" clip-path="url(#hc)"/></svg></button><div id="bmsg"></div></div>`)}</div>
+    <div class="sec">${card(null, `<h3>لون التطبيق</h3><div class="pals">${PALS.map(([k,c]) => `<button class="pal ${store.get('n-pal','wine') === k ? 'on' : ''}" data-pal="${k}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>`)}</div>`;
+  bindBeat();
+  app.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => { store.set('n-pal', b.dataset.pal); applyPal(); app.querySelectorAll('.pal').forEach(x => x.classList.toggle('on', x === b)); }));
   app.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.go; render(); window.scrollTo({top:0}); }));
 }
 
