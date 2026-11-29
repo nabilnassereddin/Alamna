@@ -204,6 +204,29 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .wmap{position:relative;border-radius:18px;overflow:hidden;background:#cfe6f2;border:1px solid var(--line);margin:8px 0 6px}
 .wmap svg{display:block;width:100%;height:auto}
 .wpin{cursor:pointer}
+.ows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ow{position:relative;aspect-ratio:3/2.2;min-height:0;padding:12px;border-radius:14px;border:0;background:#f7dcd2;color:#6b1d3e;display:flex;align-items:flex-end;justify-content:center;text-align:center;font:400 16px/1.35 Lalezar,serif;overflow:hidden;box-shadow:0 8px 18px -12px rgba(80,10,40,.6)}
+.ow::before{content:"";position:absolute;left:0;right:0;top:0;height:58%;background:#f0c7bb;clip-path:polygon(0 0,100% 0,50% 100%)}
+.ow::after{content:"";position:absolute;left:50%;top:44%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#e8354a}
+.ow.op{background:var(--tint);color:var(--soft)}.ow.op::after{background:#bbb}
+.ow span{position:relative;z-index:1}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(20,5,14,.72);display:grid;place-items:center;padding:18px;overflow-y:auto;animation:in .3s ease both}
+.modal .card{max-width:440px;width:100%}
+.catbox{position:relative;height:260px;border-radius:20px;overflow:hidden;background:linear-gradient(#ffe9df,#f7c9bb);margin-bottom:12px}
+.catbox.night{background:linear-gradient(#24123a,#4b1c4a)}
+.catbox svg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);transition:width .6s}
+.cat-tail{transform-origin:150px 205px;animation:tail 2.2s ease-in-out infinite}
+@keyframes tail{50%{transform:rotate(14deg)}}
+.cat-eye{animation:blink 4s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.cat-eye{transform-box:fill-box;transform-origin:center}
+.catsay{position:absolute;top:14px;right:14px;left:14px;background:rgba(255,255,255,.92);color:#3a0f24;border-radius:14px;padding:8px 12px;font-size:15px;text-align:center;animation:in .3s ease both}
+.choice:disabled{opacity:.55;cursor:default}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--coral);border-radius:5px;transition:width .5s}
+.starsky{position:relative;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 110%,#3b1d5a,#0b0618 70%);aspect-ratio:1}
+.starsky svg{position:absolute;inset:0;width:100%;height:100%}
+.rot{transform-origin:200px 200px;animation:rot 240s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.cnt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin:14px 0}
+.cnt div{background:var(--tint);border-radius:14px;padding:10px 4px}.cnt b{display:block;font:400 28px Lalezar,serif;color:var(--wine)}.cnt span{font-size:12px;color:var(--soft)}
 .hb{position:fixed;bottom:-50px;z-index:60;pointer-events:none;animation:hb var(--d) cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes hb{to{transform:translate(var(--x),-115vh) rotate(var(--r));opacity:0}}
 /* ختم الجواز */
@@ -226,7 +249,7 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .sz{min-height:40px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--wine);font-size:15px}
 .sz.on{background:var(--btn);color:var(--btnink)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
+@media (prefers-reduced-motion:reduce){.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
 @media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -1364,6 +1387,9 @@ const ICONS = {
  draw:'<path d="M6 24l3-8L21 4l5 5-12 12z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M6 24l5-2" stroke="#fff" stroke-width="2.2"/>',
  games:'<rect x="3" y="9" width="24" height="13" rx="6.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M9 13v5M6.5 15.5h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="14" r="1.6" fill="#fff"/><circle cx="23" cy="17" r="1.6" fill="#fff"/>',
  hunt:'<circle cx="10" cy="15" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15.5 15H27M23 15v4M26 15v3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+ openwhen:'<path d="M3 8h24v15H3z" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M3 8l12 9 12-9" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="15" cy="17" r="3" fill="#fff"/>',
+ cat:'<path d="M7 9l3 7M23 9l-3 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="15" cy="18" r="8.5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="17" r="1.3" fill="#fff"/><circle cx="18" cy="17" r="1.3" fill="#fff"/>',
+ stars:'<path d="M15 4l3 7 7 .6-5.4 4.6 1.7 7L15 19.5 8.7 23.2l1.7-7L5 11.6l7-.6z" fill="#fff"/>',
  calm:'<circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="11" cy="13" r="1.6" fill="#fff"/><circle cx="19" cy="13" r="1.6" fill="#fff"/><path d="M10 18.5c3 3 7 3 10 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'
 };
 function bindBeat(){
@@ -1396,14 +1422,18 @@ function tHome(){
    ['pass','جوازنا', passNew ? `بلد جديد: ${lastC}` : `${open} من ${PLACES.length} بلد`, passNew, '#4f8fd6'],
    ['games','ألعاب', (wordState().d === d && wordState().done) ? 'XO، قلوب، بازل، ذاكرة' : 'كلمة اليوم جاهزة', !(wordState().d === d && wordState().done), '#3f7a4a'],
    ['draw','ارسمي لي', 'ارسمي وأرسلي لنوني', false, '#f07ea0'],
-   ['calm','مزاجك؟', 'كيف حالك اليوم؟', false, '#7a4256']
+   ['calm','مزاجك؟', 'كيف حالك اليوم؟', false, '#7a4256'],
+   ['openwhen','افتحي لما…', `${OPENW.length - owOpen.length} ظرف مسكّر`, false, '#e8354a'],
+   ['cat', catState().name, catState().fed === today ? 'أكلت اليوم' : 'جوعانة، أكليها', catState().fed !== today, '#8a7a82']
   ];
+  const daysT = Math.floor((Date.now() - MET.getTime()) / 864e5);
+  T.push(['stars','نجومنا', `سوا من ${daysT} يوم`, false, '#3b1d5a']);
   const hNew = huntOpen() && (!hunt || huntReady()), hDone = hunt && hunt.got >= HUNT.length;
   T.unshift(['hunt','صيد الكنز', !huntOpen() ? `يبدأ ٢ ديسمبر، يوم سفري` : hDone ? 'لقيتي الكنز' : !hunt ? 'خبيت لك سبع مفاتيح، ابدي' : hNew ? `لغز جديد: ${hunt.got + 1} من ${HUNT.length}` : `لقيتي ${hunt.got} من ${HUNT.length}، الجاي بكرة`, hNew && !hDone, '#d99a10']);
   const fresh = T.filter(t => t[3]).length;
   const away = awayLine(), sk = skySvg();
   app.innerHTML = `<div class="sky stage"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sk.s}</svg><b>${sk.t}</b></div>${away ? `<div class="gift stage" style="margin:0 0 12px;border-style:solid;border-color:#d99a10"><strong style="font-size:17px">${away}</strong></div>` : ''}<p style="margin:0 0 14px;color:var(--soft)">${fresh ? `عندك ${fresh} ${fresh === 1 ? 'شي جديد' : 'أشياء جديدة'} اليوم` : 'شفتي كل شي اليوم. ارجعي بكرة، أو العبي شوي.'}</p>
-    <div class="home stage">${T.map(([k,l,s,n,c]) => `<button class="tile${k === 'hunt' ? ' wide' : ''}" data-go="${k}">${n ? '<i class="dot"></i>' : ''}
+    <div class="home stage">${T.map(([k,l,s,n,c]) => `<button class="tile${k === 'hunt' || k === 'stars' ? ' wide' : ''}" data-go="${k}">${n ? '<i class="dot"></i>' : ''}
       <div class="ic" style="background:${c}"><svg viewBox="0 0 30 30">${ICONS[k]}</svg></div><div><b>${l}</b><br><span>${esc(s)}</span></div></button>`).join('')}</div>
     <div class="sec">${card(null, `<div class="beat"><h3 style="margin:0">نبضة لنوني</h3><p style="margin:0;color:var(--soft);font-size:15px">اضغطي على القلب وثبتي إصبعك لين يمتلي</p>
       <button class="bh" id="bh" aria-label="نبضة"><svg viewBox="-16 -16 32 26"><defs><clipPath id="hc"><path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z"/></clipPath></defs>
@@ -1572,6 +1602,121 @@ function gMem(){
   }));
 }
 
+/* ---------- افتحي لما… ---------- */
+const OPENW = [
+ ['تشتاقين لي','إذا فتحتي هذا، يعني اشتقتي. وأنا؟ أنا مشتاق من قبل لا تفتحينه. سكري عيونك ثانية، وتخيلي صوتي يقول اسمك. هذا أنا، قريب أكثر مما تحسين. وكل يوم بعيد، يقربنا يوم من اللقا.'],
+ ['تعصبين علي','عصبي براحتك. ترا أدري إن عصبيتك خوف، وأدري إنك بعد دقيقة بتهدين. بس قبل لا تكملين، تذكري: أنا آسف، حتى لو ما أدري على وش. وأنا هنا، ما رحت مكان، أنتظرك على الجهة الثانية من العصبية.'],
+ ['ما تقدرين تنامين','الساعة متأخرة وانتي صاحية؟ حطي الجوال جنبك، وتنفسي ببطء: شهيق، زفير. تخيلي إنك بسويسرا بالكوخ، والثلج ينزل برا، والمدفأة شغالة، وأنا جالس جنبك ساكت. نامي، وأنا أحرسك من بعيد.'],
+ ['يكون يومك صعب','اليوم صعب؟ ما يحتاج تكونين قوية الحين. اتركي كل شي، واشربي شي دافي، واتصلي علي إذا تقدرين. وإذا ما تقدرين، اقري هذا: أنا فخور فيك، بكل يوم، حتى الأيام اللي تحسين فيها إنك ما سويتي شي. بكرة أحسن، وأنا معك فيه.'],
+ ['تضحكين على شي وأنا مو جنبك','ضحكتي؟ على وش؟ احكي لي! أكره إن في ضحكة منك راحت بدون ما أسمعها. أرسلي فويس الحين واحكي لي القصة كلها، حتى لو ما تضحك بالإعادة.'],
+ ['تحسين إنك لحالك','ما انتي لحالك. حتى لو المسافة طويلة، وحتى لو أنا مشغول، انتي ببالي. افتحي رسايل اليوم القديمة، كل وحدة انكتبت وأنا أفكر فيك. انتي ما كنتي لحالك ولا يوم.'],
+ ['تشكين إني أحبك','إذا جا يوم وشكيتي، ارجعي لهالتطبيق كله. كل رسالة، وكل رحلة، وكل كرت، وكل نكتة ماصخة. البارد ما يسوي كل هذا لأحد ما يحبه. أحبك، وما أعرف أقولها كثير، بس أعرف أسويها.'],
+ ['تكونين مبسوطة','مبسوطة؟ يا سلام. خلي هالشعور، ولا تخلين أحد ياخذه منك. وأرسلي لي صورة لوجهك الحين، أبي أشوف الضحكة اللي ورا هالرسالة.'],
+ ['تطفشين من كل شي','طفشتي حتى من التطبيق؟ عادي. اطلعي برا شوي، امشي، اسمعي أغنية تحبينها، وارجعي بعدين. وإذا ما نفع، اتصلي علي، وأنا أسولف لين الطفش يطفش منا.'],
+ ['أكون مسافر','أنا مسافر، وانتي هنا. بس الحقيقة؟ نصي معك. كل مكان أروحه أفكر: لو كانت هنا وش بتقول؟ وكيف بتضحك؟ اصبري شوي، والمفتاح السابع بصيد الكنز يعرف متى أرجع.'],
+ ['تحتاجين تبكين','ابكي. ما فيه عيب. الدموع تغسل اللي ما ينقال. وبعدين امسحيها، وتذكري إن فيه واحد بعيد، يتمنى لو كان هو اللي يمسحها. وبيمسحها، أول ما يقدر.'],
+ ['تبين تعرفين ليش اخترتك','لأنك تضحكين على كل شي، وتعصبين على كل شي، وترجعين تضحكين. لأنك صادقة، ما عندك نص نص. لأن معك، حتى البارد يدفى. وهذي بس البداية.']
+];
+let owOpen = store.get('n-ow', []);
+function tOpenWhen(){
+  app.innerHTML = card(null, `<h2>افتحي لما…</h2><p>ظروف كتبتها لك لأوقات معينة. لا تفتحين الظرف إلا لما يجي وقته. كل ظرف ينفتح مرة، ويبقى عندك بعدها.</p>
+    <div class="ows">${OPENW.map(([t],i) => `<button class="ow ${owOpen.includes(i) ? 'op' : ''}" data-ow="${i}"><span>${owOpen.includes(i) ? 'انفتح: ' : ''}لما ${esc(t)}</span></button>`).join('')}</div>`);
+  app.querySelectorAll('[data-ow]').forEach(b => b.addEventListener('click', () => openOW(+b.dataset.ow)));
+}
+function openOW(i){
+  const [t, body] = OPENW[i], first = !owOpen.includes(i);
+  const m = document.createElement('div'); m.className = 'modal';
+  const show = () => { m.innerHTML = card(null, `<p class="kick">افتحي لما ${esc(t)}</p><p class="letter" style="font-size:19px">${esc(body)}</p><p style="color:var(--soft)">نوني</p>
+      <a class="btn wa" href="${wa(`فتحت ظرف «لما ${t}» يا نوني`)}" target="_blank" rel="noopener">قولي لنوني إنك فتحتيه</a><button class="ghost" id="owClose" style="margin-top:10px">سكّري</button>`);
+    m.querySelector('#owClose').addEventListener('click', () => { m.remove(); tOpenWhen(); }); };
+  if(first){
+    m.innerHTML = card(null, `<div class="envbox"><p class="kick">افتحي لما ${esc(t)}</p><h3>متأكدة إن هذا وقته؟</h3>
+      <div class="env" id="owEnv" style="margin-top:90px"><div class="env-back"></div><div class="env-letter"><b>لما ${esc(t)}</b><i></i><i style="width:70%"></i></div><div class="env-front"></div><div class="env-flap"></div>
+      <button class="env-seal" id="owSeal" aria-label="افتحي"><span style="width:30px;height:26px;display:block">${HEART_SVG('#fff')}</span></button></div>
+      <button class="ghost" id="owNo">لا، مو الحين</button></div>`);
+    m.querySelector('#owNo').addEventListener('click', () => m.remove());
+    m.querySelector('#owSeal').addEventListener('click', () => { m.querySelector('#owEnv').classList.add('open'); owOpen.push(i); store.set('n-ow', owOpen);
+      setTimeout(() => { show(); hearts(14); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 1400); });
+  } else show();
+  m.addEventListener('click', e => { if(e.target === m){ m.remove(); tOpenWhen(); } });
+  document.body.appendChild(m);
+}
+
+/* ---------- ثلجة ---------- */
+const CAT_SAY = {
+ hi:['مياو. (يعني: نوني يسلم عليك)','مياو. (ترجمة: اشتقت لك)','تطالعك ثلجة ببرود. تعلمته من نوني.','مياو؟ (يعني: وين الأكل؟)'],
+ pet:['خرررر… (تحب هالشي)','تسكر عيونها وتخرخر.','تحط راسها على يدك.','خرررر. (هذا أعلى مستوى حب عند القطط)'],
+ fed:['أكلت كل الصحن، ولحست شواربها.','مياو! (شكراً، بس لا تقولين لنوني إني أحبك أكثر)','أكلت، وجلست تطالعك كأنها تبي ثاني.'],
+ play:['تطارد الخيط، وتطيح، وتسوي نفسها ما طاحت.','قفزت على الكرة، وطلعت فوق الكنبة، ورجعت.','لعبت لين تعبت، ونامت مكانها.'],
+ sad:['ثلجة تطالع الصحن الفاضي بحزن.','ثلجة زعلانة، ما أكلت اليوم.'],
+ night:['ثلجة نايمة… zzz','تحلم بالسمك، وتحرك رجولها وهي نايمة.']
+};
+const CAT_STAGES = ['قطوة صغيرة','قطوة شقية','قطة حلوة','قطة كبيرة ومدللة'];
+function catState(){ return store.get('n-cat', {name:'ثلجة', days:[], fed:'', played:'', pets:0}); }
+function catSvg(stage, mood){
+  const s = [150, 175, 200, 225][stage];
+  const eyes = mood === 'sleep' ? '<path d="M118 108q8 6 16 0M166 108q8 6 16 0" stroke="#3a1424" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    : mood === 'sad' ? '<g class="cat-eye"><ellipse cx="126" cy="110" rx="6" ry="8" fill="#3a1424"/></g><g class="cat-eye"><ellipse cx="174" cy="110" rx="6" ry="8" fill="#3a1424"/></g><path d="M116 96l14 6M184 96l-14 6" stroke="#3a1424" stroke-width="2.5"/>'
+    : '<g class="cat-eye"><ellipse cx="126" cy="108" rx="7" ry="10" fill="#4f8fd6"/><circle cx="126" cy="105" r="2.5" fill="#fff"/></g><g class="cat-eye"><ellipse cx="174" cy="108" rx="7" ry="10" fill="#4f8fd6"/><circle cx="174" cy="105" r="2.5" fill="#fff"/></g>';
+  const mouth = mood === 'sad' ? '<path d="M143 132q7-5 14 0" stroke="#3a1424" stroke-width="2.5" fill="none"/>' : '<path d="M142 128q8 7 8 0q0 7 8 0" stroke="#3a1424" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  return `<svg viewBox="0 0 300 240" width="${s}" aria-hidden="true">
+    <path class="cat-tail" d="M200 205q60-10 50-70q-4-20 10-24" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <ellipse cx="150" cy="185" rx="62" ry="50" fill="#fff"/><ellipse cx="150" cy="195" rx="36" ry="30" fill="#fdeff0"/>
+    <path d="M100 60l14 40-36-6zM200 60l-14 40 36-6z" fill="#fff"/><path d="M104 70l9 22-20-4zM196 70l-9 22 20-4z" fill="#f7b8c8"/>
+    <circle cx="150" cy="115" r="52" fill="#fff"/>${eyes}<path d="M146 122h8l-4 5z" fill="#f07ea0"/>${mouth}
+    <g stroke="#d8c9cd" stroke-width="1.5"><path d="M110 124h-26M110 130l-24 6M190 124h26M190 130l24 6"/></g>
+    <ellipse cx="120" cy="228" rx="18" ry="9" fill="#fff"/><ellipse cx="180" cy="228" rx="18" ry="9" fill="#fff"/>
+    ${mood === 'sleep' ? '<text x="215" y="60" font-size="22" fill="#fff" font-family="Lalezar">z z</text>' : ''}</svg>`;
+}
+function tCat(){
+  const st = catState(), today = ymd(new Date()), hr = new Date().getHours(), night = hr >= 23 || hr < 6;
+  const fedT = st.fed === today, playT = st.played === today;
+  const stage = Math.min(3, Math.floor(st.days.length / 3));
+  const mood = night ? 'sleep' : (!fedT && st.days.length) ? 'sad' : 'happy';
+  const say = pick(CAT_SAY[night ? 'night' : mood === 'sad' ? 'sad' : 'hi']);
+  const toNext = stage < 3 ? (stage + 1) * 3 - st.days.length : 0;
+  app.innerHTML = card(null, `<h2>${esc(st.name)}</h2><p>قطتنا من المسلسل. اهتمي فيها كل يوم: أكليها والعبي معها، وتكبر شوي شوي.</p>
+    <div class="catbox ${night ? 'night' : ''}" id="catbox"><div class="catsay" id="csay">${esc(say)}</div>${catSvg(stage, mood)}</div>
+    <p class="kick" style="margin:0">${CAT_STAGES[stage]}${stage < 3 ? ` · تكبر بعد ${toNext === 1 ? 'يوم' : toNext === 2 ? 'يومين' : toNext + ' أيام'} اهتمام` : ''}</p>
+    <div class="bar"><i style="width:${stage < 3 ? ((st.days.length % 3) / 3) * 100 : 100}%"></i></div>
+    <div class="row"><button class="choice" id="cFeed" style="justify-content:center" ${fedT || night ? 'disabled' : ''}>${fedT ? 'أكلت اليوم' : 'أكليها'}</button>
+      <button class="choice" id="cPlay" style="justify-content:center" ${playT || night ? 'disabled' : ''}>${playT ? 'لعبت اليوم' : 'العبي معها'}</button></div>
+    <button class="ghost" id="cPet" style="margin-top:10px">${night ? 'خليها نايمة' : 'مسحي على راسها'}</button>
+    <p id="cpets" style="color:var(--soft);font-size:14px;margin-top:12px">مسحتي عليها ${st.pets} مرة · اهتميتي فيها ${st.days.length} يوم</p>
+    <a class="btn wa" href="${wa(`${st.name} صارت ${CAT_STAGES[stage]} يا نوني، وأنا اللي أهتم فيها`)}" target="_blank" rel="noopener">طمني نوني على ${esc(st.name)}</a>`);
+  const sayIt = k => { document.getElementById('csay').textContent = pick(CAT_SAY[k]); };
+  const care = () => { if(!st.days.includes(today)){ st.days.push(today); } store.set('n-cat', st); };
+  document.getElementById('cFeed').addEventListener('click', () => { st.fed = today; care(); hearts(10); tCat(); sayIt('fed'); });
+  document.getElementById('cPlay').addEventListener('click', () => { st.played = today; care(); hearts(10); tCat(); sayIt('play'); });
+  document.getElementById('cPet').addEventListener('click', () => { if(night) return; st.pets++; store.set('n-cat', st); sayIt('pet'); document.getElementById('cpets').textContent = `مسحتي عليها ${st.pets} مرة · اهتميتي فيها ${st.days.length} يوم`; hearts(4); });
+}
+
+/* ---------- نجومنا ---------- */
+const MET = new Date(2025, 6, 22);
+function tStars(){
+  let seed = 22072025; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const st = Array.from({length:170}, () => [r()*400, r()*400, r()*1.4+.3, r()]);
+  const heart = [[200,150],[170,120],[140,128],[128,158],[145,195],[200,250],[255,195],[272,158],[260,128],[230,120],[200,150]];
+  const star2 = [[70,300],[95,280],[120,292],[140,270]], star3 = [[300,60],[322,82],[345,70],[352,100]];
+  const line = pts => `<path d="M${pts.map(p => p.join(' ')).join('L')}" fill="none" stroke="rgba(255,220,240,.55)" stroke-width="1"/>`;
+  const dots = pts => pts.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/><circle cx="${x}" cy="${y}" r="6" fill="#fff" opacity=".18"/>`).join('');
+  app.innerHTML = card(null, `<h2>نجومنا</h2><p>سما ليلة ٢٢ يوليو ٢٠٢٥، الليلة اللي تعرفنا فيها. ومن يومها، النجوم تعد معنا.</p>
+    <div class="starsky"><svg viewBox="0 0 400 400" aria-hidden="true"><g class="rot">
+      ${st.map(([x,y,s,o],i) => `<circle class="tw" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(2)}" fill="#fff" opacity="${(.4+o*.6).toFixed(2)}" style="animation-delay:${(i%9)*.35}s"/>`).join('')}
+      ${line(heart)}${dots(heart.slice(0,-1))}${line(star2)}${dots(star2)}${line(star3)}${dots(star3)}</g>
+      <circle cx="200" cy="200" r="196" fill="none" stroke="rgba(255,255,255,.15)"/></svg></div>
+    <p style="text-align:center;color:var(--soft);font-size:14px;margin:8px 0 0">نجمة القلب بالنص، رسمناها احنا. والنجمتين الصغار؟ انتي وأنا.</p>
+    <div class="cnt" id="cnt"></div><p id="mile" style="text-align:center"></p>`);
+  const tick = () => {
+    const el = document.getElementById('cnt'); if(!el){ clearInterval(window._st); return; }
+    const ms = Date.now() - MET.getTime(), d = Math.floor(ms / 864e5), hh = Math.floor(ms / 36e5) % 24, mm = Math.floor(ms / 6e4) % 60, ss = Math.floor(ms / 1e3) % 60;
+    el.innerHTML = [[d,'يوم'],[hh,'ساعة'],[mm,'دقيقة'],[ss,'ثانية']].map(([v,l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+    const next = [100,200,365,500,600,730,1000,1095,1500,2000].find(x => x > d);
+    document.getElementById('mile').innerHTML = next ? `<span class="kick">باقي ${next - d} ${(next - d) <= 10 && (next - d) > 2 ? 'أيام' : 'يوم'} ونكمل ${next === 365 ? 'سنة' : next === 730 ? 'سنتين' : next === 1095 ? 'ثلاث سنين' : next + ' يوم'} سوا</span>` : '';
+  };
+  clearInterval(window._st); tick(); window._st = setInterval(tick, 1000);
+}
+
 function render(){
   header();
   if(!name) return intro();
@@ -1582,7 +1727,7 @@ function render(){
     n.innerHTML = `<small>صار لك أسبوع</small><strong style="font-size:16px">احفظي تقدمك عشان ما يضيع شي.</strong> <a href="#" id="nudge" style="color:var(--coral);font-weight:600">احفظي الحين</a>`;
     app.before(n); n.querySelector('#nudge').addEventListener('click', e => { e.preventDefault(); n.remove(); tab = 'backup'; render(); });
   }
-  ({home:tHome, hunt:tHunt, letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, games:tGames, calm:tCalm, backup:tBackup})[tab]();
+  ({home:tHome, hunt:tHunt, openwhen:tOpenWhen, cat:tCat, stars:tStars, letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, games:tGames, calm:tCalm, backup:tBackup})[tab]();
   huntKey();
 }
 let taps = 0, tapT = 0;
