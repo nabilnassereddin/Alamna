@@ -99,6 +99,9 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .env.open .env-seal{opacity:0;pointer-events:none;transition:opacity .25s}
 @keyframes pulse{50%{transform:scale(1.12)}}
 /* قلوب */
+.secret{position:fixed;inset:0;z-index:70;background:rgba(20,5,14,.72);display:grid;place-items:center;padding:20px;overflow-y:auto;animation:in .4s ease both}
+.secret .card{max-width:420px;width:100%}
+#hello{cursor:default;user-select:none;-webkit-user-select:none}
 .hb{position:fixed;bottom:-50px;z-index:60;pointer-events:none;animation:hb var(--d) cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes hb{to{transform:translate(var(--x),-115vh) rotate(var(--r));opacity:0}}
 /* ختم الجواز */
@@ -511,7 +514,10 @@ const SCRATCH = [
 'آخر كرت بالدورة: وكل يوم جديد، أحبك أكثر من اللي قبله.'
 ];
 function header(){
-  document.getElementById('hello').textContent = name ? `هلا ${name}` : 'عالمنا الصغير';
+  const hr = new Date().getHours();
+  const greet = hr >= 5 && hr < 12 ? 'صباح الخير' : hr < 17 ? 'هلا' : hr < 21 ? 'مساء الخير' : 'سهرانة؟';
+  document.getElementById('hello').textContent = name ? `${greet} ${name}` : 'عالمنا الصغير';
+  if(hr >= 21 || hr < 5) document.documentElement.dataset.theme = 'dark';
   const dayEl = document.getElementById('day');
   dayEl.innerHTML = name ? `${PREVIEW ? 'وضع المعاينة' : `يومنا ${dayNum()}`} · <a href="#" id="wel" style="color:var(--coral)">الرسالة الأولى</a> · <a href="#" id="bk" style="color:var(--coral)">حفظ التقدم</a>` : '';
   const bkl = document.getElementById('bk'); if(bkl) bkl.addEventListener('click', e => { e.preventDefault(); tab = 'backup'; passView = null; render(); });
@@ -956,6 +962,21 @@ function render(){
   }
   ({letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, calm:tCalm, backup:tBackup})[tab]();
 }
+let taps = 0, tapT = 0;
+document.getElementById('hello').addEventListener('click', () => {
+  const now = Date.now(); taps = now - tapT < 1200 ? taps + 1 : 1; tapT = now;
+  if(taps < 5 || !name) return; taps = 0;
+  const o = document.createElement('div'); o.className = 'secret';
+  o.innerHTML = card('letter', `<p class="kick">لقيتي السر</p><h2>ما توقعت تلقينه</h2>
+    <p class="letter" style="font-size:19px">إذا وصلتي لهنا، يعني إنك تلعبين بكل شي وتضغطين على كل شي، وهذا بالضبط اللي أحبه فيك. ما في أحد يدور على الأسرار إلا اللي قلبه فضولي وحلو.</p>
+    <p class="letter" style="font-size:19px">السر هو: كل هالتطبيق، بكل رسايله ورحلاته وحلقاته، ما يجي ربع اللي بقلبي لك. بس حاولت.</p>
+    <p style="color:var(--soft)">نوني</p>
+    <a class="btn wa" href="${wa('نوني، لقيت السر 🤫')}" target="_blank" rel="noopener">قولي لنوني إنك لقيتيه</a>
+    <button class="ghost" id="closeSecret" style="margin-top:10px">سكّري</button>`);
+  document.body.appendChild(o); hearts(28);
+  o.querySelector('#closeSecret').addEventListener('click', () => o.remove());
+  o.addEventListener('click', e => { if(e.target === o) o.remove(); });
+});
 render();
 }
 </script>
