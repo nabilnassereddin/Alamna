@@ -983,7 +983,11 @@ render();
 <script>
 // طلب حفظ دائم من المتصفح + تشغيل الكاش
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-if('serviceWorker' in navigator){ window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+if('serviceWorker' in navigator){
+  const hadCtl = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if(hadCtl && !reloaded){ reloaded = true; location.reload(); } });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => r.update()).catch(()=>{}));
+}
 </script>
 </body>
 </html>
