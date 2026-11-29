@@ -139,6 +139,7 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 <script src="trips5.js"></script>
 <script src="trips6.js"></script>
 <script src="eps.js"></script>
+<script src="eps2.js"></script>
 <script>
 {
 // رقم نوني بصيغة دولية بدون + (مثال: 9665XXXXXXXX). إذا تركته فاضي، واتساب يخليها تختار جهة الاتصال.
@@ -465,7 +466,7 @@ function dayNum(){
 }
 function hoursLeft(){ const t = new Date(); const m = new Date(t); m.setHours(24,0,0,0); return Math.max(1, Math.ceil((m - t) / 36e5)); }
 
-const TABS = [['letter','رسالة اليوم'],['wheel','عجلة الحظ'],['scratch','كرت اليوم'],['story','القصص'],['pass','جوازنا'],['draw','ارسمي لي'],['calm','معصّبة؟']];
+const TABS = [['letter','رسالة اليوم'],['wheel','عجلة الحظ'],['scratch','كرت اليوم'],['story','القصص'],['pass','جوازنا'],['draw','ارسمي لي'],['calm','مزاجك؟']];
 const HEART_SVG = c => `<svg viewBox="-16 -16 32 26" width="100%" height="100%"><path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z" fill="${c}"/></svg>`;
 function hearts(n = 18){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -512,7 +513,8 @@ const SCRATCH = [
 function header(){
   document.getElementById('hello').textContent = name ? `هلا ${name}` : 'عالمنا الصغير';
   const dayEl = document.getElementById('day');
-  dayEl.innerHTML = name ? `${PREVIEW ? 'وضع المعاينة' : `يومنا ${dayNum()}`} · <a href="#" id="wel" style="color:var(--coral)">الرسالة الأولى</a>` : '';
+  dayEl.innerHTML = name ? `${PREVIEW ? 'وضع المعاينة' : `يومنا ${dayNum()}`} · <a href="#" id="wel" style="color:var(--coral)">الرسالة الأولى</a> · <a href="#" id="bk" style="color:var(--coral)">حفظ التقدم</a>` : '';
+  const bkl = document.getElementById('bk'); if(bkl) bkl.addEventListener('click', e => { e.preventDefault(); tab = 'backup'; passView = null; render(); });
   const wl = document.getElementById('wel'); if(wl) wl.addEventListener('click', e => { e.preventDefault(); showWelcome(); });
   const nav = document.getElementById('tabs'); nav.hidden = !name;
   nav.innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
@@ -531,7 +533,7 @@ function intro(){
     <div class="old"><b>عجلة الحظ</b>لفة كل يوم: كلمة، أو ضحكة، أو شي نسويه سوا عن بعد، أو طلب أنا ملزوم فيه.</div>
     <div class="old"><b>القصص</b>حلقة جديدة كل يوم من يوميات بيتنا، ومغامرة لها ثمنطعش نهاية.</div>
     <div class="old"><b>جوازنا</b>واحد وعشرين بلد وعدتك فيهم، كل كم يوم ينفتح بلد ومعه رحلة أسبوع كامل لنا.</div>
-    <div class="old" style="border:0"><b>معصّبة؟</b>إذا عصبتي، اضغطي، وأنا أرد عليك ببرودي المعتاد.</div>
+    <div class="old" style="border:0"><b>مزاجك؟</b>طفشانة، معصّبة، مشتاقة، أو أي مزاج، اختاريه وأنا أرد عليك.</div>
     <p style="margin-top:16px">أي شي يعجبك أو يطلع لك، فيه زر يرسله لي على الواتساب. وأنا أنتظرك.</p>
     <form id="f"><label for="nm" style="font-size:14px;color:var(--soft)">وش اسمك؟ (أعرفه، بس أبي أسمعه منك)</label>
     <input id="nm" autocomplete="off" value="${esc(name)}" placeholder="اكتبي اسمك هنا">
@@ -763,17 +765,93 @@ function tTrip(){
   if(nx) nx.addEventListener('click', () => { passView = {c, day: day+1, picks:[]}; render(); window.scrollTo({top:0, behavior:'smooth'}); });
 }
 
-/* ---------- معصّبة؟ ---------- */
+/* ---------- مزاجك؟ ---------- */
+const MOODS = [
+ {k:'angry', l:'معصّبة', t:'انتي النار وأنا الموية. نوني يرد عليك بكل برود.', msg:'نوني، أنا معصبة. تعال راضني.', a:null},
+ {k:'bored', l:'طفشانة', t:'الطفش ما له مكان هنا.', msg:'نوني، أنا طفشانة. سولف معي.', go:[['لفي العجلة','wheel'],['حكّي كرت اليوم','scratch'],['شوفي حلقة','story']], a:[
+  'طفشانة؟ تعالي لفي العجلة، يمكن يطلع لك طلب أنا ملزوم فيه.',
+  'الطفش يقول إنك محتاجة مكالمة. أنا جاهز، بس أرسلي.',
+  'افتحي الجواز واختاري بلد، وتخيلي إنا هناك الحين. أنا متخيل من الحين.',
+  'ارسمي لي شي. أي شي. حتى لو قطة شكلها بطاطس.',
+  'تدرين إن الطفش أحسن وقت تفكرين فيني؟ جربي.',
+  'لو كنت جنبك الحين، كان طلعنا للبحر بدون ما أسأل.']},
+ {k:'happy', l:'مبسوطة', t:'وأنا مبسوط لأنك مبسوطة.', msg:'نوني، أنا مبسوطة اليوم!', a:[
+  'مبسوطة؟ خلاص، يومي صار حلو بدون ما أسوي شي.',
+  'احكي لي وش اللي بسطك، أبي أعرف عشان أسويه كل يوم.',
+  'ضحكتك الحين؟ ودي أسمعها. أرسلي فويس.',
+  'الحمد لله. هذا أحلى خبر سمعته اليوم.',
+  'خلي هالمزاج، وأنا بحاول ما أخربه ببرودي.',
+  'لو الفرح له صوت، كان صوت ضحكتك.']},
+ {k:'tired', l:'تعبانة', t:'ارتاحي، وأنا هنا.', msg:'نوني، أنا تعبانة اليوم.', a:[
+  'تعبانة؟ اتركي كل شي الحين، واشربي شي دافي، وأنا أكلمك بعدين بهدوء.',
+  'ما يحتاج تكونين قوية كل يوم. اليوم ارتاحي، وأنا أكون القوي عنك.',
+  'نامي بدري الليلة، وبكرة يوم جديد. وأنا أرسل لك صباح الخير قبل لا تصحين.',
+  'لو أقدر آخذ تعبك عنك، كان أخذته كله.',
+  'خذي نفس، مثل شاشة الرحلات: شهيق، زفير. أنا معك.',
+  'تعبك يهمني. قولي لي وش اللي تعبك، وخلينا نشيله سوا.']},
+ {k:'miss', l:'مشتاقة', t:'وأنا أكثر.', msg:'نوني، اشتقت لك.', a:[
+  'مشتاقة؟ وأنا مشتاق أكثر، بس البارد ما يقولها كثير.',
+  'الشوق يعني إن اللقا بيكون أحلى. اصبري شوي.',
+  'كل يوم يمر، يقربنا يوم.',
+  'اتصلي الحين. أنا أرد، حتى لو كنت مشغول.',
+  'افتحي رسايل اليوم القديمة واقريها. كل وحدة فيها شي مني.',
+  'المسافة كيلومترات، بس انتي هنا بقلبي، ما رحتي ولا لحظة.']},
+ {k:'sad', l:'زعلانة', t:'أنا هنا، احكي لي.', msg:'نوني، أنا زعلانة شوي، أبي أكلمك.', a:[
+  'زعلانة؟ قولي لي وش فيك. ما يحتاج تشيلينه لحالك.',
+  'حتى لو ما تبين تتكلمين، أنا موجود. بس أرسلي نقطة، وأفهم.',
+  'الزعل يمر، بس لا تخلينه يمر وانتي لحالك. أنا معك.',
+  'إذا أنا السبب، قولي لي، وأصلحه. وإذا مو أنا، أنا معك عليه.',
+  'خذي نفس، واتصلي علي. صوتك أهم عندي من أي شي ثاني الحين.',
+  'ما يهمني وش السبب. يهمني إنك ترجعين تضحكين.']}
+];
+let moodK = null, lastMood = -1;
 function tCalm(){
-  app.innerHTML = card('calm', `<h2>معصّبة؟</h2><p>انتي النار وأنا الموية. اضغطي، ونوني يرد عليك بكل برود.</p>
-    <button class="choice" id="calmBtn" style="justify-content:center">إيه، معصّبة</button>
-    <div id="calmRes"></div>
-    <a class="btn wa" style="margin-top:12px" href="${wa('نوني، أنا معصبة. تعال راضني.')}" target="_blank" rel="noopener">قولي لنوني يجي يراضيك</a>`);
-  document.getElementById('calmBtn').addEventListener('click', () => {
-    let i; do { i = Math.floor(Math.random() * CALM.length); } while(i === lastCalm && CALM.length > 1);
-    lastCalm = i;
-    document.getElementById('calmRes').innerHTML = `<div class="gift stage" style="margin-top:14px"><small>نوني يقول</small><strong>${esc(CALM[i])}</strong></div>`;
-    document.getElementById('calmBtn').textContent = 'للحين معصّبة';
+  const M = MOODS.find(m => m.k === moodK);
+  app.innerHTML = card('calm', `<h2>مزاجك اليوم؟</h2><p>اختاري، ونوني يرد عليك.</p>
+    <div class="chips" style="gap:10px">${MOODS.map(m => `<button class="${m.k === moodK ? 'choice' : 'ghost'}" data-mood="${m.k}" style="width:auto;flex:1 1 30%;justify-content:center">${m.l}</button>`).join('')}</div>
+    <div id="moodRes">${M ? '' : ''}</div>`);
+  app.querySelectorAll('[data-mood]').forEach(b => b.addEventListener('click', () => { moodK = b.dataset.mood; lastMood = -1; tCalm(); showMood(); }));
+}
+function showMood(){
+  const M = MOODS.find(m => m.k === moodK), pool = M.a || CALM;
+  let i; do { i = Math.floor(Math.random() * pool.length); } while(i === lastMood && pool.length > 1);
+  lastMood = i;
+  document.getElementById('moodRes').innerHTML = `<div class="gift stage" style="margin-top:16px"><small>نوني يقول · ${esc(M.t)}</small><strong>${esc(pool[i])}</strong></div>
+    <button class="ghost" id="moreMood" style="margin-bottom:10px">${M.k === 'angry' ? 'للحين معصّبة' : 'كلمة ثانية'}</button>
+    ${M.go ? `<div class="row" style="margin-bottom:10px">${M.go.map(([l,t]) => `<button class="choice" data-goto="${t}" style="justify-content:center">${l}</button>`).join('')}</div>` : ''}
+    <a class="btn wa" href="${wa(M.msg)}" target="_blank" rel="noopener">قولي لنوني</a>`;
+  document.getElementById('moreMood').addEventListener('click', showMood);
+  app.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.goto; render(); window.scrollTo({top:0}); }));
+  if(M.k === 'happy') hearts(12);
+}
+
+/* ---------- حفظ التقدم ---------- */
+const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr'];
+const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+function backupCode(){ const o = {}; KEYS.forEach(k => { const v = store.get(k, null); if(v !== null) o[k] = v; }); return 'NONI-' + b64e(JSON.stringify(o)); }
+function tBackup(){
+  const code = backupCode();
+  app.innerHTML = card(null, `<h2>احفظي تقدمك</h2>
+    <p>كل شي سويتيه محفوظ بجوالك. إذا غيرتي الجوال أو انمسح المتصفح، هذا الرمز يرجع كل شي. أرسليه لنوني يحفظه لك.</p>
+    <textarea id="code" readonly style="width:100%;min-height:110px;font:13px monospace;direction:ltr;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)">${esc(code)}</textarea>
+    <a class="btn wa" style="margin-top:10px" href="${wa('رمز حفظ تقدمي بعالمنا، خله عندك:\n' + code)}" target="_blank" rel="noopener" id="bkSend">أرسلي الرمز لنوني</a>
+    <button class="ghost" id="copy" style="margin-top:10px">انسخي الرمز</button>
+    <div class="sec"><h3>رجّعي تقدمك</h3><p>إذا رجع التطبيق من البداية، الصقي الرمز هنا.</p>
+    <textarea id="rin" placeholder="NONI-…" style="width:100%;min-height:90px;font:13px monospace;direction:ltr;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"></textarea>
+    <button class="choice" id="restore" style="justify-content:center;margin-top:10px">رجّعي كل شي</button><p id="rmsg" style="margin-top:10px"></p></div>`);
+  document.getElementById('bkSend').addEventListener('click', () => store.set('n-lastbk', Date.now()));
+  document.getElementById('copy').addEventListener('click', async e => { try{ await navigator.clipboard.writeText(code); e.target.textContent = 'انتسخ الرمز'; store.set('n-lastbk', Date.now()); }catch(_){ document.getElementById('code').select(); } });
+  document.getElementById('restore').addEventListener('click', () => {
+    const msg = document.getElementById('rmsg');
+    try{
+      const raw = document.getElementById('rin').value.trim().replace(/^NONI-/, '');
+      const o = JSON.parse(b64d(raw));
+      if(!o['n-name']) throw 0;
+      KEYS.forEach(k => { if(k in o) store.set(k, o[k]); });
+      msg.textContent = 'رجع كل شي. لحظة…';
+      setTimeout(() => location.reload(), 800);
+    }catch(_){ msg.textContent = 'الرمز مو صحيح. تأكدي إنك نسختيه كامل.'; }
   });
 }
 
@@ -869,7 +947,14 @@ function tDraw(){
 function render(){
   header();
   if(!name) return intro();
-  ({letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, calm:tCalm})[tab]();
+  const lb = store.get('n-lastbk', 0), started = store.get('n-start', Date.now());
+  if(tab !== 'backup' && !PREVIEW && Date.now() - Math.max(lb, started) > 7 * 864e5 && !window._nudged){
+    window._nudged = true;
+    const n = document.createElement('div'); n.className = 'gift stage'; n.style.margin = '0 0 12px';
+    n.innerHTML = `<small>صار لك أسبوع</small><strong style="font-size:16px">احفظي تقدمك عشان ما يضيع شي.</strong> <a href="#" id="nudge" style="color:var(--coral);font-weight:600">احفظي الحين</a>`;
+    app.before(n); n.querySelector('#nudge').addEventListener('click', e => { e.preventDefault(); n.remove(); tab = 'backup'; render(); });
+  }
+  ({letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, calm:tCalm, backup:tBackup})[tab]();
 }
 render();
 }
