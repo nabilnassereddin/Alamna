@@ -119,6 +119,20 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .tile .ic svg{width:30px;height:30px}
 .tile b{font:400 21px/1.2 Lalezar,serif;color:var(--wine)}
 .tile span{font-size:13.5px;line-height:1.5;color:var(--soft)}
+.shero{position:relative;display:block;width:100%;height:330px;padding:0;margin:0 0 16px;border:0;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#5a2a6e,#0b0618 72%);color:#fff;cursor:pointer;box-shadow:0 18px 36px -22px rgba(40,5,40,.9)}
+.shero svg{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.shero .tw,.starsky .tw{animation:tw 2.6s ease-in-out infinite}
+.sh-in{position:absolute;inset:auto 0 0 0;padding:30px 20px 16px;text-align:center;background:linear-gradient(transparent,rgba(11,6,24,.85));display:flex;flex-direction:column;align-items:center}
+.sh-in small{font-size:13px;color:rgba(255,255,255,.75);letter-spacing:.3px}
+.sh-in b{font:400 64px/1 Lalezar,serif;color:#ffd9e6;text-shadow:0 0 24px rgba(255,150,200,.55);margin-top:2px}
+.sh-in span{font:400 20px Lalezar,serif;color:#fff;margin-top:-2px}
+.sh-in em{font-style:normal;font-size:15px;color:rgba(255,255,255,.7);direction:ltr;font-variant-numeric:tabular-nums;margin-top:4px}
+.sh-in i{font-style:normal;font-size:13px;color:#ffd36b;margin-top:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:20px;background:var(--tint);margin:0 0 14px}
+.seg button{border:0;border-radius:15px;padding:12px 8px;background:transparent;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:background .25s,color .25s}
+.seg b{font:400 22px/1.1 Lalezar,serif}.seg span{font-size:12.5px}
+.seg button.on{background:var(--card);color:var(--wine);box-shadow:0 8px 18px -12px rgba(80,10,40,.6)}
+.seg button.on span{color:var(--coral)}
 .hsec{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px}.hsec h3{margin:0;font:400 22px Lalezar,serif;color:var(--wine)}.hsec span{font-size:14px;color:var(--soft)}
 .tile.dn{opacity:.78}.tile .ok{position:absolute;top:12px;left:12px;width:22px;height:22px;border-radius:50%;background:#3f7a4a;color:#fff;font-size:13px;display:grid;place-items:center}
 .trip{position:relative;border-radius:20px;padding:16px 18px;margin:0 0 14px;background:linear-gradient(135deg,#2a1640,#6b1d3e);color:#fff;overflow:hidden}
@@ -258,7 +272,7 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .sz{min-height:40px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--wine);font-size:15px}
 .sz.on{background:var(--btn);color:var(--btnink)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
+@media (prefers-reduced-motion:reduce){.shero .tw,.starsky .tw{animation:none !important}.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
 @media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -1452,19 +1466,31 @@ function tHome(){
   const loneD = lone(dT), loneW = lone(wT);
   const tile = ([k,l,s,n,c], daily) => `<button class="tile${isW(k) || k === (daily ? loneD : loneW) ? ' wide' : ''}${daily && !n ? ' dn' : ''}" data-go="${k}">${n ? '<i class="dot"></i>' : daily ? '<i class="ok">✓</i>' : ''}
       <div class="ic" style="background:${c}"><svg viewBox="0 0 30 30">${ICONS[k]}</svg></div><div><b>${l}</b><br><span>${esc(s)}</span></div></button>`;
+  const wT2 = wT.filter(t => t[0] !== 'stars'); wT.length = 0; wT.push(...wT2);
+  const wNew = wT.filter(t => t[3]).length, hv = store.get('n-hv', 'today');
   const notes = (EX.notes || []).filter(x => x && x.text && String(x.date || '').trim().split('-').map(Number).join('-') === today);
   app.innerHTML = `<div class="sky stage"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sk.s}</svg><b>${sk.t}</b></div>
     ${tripBox()}${notes.map(x => `<div class="note stage"><small>كلمة من نوني لليوم</small><p>${esc(x.text)}</p></div>`).join('')}
-    <div class="hsec"><h3>اليوم</h3><span>${doneN === dT.length ? 'خلصتي كل شي اليوم' : `خلصتي ${doneN} من ${dT.length}`}</span></div>
-    <div class="home stage">${dT.map(t => tile(t, true)).join('')}</div>
-    <div class="hsec"><h3>عالمنا</h3><span>${fresh - dT.filter(t => t[3]).length ? 'فيه جديد هنا' : 'ارجعي له وقت ما تبين'}</span></div>
-    <div class="home stage">${wT.map(t => tile(t, false)).join('')}</div>
+    <button class="shero stage" data-go="stars" aria-label="نجومنا"><svg viewBox="0 100 400 330" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${starArt()}</svg>
+      <div class="sh-in"><small>نجومنا · من ٢٢ يوليو ٢٠٢٥</small><b id="hd">${daysT}</b><span>يوم سوا</span><em id="hms"></em><i id="hmile"></i></div></button>
+    <div class="seg stage" role="tablist">
+      <button role="tab" data-v="today" class="${hv === 'today' ? 'on' : ''}" aria-selected="${hv === 'today'}"><b>اليوم</b><span>${doneN === dT.length ? 'خلصتي كل شي ✓' : `${dT.length - doneN} تنتظرك`}</span></button>
+      <button role="tab" data-v="world" class="${hv === 'world' ? 'on' : ''}" aria-selected="${hv === 'world'}"><b>عالمنا</b><span>${wNew ? `${wNew} جديد` : 'قصص، سفر، ظروف'}</span></button>
+    </div>
+    <div class="home stage" id="grid">${(hv === 'today' ? dT : wT).map(t => tile(t, hv === 'today')).join('')}</div>
     <div class="sec">${card(null, `<div class="beat"><h3 style="margin:0">نبضة لنوني</h3><p style="margin:0;color:var(--soft);font-size:15px">اضغطي على القلب وثبتي إصبعك لين يمتلي</p>
       <button class="bh" id="bh" aria-label="نبضة"><svg viewBox="-16 -16 32 26"><defs><clipPath id="hc"><path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z"/></clipPath></defs>
         <path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z" fill="var(--tint)" stroke="#e8354a" stroke-width="1"/>
         <rect id="bfill" x="-16" y="8" width="32" height="0" fill="#e8354a" clip-path="url(#hc)"/></svg></button><div id="bmsg"></div></div>`)}</div>
     <div class="sec">${card(null, `<h3>لون التطبيق</h3><div class="pals">${PALS.map(([k,c]) => `<button class="pal ${store.get('n-pal','wine') === k ? 'on' : ''}" data-pal="${k}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>`)}</div>`;
   bindBeat(); welcomeBack();
+  app.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { store.set('n-hv', b.dataset.v); const y = window.scrollY; tHome(); window.scrollTo({top:y}); }));
+  const htick = () => { const el = document.getElementById('hms'); if(!el){ clearInterval(window._ht); return; }
+    const ms = Date.now() - MET.getTime(), d = Math.floor(ms / 864e5), p2 = n => String(n).padStart(2,'0');
+    document.getElementById('hd').textContent = d;
+    el.textContent = `${p2(Math.floor(ms / 36e5) % 24)}:${p2(Math.floor(ms / 6e4) % 60)}:${p2(Math.floor(ms / 1e3) % 60)}`;
+    const nx = MILES.find(x => x > d); document.getElementById('hmile').textContent = MILES.includes(d) ? `✦ اليوم نكمل ${mileName(d)} سوا ✦` : nx ? `باقي ${daysWord(nx - d)} ونكمل ${mileName(nx)}` : ''; };
+  clearInterval(window._ht); htick(); window._ht = setInterval(htick, 1000);
   app.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => { store.set('n-pal', b.dataset.pal); applyPal(); app.querySelectorAll('.pal').forEach(x => x.classList.toggle('on', x === b)); }));
   app.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.go; render(); window.scrollTo({top:0}); }));
 }
@@ -1743,17 +1769,22 @@ function tCat(){
 
 /* ---------- نجومنا ---------- */
 const MET = new Date(2025, 6, 22);
-function tStars(){
+function starArt(){
   let seed = 22072025; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const st = Array.from({length:170}, () => [r()*400, r()*400, r()*1.4+.3, r()]);
   const heart = [[200,150],[170,120],[140,128],[128,158],[145,195],[200,250],[255,195],[272,158],[260,128],[230,120],[200,150]];
   const star2 = [[70,300],[95,280],[120,292],[140,270]], star3 = [[300,60],[322,82],[345,70],[352,100]];
   const line = pts => `<path d="M${pts.map(p => p.join(' ')).join('L')}" fill="none" stroke="rgba(255,220,240,.55)" stroke-width="1"/>`;
   const dots = pts => pts.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/><circle cx="${x}" cy="${y}" r="6" fill="#fff" opacity=".18"/>`).join('');
+  return `${st.map(([x,y,s,o],i) => `<circle class="tw" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(2)}" fill="#fff" opacity="${(.4+o*.6).toFixed(2)}" style="animation-delay:${(i%9)*.35}s"/>`).join('')}
+      ${line(heart)}${dots(heart.slice(0,-1))}${line(star2)}${dots(star2)}${line(star3)}${dots(star3)}`;
+}
+const MILES = [100,200,365,500,600,730,1000,1095,1500,2000];
+const mileName = n => n === 365 ? 'سنة' : n === 730 ? 'سنتين' : n === 1095 ? 'ثلاث سنين' : n + ' يوم';
+const daysWord = n => n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? n + ' أيام' : n + ' يوم';
+function tStars(){
   app.innerHTML = card(null, `<h2>نجومنا</h2><p>سما ليلة ٢٢ يوليو ٢٠٢٥، الليلة اللي تعرفنا فيها. ومن يومها، النجوم تعد معنا.</p>
-    <div class="starsky"><svg viewBox="0 0 400 400" aria-hidden="true"><g class="rot">
-      ${st.map(([x,y,s,o],i) => `<circle class="tw" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(2)}" fill="#fff" opacity="${(.4+o*.6).toFixed(2)}" style="animation-delay:${(i%9)*.35}s"/>`).join('')}
-      ${line(heart)}${dots(heart.slice(0,-1))}${line(star2)}${dots(star2)}${line(star3)}${dots(star3)}</g>
+    <div class="starsky"><svg viewBox="0 0 400 400" aria-hidden="true"><g class="rot">${starArt()}</g>
       <circle cx="200" cy="200" r="196" fill="none" stroke="rgba(255,255,255,.15)"/></svg></div>
     <p style="text-align:center;color:var(--soft);font-size:14px;margin:8px 0 0">نجمة القلب بالنص، رسمناها احنا. والنجمتين الصغار؟ انتي وأنا.</p>
     <div class="cnt" id="cnt"></div><p id="mile" style="text-align:center"></p>`);
@@ -1761,8 +1792,8 @@ function tStars(){
     const el = document.getElementById('cnt'); if(!el){ clearInterval(window._st); return; }
     const ms = Date.now() - MET.getTime(), d = Math.floor(ms / 864e5), hh = Math.floor(ms / 36e5) % 24, mm = Math.floor(ms / 6e4) % 60, ss = Math.floor(ms / 1e3) % 60;
     el.innerHTML = [[d,'يوم'],[hh,'ساعة'],[mm,'دقيقة'],[ss,'ثانية']].map(([v,l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
-    const next = [100,200,365,500,600,730,1000,1095,1500,2000].find(x => x > d);
-    document.getElementById('mile').innerHTML = next ? `<span class="kick">باقي ${next - d} ${(next - d) <= 10 && (next - d) > 2 ? 'أيام' : 'يوم'} ونكمل ${next === 365 ? 'سنة' : next === 730 ? 'سنتين' : next === 1095 ? 'ثلاث سنين' : next + ' يوم'} سوا</span>` : '';
+    const next = MILES.find(x => x > d);
+    document.getElementById('mile').innerHTML = MILES.includes(d) ? `<span class="kick">✦ اليوم نكمل ${mileName(d)} سوا ✦</span>` : next ? `<span class="kick">باقي ${next - d} ${(next - d) <= 10 && (next - d) > 2 ? 'أيام' : 'يوم'} ونكمل ${next === 365 ? 'سنة' : next === 730 ? 'سنتين' : next === 1095 ? 'ثلاث سنين' : next + ' يوم'} سوا</span>` : '';
   };
   clearInterval(window._st); tick(); window._st = setInterval(tick, 1000);
 }
