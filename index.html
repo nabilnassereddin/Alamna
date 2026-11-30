@@ -1131,13 +1131,27 @@ const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened
 const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 function backupCode(){ const o = {}; KEYS.forEach(k => { const v = store.get(k, null); if(v !== null) o[k] = v; }); return 'NONI-' + b64e(JSON.stringify(o)); }
+async function pushDiag(){
+  const el = document.getElementById('pdiag'); if(!el) return;
+  const os = window._os, L = [];
+  L.push('standalone: ' + (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches));
+  L.push('permission: ' + ('Notification' in window ? Notification.permission : 'no API'));
+  L.push('PushManager: ' + ('PushManager' in window));
+  L.push('sdk: ' + (os ? 'ready' : window._osErr ? 'ERROR' : 'not loaded'));
+  if(window._osErr) L.push('err: ' + window._osErr);
+  if(os){ L.push('optedIn: ' + os.User.PushSubscription.optedIn); L.push('subId: ' + (os.User.PushSubscription.id || '-')); }
+  try{ const rs = await navigator.serviceWorker.getRegistrations(); rs.forEach(r => L.push('sw: ' + (r.active ? r.active.scriptURL : '(installing)') + ' scope ' + r.scope)); }catch(e){ L.push('sw err'); }
+  el.textContent = L.join('\n');
+}
 function tBackup(){
+  setTimeout(pushDiag, 50);
   const code = backupCode();
   app.innerHTML = card(null, `<h2>احفظي تقدمك</h2>
     <p>كل شي سويتيه محفوظ بجوالك. إذا غيرتي الجوال أو انمسح المتصفح، هذا الرمز يرجع كل شي. أرسليه لنوني يحفظه لك.</p>
     <textarea id="code" readonly style="width:100%;min-height:110px;font:13px monospace;direction:ltr;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)">${esc(code)}</textarea>
     <a class="btn wa" style="margin-top:10px" href="${wa('رمز حفظ تقدمي بعالمنا، خله عندك:\n' + code)}" target="_blank" rel="noopener" id="bkSend">أرسلي الرمز لنوني</a>
     <button class="ghost" id="copy" style="margin-top:10px">انسخي الرمز</button>
+    <details style="margin-top:16px"><summary style="color:var(--soft);font-size:14px;cursor:pointer">حالة الإشعارات</summary><pre id="pdiag" style="direction:ltr;text-align:left;white-space:pre-wrap;font-size:12px;background:var(--bg);padding:10px;border-radius:10px">…</pre></details>
     <div class="sec"><h3>رجّعي تقدمك</h3><p>إذا رجع التطبيق من البداية، الصقي الرمز هنا.</p>
     <textarea id="rin" placeholder="NONI-…" style="width:100%;min-height:90px;font:13px monospace;direction:ltr;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"></textarea>
     <button class="choice" id="restore" style="justify-content:center;margin-top:10px">رجّعي كل شي</button><p id="rmsg" style="margin-top:10px"></p></div>`);
@@ -1517,20 +1531,27 @@ const awayLine = () => { const now = new Date(); if(now < TRIP_START || PREVIEW)
 function pushOk(){ return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window; }
 function pushCard(){
   if(!pushOk() || PREVIEW) return '';
-  if(Notification.permission === 'granted' || Notification.permission === 'denied' || store.get('n-pushno', '') === ymd(new Date())) return '';
+  const subbed = window._os && window._os.User.PushSubscription.optedIn;
+  if(subbed || Notification.permission === 'denied' || (Notification.permission === 'default' && store.get('n-pushno', '') === ymd(new Date()))) return '';
+  if(Notification.permission === 'granted' && !window._os) return '';
   return `<div class="note stage" id="pushc"><small>جديد</small><p>فعّلي الإشعارات، عشان لما أكون مسافر يوصلك كلامي حتى لو التطبيق مسكّر. ويذكرك لما يجهز مفتاح اليوم.</p>
     <div class="row" style="margin-top:10px"><button class="btn" id="pushy" style="margin:0">فعّليها</button><button class="ghost" id="pushn" style="margin:0">بعدين</button></div></div>`;
 }
-window._pushRefresh = () => { const c = document.getElementById('pushc'); if(c && pushOk() && Notification.permission !== 'default') c.remove(); };
+window._pushRefresh = () => { const c = document.getElementById('pushc'), subbed = window._os && window._os.User.PushSubscription.optedIn;
+  if(c && (subbed || Notification.permission === 'denied')) c.remove();
+  if(!c && !subbed && window._os && Notification.permission === 'granted' && tab === 'home') render(); };
+const waitOS = ms => new Promise(res => { const t0 = Date.now(); (function w(){ if(window._os || window._osErr || Date.now() - t0 > ms) res(window._os); else setTimeout(w, 200); })(); });
 document.addEventListener('click', async e => {
   if(e.target.id === 'pushn'){ store.set('n-pushno', ymd(new Date())); document.getElementById('pushc')?.remove(); }
   if(e.target.id === 'pushy'){
     e.target.disabled = true; e.target.textContent = 'لحظة…';
     try{
-      if(window._os) await window._os.Notifications.requestPermission();
+      const os = await waitOS(10000);
+      if(os){ await os.Notifications.requestPermission(); if(Notification.permission === 'granted' && !os.User.PushSubscription.optedIn) await os.User.PushSubscription.optIn(); }
       else await Notification.requestPermission();
+      await new Promise(r => setTimeout(r, 1500));
     }catch(err){}
-    const ok = Notification.permission === 'granted', c = document.getElementById('pushc');
+    const ok = Notification.permission === 'granted' && window._os && window._os.User.PushSubscription.optedIn, c = document.getElementById('pushc');
     if(c) c.innerHTML = ok ? '<small>تم</small><p>فعّلتيها. الحين أقدر أوصل لك حتى وانتي ما فاتحة التطبيق.</p>' : Notification.permission === 'denied' ? '<small>انقفلت</small><p>رفضتيها. لو غيرتي رأيك: الإعدادات ← الإشعارات ← عالمنا.</p>' : '<small>ما زبطت</small><p>تأكدي إن النت شغال وجربي مرة ثانية.</p><button class="btn" id="pushy" style="margin-top:10px">جربي ثاني</button>';
     if(ok) hearts(12);
   }
@@ -1874,9 +1895,11 @@ OneSignalDeferred.push(async function(OneSignal){
       promptOptions: { slidedown: { prompts: [] } }
     });
     window._os = OneSignal;
+    if(Notification.permission === 'granted' && !OneSignal.User.PushSubscription.optedIn){ try{ await OneSignal.User.PushSubscription.optIn(); }catch(e){ window._osErr = 'optIn: ' + e; } }
+    OneSignal.User.PushSubscription.addEventListener('change', () => { if(typeof window._pushRefresh === 'function') window._pushRefresh(); });
     OneSignal.Notifications.addEventListener('permissionChange', () => { if(typeof window._pushRefresh === 'function') window._pushRefresh(); });
     if(typeof window._pushRefresh === 'function') window._pushRefresh();
-  }catch(e){ console.log('[push]', e); }
+  }catch(e){ window._osErr = String(e && e.message || e); console.log('[push]', e); }
 });
 </script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
