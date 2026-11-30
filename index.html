@@ -114,6 +114,15 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .ghub{display:grid;gap:10px}
 .nwic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;margin-top:10px}.nwic svg{width:30px;height:30px}
 .nwdots{display:flex;gap:6px;justify-content:center;margin-top:10px}.nwdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.nwdots i.on{background:var(--coral);width:20px;border-radius:4px}
+.sleepv{position:relative;height:170px;border-radius:20px;background:radial-gradient(ellipse at 50% 120%,#3a2a6a,#0d0a24 70%);display:grid;place-items:end center;padding-bottom:18px;color:rgba(255,255,255,.8);overflow:hidden;margin:6px 0 14px}
+.moonv{position:absolute;top:28px;left:50%;width:70px;height:70px;margin-left:-35px;border-radius:50%;background:#fff1d6;box-shadow:0 0 40px 10px rgba(255,230,180,.35),inset -16px -6px 0 #e8d6b0}
+.sleepv.on .moonv{animation:mbr 5s ease-in-out infinite}@keyframes mbr{50%{transform:scale(1.07);box-shadow:0 0 60px 18px rgba(255,230,180,.45),inset -16px -6px 0 #e8d6b0}}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.scard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border-radius:18px;border:0;background:#3a2a5a;color:#fff;font:inherit;cursor:pointer}
+.scard svg{width:34px;height:34px}.scard b{font:400 19px Lalezar,serif}.scard.on{background:var(--coral);box-shadow:0 0 0 3px rgba(255,107,74,.3)}
+.haspill{padding-bottom:64px}
+.spill{position:fixed;bottom:16px;left:16px;z-index:60;display:flex;align-items:center;gap:8px;border:0;border-radius:22px;padding:9px 14px;background:#2a1640;color:#fff;font:inherit;font-size:14px;box-shadow:0 10px 24px -10px rgba(0,0,0,.6);cursor:pointer}
+.eq{display:flex;gap:2px;align-items:flex-end;height:14px}.eq i{width:3px;background:#ffd36b;border-radius:2px;animation:eq 1s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+
 .chal{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:6px 0 14px;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#ff6b4a,#c4313b);color:#fff;text-align:right;cursor:pointer;box-shadow:0 12px 24px -16px rgba(196,49,59,.9)}
 .chal small{font-size:13px;opacity:.85}.chal b{font:400 21px/1.3 Lalezar,serif}.chal span{font-size:13.5px;opacity:.9}
 .chal.done{background:linear-gradient(135deg,#3f7a4a,#2d5a37)}
@@ -911,7 +920,82 @@ function hoursLeft(){ const t = new Date(); const m = new Date(t); m.setHours(24
 
 const TABS = [['letter','رسالة اليوم'],['wheel','عجلة الحظ'],['scratch','كرت اليوم'],['story','القصص'],['pass','جوازنا'],['draw','ارسمي لي'],['games','ألعاب'],['calm','مزاجك؟']];
 const HEART_SVG = c => `<svg viewBox="-16 -16 32 26" width="100%" height="100%"><path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z" fill="${c}"/></svg>`;
+/* ---------- الأصوات ---------- */
+const SND = (() => {
+  let ctx = null, on = store.get('n-snd', 'on') !== 'off', bufs = {}, amb = null, ambName = '', last = {};
+  const ac = () => { if(!ctx){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; ctx = new C(); } if(ctx.state === 'suspended') ctx.resume(); return ctx; };
+  document.addEventListener('pointerdown', () => { if(on) ac(); }, {passive:true});
+  const g = (c, t, a, d, pk) => { const n = c.createGain(); n.gain.setValueAtTime(0.0001, t); n.gain.exponentialRampToValueAtTime(pk, t + a); n.gain.exponentialRampToValueAtTime(0.0001, t + a + d); n.connect(c.destination); return n; };
+  const noise = (c, dur) => { const b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; };
+  const filt = (c, type, f, q = 1) => { const x = c.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x; };
+  const tone = (c, t, type, f0, f1, dur, pk) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); o.connect(g(c, t, .01, dur, pk)); o.start(t); o.stop(t + dur + .05); };
+  const fx = {
+    pop: c => { const t = c.currentTime; tone(c, t, 'sine', 520, 1100, .12, .18); },
+    tap: c => { const t = c.currentTime; tone(c, t, 'triangle', 900, 700, .05, .08); },
+    paper: c => { const t = c.currentTime, s = noise(c, .5), f = filt(c, 'bandpass', 2600, .8); s.connect(f); f.connect(g(c, t, .05, .4, .22)); s.start(t); },
+    chime: c => { const t = c.currentTime; [[880,0],[1320,.12],[1760,.24]].forEach(([f,d]) => tone(c, t + d, 'sine', f, f, .6, .14)); },
+    meow: c => { const t = c.currentTime, o = c.createOscillator(), f1 = filt(c, 'bandpass', 900, 3), f2 = filt(c, 'bandpass', 2200, 4), out = g(c, t, .06, .5, .28);
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(480, t); o.frequency.linearRampToValueAtTime(820, t + .18); o.frequency.linearRampToValueAtTime(560, t + .55);
+      f1.frequency.setValueAtTime(700, t); f1.frequency.linearRampToValueAtTime(1300, t + .2); f1.frequency.linearRampToValueAtTime(800, t + .55);
+      o.connect(f1); o.connect(f2); f1.connect(out); f2.connect(out); o.start(t); o.stop(t + .62); },
+    purr: c => { const t = c.currentTime, s = noise(c, .45), f = filt(c, 'lowpass', 160, 1), am = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+      lfo.frequency.value = 24; lg.gain.value = .5; lfo.connect(lg); lg.connect(am.gain); am.gain.value = .5; s.connect(f); f.connect(am); am.connect(g(c, t, .08, .35, .6)); s.start(t); lfo.start(t); lfo.stop(t + .5); },
+    crunch: c => { const t = c.currentTime; for(let k = 0; k < 3; k++){ const s = noise(c, .06), f = filt(c, 'bandpass', 1800 + k * 600, 2); s.connect(f); f.connect(g(c, t + k * .07, .005, .05, .18)); s.start(t + k * .07); } }
+  };
+  const play = (k, gap = 0) => { if(!on || document.hidden) return; const now = Date.now(); if(gap && now - (last[k] || 0) < gap) return; last[k] = now; const c = ac(); if(!c) return; try{ fx[k](c); }catch(e){} };
+  const load = name => bufs[name] ? Promise.resolve(bufs[name]) : fetch(`snd/${name}.mp3`).then(r => r.arrayBuffer()).then(a => new Promise((res, rej) => ac().decodeAudioData(a, res, rej))).then(b => (bufs[name] = b));
+  const stopAmb = () => { if(!amb){ ambName = ''; return; } const a = amb; amb = null; ambName = ''; try{ a.g.gain.setTargetAtTime(0.0001, ctx.currentTime, .4); setTimeout(() => { try{ a.s.stop(); }catch(e){} }, 1500); }catch(e){} };
+  const startAmb = name => { if(!on || ambName === name) return; stopAmb(); ambName = name; const c = ac(); if(!c) return;
+    load(name).then(b => { if(ambName !== name) return; const s = c.createBufferSource(), gn = c.createGain(); s.buffer = b; s.loop = true; gn.gain.value = 0.0001; s.connect(gn); gn.connect(c.destination); s.start(); gn.gain.setTargetAtTime(.16, c.currentTime, 1.2); amb = {s, g:gn}; }).catch(() => {}); };
+  document.addEventListener('visibilitychange', () => { if(!ctx) return; if(document.hidden) ctx.suspend(); else if(on) ctx.resume(); });
+  return { play, startAmb, stopAmb, get on(){ return on; }, set(v){ on = v; store.set('n-snd', v ? 'on' : 'off'); if(!v) stopAmb(); else ac(); } };
+})();
+const AMB = {rain:'rain', snow:'fire', vienna:'fire', canada:'fire', maldives:'waves', santorini:'waves', spain:'waves', tekapo:'waves', sea:'waves', seaNight:'waves', boat:'waves', island:'waves', aurora:'fire', iceland:'waves'};
+
+/* ---------- أصوات للنوم ---------- */
+const SLEEP = (() => {
+  const S = {rain:['مطر','مطر خفيف على الشباك'], waves:['بحر','موج يجي ويروح'], fire:['مدفأة','نار هادية تطقطق']};
+  let el = null, cur = '', endAt = 0, tmr = 0;
+  const pill = () => { let p = document.getElementById('sleepPill');
+    document.body.classList.toggle('haspill', !!cur);
+    if(!cur){ if(p) p.remove(); return; }
+    if(!p){ p = document.createElement('button'); p.id = 'sleepPill'; p.className = 'spill'; document.body.appendChild(p); p.addEventListener('click', () => { tab = 'sleep'; render(); window.scrollTo({top:0}); }); }
+    const left = endAt ? Math.max(0, Math.ceil((endAt - Date.now()) / 6e4)) : 0;
+    p.innerHTML = `<span class="eq"><i></i><i></i><i></i></span>${S[cur][0]}${endAt ? ` · ${left} د` : ''}`; };
+  const stop = () => { if(el){ el.pause(); el.removeAttribute('src'); el.load(); } cur = ''; endAt = 0; clearInterval(tmr);
+    try{ if(navigator.audioSession) navigator.audioSession.type = 'auto'; }catch(e){} pill(); if(tab === 'sleep') render(); };
+  const setTimer = mins => { endAt = mins ? Date.now() + mins * 6e4 : 0; clearInterval(tmr);
+    tmr = setInterval(() => { if(endAt && Date.now() >= endAt) return stop(); pill(); }, 15000); pill(); };
+  const start = (k, mins) => {
+    try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+    if(!el){ el = new Audio(); el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', ''); }
+    if(cur !== k) el.src = `snd/${k}.mp3`;
+    cur = k; el.play().catch(() => {});
+    if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata = new MediaMetadata({title:S[k][0], artist:'عالمنا الصغير', artwork:[{src:'icon-512.png', sizes:'512x512', type:'image/png'}]});
+      navigator.mediaSession.setActionHandler('pause', stop); navigator.mediaSession.setActionHandler('stop', stop); }catch(e){} }
+    setTimer(mins); };
+  return { S, start, stop, setTimer, get cur(){ return cur; }, get endAt(){ return endAt; } };
+})();
+let sleepMins = store.get('n-sleepm', 30);
+function tSleep(){
+  const cur = SLEEP.cur, S = SLEEP.S;
+  const ic = {rain:'<path d="M8 18a6 6 0 0 1 1-12 8 8 0 0 1 15 3 5 5 0 0 1-1 9z" fill="#fff"/><path d="M10 22l-2 5M16 22l-2 5M22 22l-2 5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+    waves:'<path d="M3 12q3-4 6 0t6 0 6 0 6 0M3 19q3-4 6 0t6 0 6 0 6 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+    fire:'<path d="M15 4q8 8 6 15a6 6 0 0 1-12 0q0-5 4-8 0 5 3 5-3-6-1-12z" fill="#fff"/>'};
+  app.innerHTML = card(null, `<h2>أصوات للنوم</h2><p>اختاري صوت، وسكري عيونك. يشتغل حتى لو قفلتي الشاشة أو الجوال على صامت، ويطفي لحاله بعد الوقت اللي تختارينه.</p>
+    <div class="sleepv ${cur ? 'on' : ''}"><div class="moonv"></div>${cur ? `<span>${S[cur][1]}…</span>` : '<span>اختاري صوت تحت</span>'}</div>
+    <div class="sgrid">${Object.keys(S).map(k => `<button class="scard ${cur === k ? 'on' : ''}" data-s="${k}"><svg viewBox="0 0 30 30">${ic[k]}</svg><b>${S[k][0]}</b></button>`).join('')}</div>
+    <p class="kick" style="margin:14px 0 6px">يطفي بعد</p>
+    <div class="cacc" style="margin-top:0">${[[15,'١٥ د'],[30,'٣٠ د'],[60,'ساعة'],[0,'ما يطفي']].map(([m,l]) => `<button data-m="${m}" class="${sleepMins === m ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${cur ? `<button class="choice" id="sStop" style="justify-content:center;margin-top:16px">وقّفي الصوت</button>` : ''}
+    <p style="color:var(--soft);font-size:13.5px;margin-top:14px">لو ما طلع صوت، تأكدي إن صوت الجوال مو على الآخر تحت.</p>`);
+  app.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.s; if(SLEEP.cur === k) SLEEP.stop(); else { SLEEP.start(k, sleepMins); tSleep(); } }));
+  app.querySelectorAll('.cacc [data-m]').forEach(b => b.addEventListener('click', () => { sleepMins = +b.dataset.m; store.set('n-sleepm', sleepMins); if(SLEEP.cur) SLEEP.setTimer(sleepMins); tSleep(); }));
+  const st = document.getElementById('sStop'); if(st) st.addEventListener('click', () => SLEEP.stop());
+}
+
 function hearts(n = 18){
+  SND.play('pop', 250);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cols = ['#ff6b4a','#f07ea0','#c4313b','#ffb3c1','#9b3a62'];
   for(let i = 0; i < n; i++){
@@ -989,8 +1073,9 @@ function header(){
   document.getElementById('hello').textContent = name ? `${greet} ${name}` : 'عالمنا الصغير';
   if(hr >= 21 || hr < 5) document.documentElement.dataset.theme = 'dark';
   const dayEl = document.getElementById('day');
-  dayEl.innerHTML = name ? `${PREVIEW ? 'وضع المعاينة' : `يومنا ${dayNum()}`} · <a href="#" id="wel" style="color:var(--coral)">الرسالة الأولى</a> · <a href="#" id="bk" style="color:var(--coral)">حفظ التقدم</a>` : '';
+  dayEl.innerHTML = name ? `${PREVIEW ? 'وضع المعاينة' : `يومنا ${dayNum()}`} · <a href="#" id="wel" style="color:var(--coral)">الرسالة الأولى</a> · <a href="#" id="bk" style="color:var(--coral)">حفظ التقدم</a> · <a href="#" id="mute" style="color:var(--coral);text-decoration:none" aria-label="${SND.on ? 'اقفلي الصوت' : 'شغلي الصوت'}">${SND.on ? '🔊' : '🔇'}</a>` : '';
   const bkl = document.getElementById('bk'); if(bkl) bkl.addEventListener('click', e => { e.preventDefault(); tab = 'backup'; passView = null; render(); });
+  const mu = document.getElementById('mute'); if(mu) mu.addEventListener('click', e => { e.preventDefault(); SND.set(!SND.on); if(SND.on) SND.play('chime'); header(); });
   const wl = document.getElementById('wel'); if(wl) wl.addEventListener('click', e => { e.preventDefault(); showWelcome(); });
   const nav = document.getElementById('tabs'); nav.hidden = !name || tab === 'home';
   if(!nav.hidden){ nav.innerHTML = `<button id="goHome" class="on">← الرئيسية</button>`;
@@ -1037,7 +1122,7 @@ function tLetter(){
       <button class="env-seal" id="seal" aria-label="افتحي الرسالة"><span style="width:30px;height:26px;display:block">${HEART_SVG('#fff')}</span></button></div>
       <p style="color:var(--soft)">اضغطي على القلب وافتحيها</p></div>`);
     document.getElementById('seal').addEventListener('click', () => {
-      document.getElementById('env').classList.add('open');
+      document.getElementById('env').classList.add('open'); SND.play('paper');
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       setTimeout(() => { openedL = n; store.set('n-opened', n); tLetter(); huntKey(); hearts(14); }, reduce ? 50 : 1500);
     });
@@ -1329,6 +1414,7 @@ function tTrip(){
   if(!isS && !calmSeen[c] && !PREVIEW) return tCalmTrip(c);
   const nDays = isS ? Math.min(dayNum(), tr.days.length) : tr.days.length, unit = isS ? 'حلقة' : 'يوم';
   const D = tr.days[day], read = trips[c] || [], picks = [], scene = D.scene || tr.scene;
+  if(AMB[scene]) SND.startAmb(AMB[scene]); else SND.stopAmb();
   const pills = tr.days.slice(0, nDays).map((x,i) => `<button data-day="${i}" class="${i===day?'on':''}">${unit} ${i+1}${read.includes(i)?' ✓':''}</button>`).join('');
   app.innerHTML = `<nav class="tabs" style="padding-top:0">${pills}</nav>` + card(null, `<button class="back" id="toPass">→ ${isS ? 'القصص' : 'الجواز'}</button>
     <p class="kick">${isS ? `${esc(tr.title)} · حلقة ${day+1}` : `${esc(c)} · اليوم ${day+1} من 7`}</p><h2>${esc(D.t)}</h2>
@@ -1460,7 +1546,7 @@ function showMood(){
 }
 
 /* ---------- حفظ التقدم ---------- */
-const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news'];
+const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm'];
 const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 function backupCode(){ const o = {}; KEYS.forEach(k => { const v = store.get(k, null); if(v !== null) o[k] = v; }); return 'NONI-' + b64e(JSON.stringify(o)); }
@@ -1618,7 +1704,7 @@ function chalReport(k, v = {}){
   store.set('n-chal', {d, done:true});
   const m = document.createElement('div'); m.className = 'toast';
   m.innerHTML = `<b>خلصتي تحدي اليوم</b><span>${esc(CHAL_R[(d - 1) % CHAL_R.length])}</span>`;
-  document.body.appendChild(m); setTimeout(() => hearts(30), 150); setTimeout(() => m.remove(), 5200);
+  document.body.appendChild(m); SND.play('chime'); setTimeout(() => hearts(30), 150); setTimeout(() => m.remove(), 5200);
 }
 const chalDone = () => { const s = store.get('n-chal', {d:0}); return s.d === dayNum() && s.done; };
 function tGames(){
@@ -1708,9 +1794,9 @@ function gCatch(){
     for(const it of items){ it.y += speed * dt * (it.cold ? 1.15 : 1);
       if(!it.hit && it.y > by - 6 * dpr && it.y < by + 18 * dpr && Math.abs(it.x - bx) < bw / 2 + 6 * dpr){ it.hit = true;
         if(it.kind === 'c'){ lives--; combo = 0; if(navigator.vibrate) navigator.vibrate(60); pops.push({x:it.x, y:by - 20 * dpr, t:'برد!', c:'#cfe8ff', l:40}); }
-        else if(it.kind === 'g'){ score += 5 * mult; gold++; combo++; pops.push({x:it.x, y:by - 20 * dpr, t:'+' + 5 * mult, c:'#ffc93c', l:50}); if(navigator.vibrate) navigator.vibrate(20); }
+        else if(it.kind === 'g'){ SND.play('chime', 300); score += 5 * mult; gold++; combo++; pops.push({x:it.x, y:by - 20 * dpr, t:'+' + 5 * mult, c:'#ffc93c', l:50}); if(navigator.vibrate) navigator.vibrate(20); }
         else if(it.kind === 't'){ slow = 300; pops.push({x:it.x, y:by - 20 * dpr, t:'بطّئي…', c:'#fff', l:50}); }
-        else { score += mult; combo++; if(mult > 1) pops.push({x:it.x, y:by - 14 * dpr, t:'+' + mult, c:'#fff', l:30}); }
+        else { SND.play('tap', 60); score += mult; combo++; if(mult > 1) pops.push({x:it.x, y:by - 14 * dpr, t:'+' + mult, c:'#fff', l:30}); }
         maxMult = Math.max(maxMult, combo >= 15 ? 3 : combo >= 8 ? 2 : 1); }
       if(!it.hit){
         if(it.kind === 'c') flake(it.x, it.y, it.s * .8);
@@ -1813,6 +1899,7 @@ const ICONS = {
  hunt:'<circle cx="10" cy="15" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15.5 15H27M23 15v4M26 15v3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
  openwhen:'<path d="M3 8h24v15H3z" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M3 8l12 9 12-9" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="15" cy="17" r="3" fill="#fff"/>',
  cat:'<path d="M7 9l3 7M23 9l-3 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="15" cy="18" r="8.5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="17" r="1.3" fill="#fff"/><circle cx="18" cy="17" r="1.3" fill="#fff"/>',
+ sleep:'<path d="M20 6a10 10 0 1 0 6 16A12 12 0 0 1 20 6z" fill="#fff"/><circle cx="8" cy="8" r="1.5" fill="#fff"/><circle cx="12" cy="4" r="1" fill="#fff"/>',
  stars:'<path d="M15 4l3 7 7 .6-5.4 4.6 1.7 7L15 19.5 8.7 23.2l1.7-7L5 11.6l7-.6z" fill="#fff"/>',
  calm:'<circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="11" cy="13" r="1.6" fill="#fff"/><circle cx="19" cy="13" r="1.6" fill="#fff"/><path d="M10 18.5c3 3 7 3 10 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'
 };
@@ -1851,6 +1938,7 @@ function tHome(){
    ['cat', catState().name, catState().fed === today ? 'أكلت اليوم' : catNight() ? 'نايمة الحين' : 'جوعانة، أكليها', catState().fed !== today && !catNight(), '#8a7a82']
   ];
   const daysT = Math.floor((Date.now() - MET.getTime()) / 864e5);
+  T.push(['sleep','أصوات للنوم', SLEEP.cur ? 'شغال الحين' : 'مطر، بحر، مدفأة', false, '#2a2a5a']);
   T.push(['stars','نجومنا', `سوا من ${daysT} يوم`, false, '#3b1d5a']);
   const hNew = huntOpen() && (!hunt || huntReady()), hDone = hunt && hunt.got >= HUNT.length;
   T.unshift(['hunt','صيد الكنز', !huntOpen() ? `يبدأ ٢ ديسمبر، يوم سفري` : hDone ? 'لقيتي الكنز' : !hunt ? 'خبيت لك سبع مفاتيح، ابدي' : hNew ? `لغز جديد: ${hunt.got + 1} من ${HUNT.length}` : `لقيتي ${hunt.got} من ${HUNT.length}، الجاي بكرة`, hNew && !hDone, '#d99a10']);
@@ -2204,7 +2292,7 @@ function openOW(i){
       <button class="env-seal" id="owSeal" aria-label="افتحي"><span style="width:30px;height:26px;display:block">${HEART_SVG('#fff')}</span></button></div>
       <button class="ghost" id="owNo">لا، مو الحين</button></div>`);
     m.querySelector('#owNo').addEventListener('click', () => m.remove());
-    m.querySelector('#owSeal').addEventListener('click', () => { m.querySelector('#owEnv').classList.add('open'); owOpen.push(i); store.set('n-ow', owOpen);
+    m.querySelector('#owSeal').addEventListener('click', () => { m.querySelector('#owEnv').classList.add('open'); SND.play('paper'); owOpen.push(i); store.set('n-ow', owOpen);
       setTimeout(() => { show(); hearts(14); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 1400); });
   } else show();
   m.addEventListener('click', e => { if(e.target === m){ m.remove(); tOpenWhen(); } });
@@ -2355,8 +2443,8 @@ function tCat(){
   svgEl.addEventListener('click', e => { if(mode !== 'idle') return; const p = toSvg(e); if(!onCat(p)) return;
     if(night){ said('nightTap'); return; }
     const now = Date.now(); taps = taps.filter(t => now - t < 2500); taps.push(now);
-    if(taps.length >= 6){ taps = []; said('angry'); flash('hiss', 900); if(navigator.vibrate) navigator.vibrate([30, 40, 30]); return; }
-    if(catsc.dataset.pose !== 'front') pose('front'); said('tap'); flash('meow', 600); flash('hop', 500); floatTxt(cx, cy - 190 * sc, 'مياو', '#7a4256');
+    if(taps.length >= 6){ taps = []; said('angry'); SND.play('meow'); flash('hiss', 900); if(navigator.vibrate) navigator.vibrate([30, 40, 30]); return; }
+    if(catsc.dataset.pose !== 'front') pose('front'); said('tap'); SND.play('meow'); flash('meow', 600); flash('hop', 500); floatTxt(cx, cy - 190 * sc, 'مياو', '#7a4256');
   });
 
   // الإكسسوارات
@@ -2367,10 +2455,10 @@ function tCat(){
     mode = 'feed'; prog.hidden = false; pi.style.width = '0%'; pt.textContent = 'اضغطي على الصحن ٣ مرات عشان تصبين الأكل';
     place(130); said(null, 'تشم ريحة الأكل وتجي تركض…');
     let pours = 0; const kib = document.getElementById('kib'), bowl = document.getElementById('bowl');
-    const pour = e => { e.stopPropagation(); if(pours >= 3) return; pours++; pi.style.width = (pours / 3 * 100) + '%';
+    const pour = e => { e.stopPropagation(); if(pours >= 3) return; pours++; SND.play('crunch'); pi.style.width = (pours / 3 * 100) + '%';
       for(let k = 0; k < 6; k++){ const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', (-20 + Math.random() * 40).toFixed(1)); c.setAttribute('cy', (-8 - pours * 2 - Math.random() * 4).toFixed(1)); c.setAttribute('r', 3.2); c.setAttribute('fill', ['#a0522d','#c07040','#8b4513'][k % 3]); c.setAttribute('class', 'kb'); kib.appendChild(c); }
       if(navigator.vibrate) navigator.vibrate(15);
-      if(pours === 3){ bowl.removeEventListener('click', pour); pt.textContent = 'نام نام…'; place(108, null, () => { catEl.classList.add('eat'); let n = 0; const eatI = setInterval(() => { const ks = kib.querySelectorAll('.kb'); if(ks.length) ks[ks.length - 1].remove(); if(n++ % 3 === 0) floatTxt(cx - 20, cy - 120 * sc, 'نام', '#7a4256');
+      if(pours === 3){ bowl.removeEventListener('click', pour); pt.textContent = 'نام نام…'; place(108, null, () => { catEl.classList.add('eat'); let n = 0; const eatI = setInterval(() => { const ks = kib.querySelectorAll('.kb'); if(ks.length) ks[ks.length - 1].remove(); if(n++ % 3 === 0){ floatTxt(cx - 20, cy - 120 * sc, 'نام', '#7a4256'); SND.play('crunch'); }
           if(!ks.length || n > 30){ clearInterval(eatI); catEl.classList.remove('eat'); st.fed = today; st.tf = Date.now(); care(); finish('fed'); } }, 160); }); } };
     bowl.addEventListener('click', pour); bowl.style.cursor = 'pointer'; bowl.classList.add('pulse');
   };
@@ -2390,7 +2478,7 @@ function tCat(){
       if(now > cool && now - lastMove < 1500 && d < 95 && y > 90){
         cool = now + 1100; pose('front'); catsc.classList.remove('walking'); catEl.classList.add('pounce');
         setTimeout(() => { catEl.classList.remove('pounce'); const d2 = Math.hypot(x - cx, y - headY + 30);
-          if(d2 < 70){ caught++; pi.style.width = (caught / 5 * 100) + '%'; said('play'); floatTxt(x, y - 10, '!مسكتها', '#e8354a'); if(navigator.vibrate) navigator.vibrate(25);
+          if(d2 < 70){ caught++; pi.style.width = (caught / 5 * 100) + '%'; said('play'); SND.play('meow'); floatTxt(x, y - 10, '!مسكتها', '#e8354a'); if(navigator.vibrate) navigator.vibrate(25);
             tx = 40 + Math.random() * 280; ty = 110 + Math.random() * 70; lastMove = performance.now();
             if(caught >= 5){ svgEl.removeEventListener('pointermove', mv); st.played = today; st.tp = Date.now(); care(); finish('play'); return; } }
           else said('miss'); }, 330); }
@@ -2407,7 +2495,7 @@ function tCat(){
     const mv = e => { if(!down || mode !== 'pet') return; const p = toSvg(e); if(!onCat(p)){ lp = p; return; }
       const dd = lp ? Math.hypot(p.x - lp.x, p.y - lp.y) : 0; lp = p; purr = Math.min(100, purr + dd * .22); pi.style.width = purr + '%';
       const pe = night ? catz : catEl; pe.classList.add('purr'); if(!night) catEl.classList.add('closed'); clearTimeout(lastPurr); lastPurr = setTimeout(() => { pe.classList.remove('purr'); if(!night) catEl.classList.remove('closed'); }, 350);
-      if(Math.random() < .06) floatTxt(p.x, p.y - 10, '♥', '#f07ea0');
+      SND.play('purr', 380); if(Math.random() < .06) floatTxt(p.x, p.y - 10, '♥', '#f07ea0');
       if(navigator.vibrate && Math.random() < .2) navigator.vibrate(8);
       if(purr >= 100){ svgEl.removeEventListener('pointerdown', dn); svgEl.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
         st.pets++; st.tl = Date.now(); save(); finish('pet'); } };
@@ -2454,6 +2542,7 @@ function tStars(){
 
 function render(){
   header();
+  if(!(tab === 'pass' && passView && passView.c && passView.c !== '__series')) SND.stopAmb();
   if(!name) return intro();
   const lb = store.get('n-lastbk', 0), started = store.get('n-start', Date.now());
   if(tab !== 'backup' && !PREVIEW && Date.now() - Math.max(lb, started) > 7 * 864e5 && !window._nudged){
@@ -2462,7 +2551,7 @@ function render(){
     n.innerHTML = `<small>صار لك أسبوع</small><strong style="font-size:16px">احفظي تقدمك عشان ما يضيع شي.</strong> <a href="#" id="nudge" style="color:var(--coral);font-weight:600">احفظي الحين</a>`;
     app.before(n); n.querySelector('#nudge').addEventListener('click', e => { e.preventDefault(); n.remove(); tab = 'backup'; render(); });
   }
-  ({home:tHome, hunt:tHunt, openwhen:tOpenWhen, cat:tCat, stars:tStars, letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, games:tGames, calm:tCalm, backup:tBackup})[tab]();
+  ({home:tHome, hunt:tHunt, openwhen:tOpenWhen, cat:tCat, stars:tStars, sleep:tSleep, letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, games:tGames, calm:tCalm, backup:tBackup})[tab]();
   huntKey();
 }
 let taps = 0, tapT = 0;
