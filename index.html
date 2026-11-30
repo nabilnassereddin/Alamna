@@ -190,6 +190,16 @@ body.noscroll{overflow:hidden}
 .chr p{margin:0;font-size:13.5px;color:var(--soft)}.chr button{border:1.5px solid var(--coral);background:#fff;color:#6b1d3e;border-radius:18px;padding:10px 14px;font:inherit;font-size:15.5px;text-align:right;cursor:pointer}
 .chr button.nx{background:var(--coral);color:#fff;text-align:center}
 
+.s48{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:stretch;margin:6px 0 12px}.s48 div{background:var(--tint);border-radius:12px;padding:6px 10px;text-align:center}.s48 span{display:block;font-size:12px;color:var(--soft)}.s48 b{font:400 22px Lalezar,serif;color:var(--wine)}.s48 .ghost{margin:0;width:auto;padding:0 14px}
+.b48{position:relative;direction:ltr;display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:8px;border-radius:18px;background:#e8cfd4;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
+.b48>i{margin:4px;border-radius:12px;background:rgba(255,255,255,.45)}
+.t48l{position:absolute;inset:8px;pointer-events:none}
+.t48{position:absolute;left:0;top:0;width:25%;height:25%;padding:4px;transition:transform .12s ease-in-out;z-index:1}
+.t48 span{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:12px;box-shadow:0 4px 10px -6px rgba(80,10,40,.5)}
+.t48 span svg{position:absolute;width:70%;height:70%}.t48 b{position:relative;font:400 34px Lalezar,serif}.t48 b.sm{font-size:24px}
+.t48 span.nw{animation:t48n .2s ease-out}@keyframes t48n{from{transform:scale(0)}}
+.t48 span.mg{animation:t48m .2s ease-out}@keyframes t48m{50%{transform:scale(1.14)}}
+.m48{text-align:center;min-height:24px;margin:10px 0 0;color:var(--wine);font-weight:600}
 .chal{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:6px 0 14px;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#ff6b4a,#c4313b);color:#fff;text-align:right;cursor:pointer;box-shadow:0 12px 24px -16px rgba(196,49,59,.9)}
 .chal small{font-size:13px;opacity:.85}.chal b{font:400 21px/1.3 Lalezar,serif}.chal span{font-size:13.5px;opacity:.9}
 .chal.done{background:linear-gradient(135deg,#3f7a4a,#2d5a37)}
@@ -1878,7 +1888,7 @@ function showMood(){
 }
 
 /* ---------- حفظ التقدم ---------- */
-const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm','n-newss','n-streak','n-stats','n-ach','n-diary','n-advseen','n-wishes'];
+const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm','n-newss','n-streak','n-stats','n-ach','n-diary','n-advseen','n-wishes','n-2048','n-2048best'];
 const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 function backupCode(){ const o = {}; KEYS.forEach(k => { const v = store.get(k, null); if(v !== null) o[k] = v; }); return 'NONI-' + b64e(JSON.stringify(o)); }
@@ -2023,7 +2033,8 @@ const CHAL = [
  {g:'word', t:'حلي كلمة اليوم', ok:k => k === 'word'},
  {g:'catch', t:'التقطي 40 قلب بجولة وحدة', ok:(k,v) => k === 'catch' && v.score >= 40},
  {g:'pz', t:'حلي بازل ٤×٤', ok:(k,v) => k === 'pz' && v.n === 4},
- {g:'mem', t:'خلصي المستوى الثالث بالذاكرة', ok:(k,v) => k === 'mem' && v.lvl === 3}
+ {g:'mem', t:'خلصي المستوى الثالث بالذاكرة', ok:(k,v) => k === 'mem' && v.lvl === 3},
+ {g:'2048', t:'وصلي لقلب ١٢٨ بلعبة ٢٠٤٨', ok:(k,v) => k === '2048' && v.max >= 128}
 ];
 const CHAL_R = ['خلصتيه؟ طيب، الليلة فويس مني فيه كلمة وحدة: شاطرة.','تحدي اليوم خلص، وأنا فخور فيك بشكل مبالغ فيه.','فزتي. وأنا أصلاً كنت أدري.',
  'خلصتيه أسرع مما توقعت. لا تقولين لي كيف، خليه سر.','الجائزة: انتي تختارين موضوع مكالمة الليلة.','تحدي اليوم: تم. تحدي بكرة: أصعب، استعدي.',
@@ -2040,7 +2051,7 @@ function chalReport(k, v = {}){
 }
 const chalDone = () => { const s = store.get('n-chal', {d:0}); return s.d === dayNum() && s.done; };
 function tGames(){
-  if(game === 'xo') return gXO(); if(game === 'catch') return gCatch(); if(game === 'pz') return gPuzzle(); if(game === 'word') return gWord(); if(game === 'mem') return gMem();
+  if(game === 'xo') return gXO(); if(game === 'catch') return gCatch(); if(game === 'pz') return gPuzzle(); if(game === 'word') return gWord(); if(game === 'mem') return gMem(); if(game === '2048') return g2048();
   const best = store.get('n-best', 0), xs = store.get('n-xo', {w:0,l:0,d:0});
   const ch = chalToday(), cd = chalDone();
   app.innerHTML = card('home', `<h2>ألعاب</h2><p>لما يطول الطفش، العبي. وكل فوز له رسالة مني.</p>
@@ -2050,6 +2061,7 @@ function tGames(){
       <button class="choice go" data-g="catch">التقطي القلوب <span style="font-size:14px;opacity:.8">أعلى نتيجة ${best}</span></button>
       <button class="choice go" data-g="pz">بازل الرسمات</button>
       <button class="choice go" data-g="word">كلمة اليوم <span style="font-size:14px;opacity:.8">${wordState().d === dayNum() && wordState().done ? (wordState().won ? 'حليتيها' : 'ارجعي بكرة') : 'كلمة جديدة'}</span></button>
+      <button class="choice go" data-g="2048">٢٠٤٨ بالقلوب <span style="font-size:14px;opacity:.8">${store.get('n-2048best', 0) ? 'أعلى نتيجة ' + store.get('n-2048best', 0) : 'جديدة'}</span></button>
       <button class="choice go" data-g="mem">لعبة الذاكرة <span style="font-size:14px;opacity:.8">مستوى ${Math.min(3, store.get('n-memlvl', 1))}</span></button>
     </div>`);
   app.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { game = b.dataset.g; render(); }));
@@ -2314,6 +2326,7 @@ const ACH = [
  ['x1','❌','غلبتي البارد','فزتي على نوني بـ XO', () => store.get('n-xo', {w:0}).w >= 1],
  ['x10','🏆','ملكة XO','فزتي ١٠ مرات', () => store.get('n-xo', {w:0}).w >= 10],
  ['h40','💖','صيادة قلوب','التقطتي ٤٠ قلب بجولة وحدة', () => store.get('n-best', 0) >= 40],
+ ['g48','💗','٢٠٤٨!','وصلتي لـ ٢٠٤٨ بلعبة القلوب', () => stat('2048') >= 1],
  ['m3','🧠','ذاكرة حديد','خلصتي المستوى الثالث بالذاكرة', () => !!(store.get('n-memb', {})[3])],
  ['p4','🧩','بازل صعب','حليتي بازل ٤×٤', () => Object.keys(store.get('n-pzb', {})).some(k => k.endsWith('4'))],
  ['w5','🔤','حلالة كلمات','حليتي ٥ كلمات', () => stat('w') >= 5],
@@ -2584,6 +2597,7 @@ const NEWS = [
  ['diary','دفتري وأوسمتك','دفتر لك: اكتبي عن يومك، واختاري مزاجك، وسجلي وش سويتي، وأرسلي النقاط لنوني لو تبين. وصار فيه أوسمة تجمعينها، وعداد أيام ورا بعض 🔥 لا تقطعينه.','<rect x="7" y="4" width="17" height="22" rx="2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 10h9M11 15h9" stroke="#fff" stroke-width="2"/>','#c2185b'],
  ['story','القصص صارت غير','يوميات بيتنا صارت محادثة بيني وبينك، أكتب لك وتردين. والمغامرة ورحلات الجواز صارت بملء الشاشة، والكلام ينكتب قدامك، ومعها خريطة تبين الطرق اللي مشيتيها والنهايات اللي باقية.','<path d="M5 6h20v14H12l-5 4v-4H5z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>','#6b1d3e'],
  ['stars2','نجومنا كبرت','صار فيها نجمة ذهبية لكل شهر من عمرنا، ومحطاتنا بتواريخها. وإذا شفتي نجمة طايحة، المسيها وتمني أمنية.','<path d="M15 4l3 7 7 .6-5.4 4.6 1.7 7L15 19.5 8.7 23.2l1.7-7L5 11.6l7-.6z" fill="#fff"/>','#3b1d5a'],
+ ['g48','لعبة جديدة: ٢٠٤٨','اسحبي القلوب، وكل قلبين متشابهين يصيرون قلب أكبر. وصلي لـ ٢٠٤٨، ولك وسام. واللعبة تنحفظ لو طلعتي وترجعين تكملين.','<rect x="4" y="4" width="10" height="10" rx="2" fill="#fff"/><rect x="16" y="4" width="10" height="10" rx="2" fill="#fff" opacity=".6"/><rect x="4" y="16" width="10" height="10" rx="2" fill="#fff" opacity=".6"/><rect x="16" y="16" width="10" height="10" rx="2" fill="#fff"/>','#f2484f'],
  ['home','الرئيسية صارت أرتب','«اليوم» فيه اللي يتجدد كل يوم، و«عالمنا» فيه القصص والسفر والظروف. ولما أسافر من ٢ لـ ٩ ديسمبر، بيطلع لك فوق شريط يعد الأيام لين أرجع.','<path d="M5 14l10-8 10 8v10H5z" fill="none" stroke="#fff" stroke-width="2.2"/>','#6b1d3e']
 ];
 function whatsNew(){
@@ -2763,6 +2777,73 @@ const MEM_IC = [
  '<path d="M50 85V45" stroke="#3f7a4a" stroke-width="5"/><path d="M30 20q20 10 20 30Q50 30 70 20q5 25-20 30-25-5-20-30z" fill="#c4313b"/><path d="M50 65q-18-8-22-20 16 2 22 20z" fill="#3f7a4a"/>',
  '<circle cx="50" cy="50" r="20" fill="#ff9f43"/><g stroke="#ff9f43" stroke-width="6" stroke-linecap="round"><path d="M50 10v12M50 78v12M10 50h12M78 50h12M22 22l8 8M70 70l8 8M78 22l-8 8M30 70l-8 8"/></g>'
 ];
+/* ---------- 2048 بالقلوب ---------- */
+const T48 = {2:['#ffe3ea','#8a2a4a'],4:['#ffcfdc','#8a2a4a'],8:['#ffb08a','#fff'],16:['#ff8a6b','#fff'],32:['#ff6b5a','#fff'],64:['#f2484f','#fff'],128:['#f7c948','#5a3a10'],256:['#f2b53a','#5a3a10'],512:['#e8a020','#fff'],1024:['#c2185b','#fff'],2048:['#6b1d3e','#ffd36b'],4096:['#3b1d5a','#ffd36b']};
+const M48 = {128:'١٢٨! قلبك يكبر.',256:'٢٥٦. تراك ماشية صح.',512:'٥١٢! نص الطريق للحلم.',1024:'١٠٢٤… قربتي مرة.',2048:'٢٠٤٨! سويتيها. أنا فخور فيك، وحاط هالرقم ببالي.'};
+function g2048(){
+  const N = 4, saved = store.get('n-2048', null);
+  let B = saved && saved.b ? saved.b : Array(16).fill(0), score = saved ? saved.s || 0 : 0, best = store.get('n-2048best', 0), over = false, won = saved ? !!saved.w : false, ids = 0;
+  let tiles = []; // {id,v,r,c,isNew,merged}
+  const fromB = () => { tiles = []; B.forEach((v, i) => { if(v) tiles.push({id:++ids, v, r:Math.floor(i / N), c:i % N}); }); };
+  const save = () => store.set('n-2048', {b:B, s:score, w:won});
+  const empty = () => B.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+  const spawn = () => { const e = empty(); if(!e.length) return; const i = e[Math.floor(Math.random() * e.length)], v = Math.random() < .9 ? 2 : 4; B[i] = v; tiles.push({id:++ids, v, r:Math.floor(i / N), c:i % N, isNew:true}); };
+  if(!saved || !saved.b){ spawn(); spawn(); } else fromB();
+  app.innerHTML = card('home', `<button class="back" id="gback">→ الألعاب</button><h2>٢٠٤٨ بالقلوب</h2>
+    <p>اسحبي بإصبعك لأي جهة. القلبين المتشابهين يصيرون قلب واحد أكبر. وصلي لـ ٢٠٤٨.</p>
+    <div class="s48"><div><span>النتيجة</span><b id="sc48">${score}</b></div><div><span>أعلى نتيجة</span><b id="bs48">${best}</b></div><button class="ghost" id="new48">من جديد</button></div>
+    <div class="b48" id="b48">${Array(16).fill('<i></i>').join('')}<div class="t48l" id="t48"></div></div>
+    <p id="m48" class="m48"></p>`);
+  const layer = document.getElementById('t48'), board = document.getElementById('b48');
+  const draw = () => {
+    const have = new Set();
+    tiles.forEach(t => { have.add(String(t.id)); let el = layer.querySelector(`[data-id="${t.id}"]`);
+      const [bg, fg] = T48[t.v] || T48[4096];
+      if(!el){ el = document.createElement('div'); el.className = 't48'; el.dataset.id = t.id; layer.appendChild(el); }
+      el.style.transform = `translate(${t.c * 100}%,${t.r * 100}%)`; el.innerHTML = `<span style="background:${bg};color:${fg}" class="${t.merged ? 'mg' : t.isNew ? 'nw' : ''}">${t.v >= 128 ? '<svg viewBox="0 0 24 22"><path d="M12 21C-2 11 1 1 6.5 1 9 1 11 3 12 5c1-2 3-4 5.5-4C23 1 26 11 12 21z" fill="currentColor" opacity=".25"/></svg>' : ''}<b class="${t.v >= 1000 ? 'sm' : ''}">${t.v}</b></span>`;
+      t.isNew = false; t.merged = false; });
+    layer.querySelectorAll('.t48').forEach(el => { if(!have.has(el.dataset.id)) el.remove(); });
+    document.getElementById('sc48').textContent = score; document.getElementById('bs48').textContent = best;
+  };
+  const move = dir => { // 0 left,1 right,2 up,3 down — with RTL layout we render LTR grid
+    if(over) return;
+    let moved = false, gained = 0, top = 0; const grid = Array.from({length:N}, () => Array(N).fill(null));
+    tiles.forEach(t => grid[t.r][t.c] = t);
+    const next = [];
+    for(let k = 0; k < N; k++){
+      let line = []; for(let j = 0; j < N; j++){ const [r, c] = dir < 2 ? [k, dir === 0 ? j : N - 1 - j] : [dir === 2 ? j : N - 1 - j, k]; if(grid[r][c]) line.push(grid[r][c]); }
+      const out = []; for(let i = 0; i < line.length; i++){ const a = line[i], b = line[i + 1];
+        if(b && a.v === b.v){ const v = a.v * 2; gained += v; top = Math.max(top, v); out.push({id:a.id, v, merged:true, gone:b}); i++; } else out.push({id:a.id, v:a.v}); }
+      out.forEach((o, j) => { const [r, c] = dir < 2 ? [k, dir === 0 ? j : N - 1 - j] : [dir === 2 ? j : N - 1 - j, k];
+        const t = tiles.find(x => x.id === o.id); if(t.r !== r || t.c !== c || o.merged) moved = true;
+        next.push({id:o.id, v:o.v, r, c, merged:o.merged}); if(o.gone){ const g = tiles.find(x => x.id === o.gone.id); g.r = r; g.c = c; } });
+    }
+    if(!moved) return;
+    // animate the merged-away tiles sliding in, then drop them
+    tiles.forEach(t => { const el = layer.querySelector(`[data-id="${t.id}"]`); const n = next.find(x => x.id === t.id); if(el && !n){ el.style.transform = `translate(${t.c * 100}%,${t.r * 100}%)`; el.style.zIndex = 0; } });
+    tiles = next; B = Array(16).fill(0); tiles.forEach(t => B[t.r * N + t.c] = t.v);
+    score += gained; if(score > best){ best = score; store.set('n-2048best', best); }
+    draw(); if(gained) SND.play(top >= 128 ? 'chime' : 'tap', 80);
+    setTimeout(() => { spawn(); B = Array(16).fill(0); tiles.forEach(t => B[t.r * N + t.c] = t.v); draw(); save(); check(top); }, 130);
+  };
+  const check = top => {
+    const mx = Math.max(...B), msg = document.getElementById('m48');
+    if(M48[top] && msg){ msg.textContent = M48[top]; if(top >= 512) hearts(top >= 2048 ? 40 : 16); }
+    if(mx >= 2048 && !won){ won = true; save(); stat('2048', 1); }
+    chalReport('2048', {max:mx});
+    const can = empty().length || B.some((v, i) => (i % N < N - 1 && v === B[i + 1]) || (i < 12 && v === B[i + N]));
+    if(!can){ over = true; store.set('n-2048', null); msg.innerHTML = `خلصت الحركات. وصلتي لـ <b>${mx}</b> ونتيجتك ${score}. <a class="btn wa" style="margin-top:8px" href="${wa(`وصلت لـ ${mx} بلعبة ٢٠٤٨ يا نوني، ونتيجتي ${score} 💗`)}" target="_blank" rel="noopener">قولي لنوني</a>`; }
+  };
+  draw();
+  document.getElementById('gback').addEventListener('click', () => { game = null; render(); });
+  document.getElementById('new48').addEventListener('click', () => { store.set('n-2048', null); g2048(); });
+  let sx = 0, sy = 0, st = false;
+  board.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; st = true; try{ board.setPointerCapture(e.pointerId); }catch(_){} });
+  board.addEventListener('pointerup', e => { if(!st) return; st = false; const dx = e.clientX - sx, dy = e.clientY - sy; if(Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if(Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 0 : 1); else move(dy < 0 ? 2 : 3); });
+  const key = e => { if(!document.getElementById('b48')){ document.removeEventListener('keydown', key); return; } const m = {ArrowLeft:0, ArrowRight:1, ArrowUp:2, ArrowDown:3}[e.key]; if(m !== undefined){ e.preventDefault(); move(m); } };
+  document.addEventListener('keydown', key);
+}
 function gMem(){
   let lvl = Math.min(3, store.get('n-memlvl', 1));
   const pairs = [6, 8, 10][lvl - 1], cols = lvl === 1 ? 3 : 4;
