@@ -1546,7 +1546,7 @@ function showMood(){
 }
 
 /* ---------- حفظ التقدم ---------- */
-const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm'];
+const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm','n-newss'];
 const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 function backupCode(){ const o = {}; KEYS.forEach(k => { const v = store.get(k, null); if(v !== null) o[k] = v; }); return 'NONI-' + b64e(JSON.stringify(o)); }
@@ -2048,19 +2048,22 @@ const NEWS = [
  ['cat','ثلجة صارت عندك','قطتنا من المسلسل. أكليها، والعبي معها بالريشة، ومسحي على ظهرها، وتكبر كل ما اهتميتي فيها. ولو نقيتي عليها كثير، تعصب.','<path d="M7 9l3 7M23 9l-3 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="15" cy="18" r="8.5" fill="none" stroke="#fff" stroke-width="2.2"/>','#8a7a82'],
  ['openwhen','افتحي لما…','١٢ ظرف لأوقات معينة: لما تشتاقين، لما تعصبين، لما ما تقدرين تنامين. لا تفتحينها إلا لما يجي وقتها.','<path d="M3 8h24v15H3z" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M3 8l12 9 12-9" fill="none" stroke="#fff" stroke-width="2.2"/>','#e8354a'],
  ['games','تحدي كل يوم','بالألعاب صار فيه تحدي جديد كل يوم، وله رسالة مني لما تخلصينه. وبالتقطي القلوب: قلب ذهبي، وساعة تبطّئ، وكومبو.','<path d="M8 12h14a5 5 0 0 1 0 10H8a5 5 0 0 1 0-10z" fill="none" stroke="#fff" stroke-width="2.2"/>','#3f7a4a'],
+ ['sleep','أصوات للنوم','مطر، بحر، أو مدفأة. اختاري واحد وسكري عيونك، ويطفي لحاله بعد الوقت اللي تختارينه. وصار للتطبيق أصوات: ثلجة تموء وتخرخر، والظروف تنفتح بصوت ورق. ولو تبين هدوء، اضغطي 🔊 فوق.','<path d="M20 6a10 10 0 1 0 6 16A12 12 0 0 1 20 6z" fill="#fff"/>','#2a2a5a'],
  ['home','الرئيسية صارت أرتب','«اليوم» فيه اللي يتجدد كل يوم، و«عالمنا» فيه القصص والسفر والظروف. ولما أسافر من ٢ لـ ٩ ديسمبر، بيطلع لك فوق شريط يعد الأيام لين أرجع.','<path d="M5 14l10-8 10 8v10H5z" fill="none" stroke="#fff" stroke-width="2.2"/>','#6b1d3e']
 ];
 function whatsNew(){
-  if(PREVIEW || store.get('n-news', '') === NEWS_V || document.querySelector('.modal')) return;
+  if(PREVIEW || document.querySelector('.modal')) return;
+  let seen = store.get('n-newss', null); if(!seen) seen = store.get('n-news', '') === 'n1' ? ['stars','cat','openwhen','games','home'] : [];
+  const L = NEWS.filter(x => !seen.includes(x[0])); if(!L.length) return;
   let i = 0; const m = document.createElement('div'); m.className = 'modal';
-  const close = () => { store.set('n-news', NEWS_V); m.remove(); };
-  const draw = () => { const [k, t, b, ic, c] = NEWS[i];
-    m.innerHTML = card(null, `<p class="kick">شي جديد · ${i + 1} من ${NEWS.length}</p>
+  const close = () => { store.set('n-newss', NEWS.map(x => x[0])); m.remove(); };
+  const draw = () => { const [k, t, b, ic, c] = L[i];
+    m.innerHTML = card(null, `<p class="kick">شي جديد · ${i + 1} من ${L.length}</p>
       <div class="nwic" style="background:${c}"><svg viewBox="0 0 30 30">${ic}</svg></div><h2 style="margin-top:6px">${t}</h2><p style="font-size:17px">${b}</p>
-      <div class="nwdots">${NEWS.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
-      <div class="row" style="margin-top:12px">${k !== 'home' ? `<button class="btn" id="nwGo" style="margin:0;background:var(--coral);color:#fff">وريني</button>` : ''}<button class="ghost" id="nwNext" style="margin:0">${i < NEWS.length - 1 ? 'التالي' : 'تمام'}</button></div>
+      <div class="nwdots">${L.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="row" style="margin-top:12px">${k !== 'home' ? `<button class="btn" id="nwGo" style="margin:0;background:var(--coral);color:#fff">وريني</button>` : ''}<button class="ghost" id="nwNext" style="margin:0">${i < L.length - 1 ? 'التالي' : 'تمام'}</button></div>
       <button class="ghost" id="nwSkip" style="margin-top:8px;border:0;font-size:14px">سكّري</button>`);
-    m.querySelector('#nwNext').addEventListener('click', () => { if(i < NEWS.length - 1){ i++; draw(); } else close(); });
+    m.querySelector('#nwNext').addEventListener('click', () => { if(i < L.length - 1){ i++; draw(); } else close(); });
     m.querySelector('#nwSkip').addEventListener('click', close);
     const g = m.querySelector('#nwGo'); if(g) g.addEventListener('click', () => { close(); tab = k; window.scrollTo({top:0}); render(); });
   };
