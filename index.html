@@ -152,6 +152,11 @@ body.noscroll{overflow:hidden}
 .vfs-top .vfs-t{flex:1;font:400 17px Lalezar,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vfs-top button{border:0;border-radius:14px;padding:6px 12px;background:rgba(255,255,255,.22);color:#fff;font:inherit;font-size:14px;cursor:pointer}
 .vfs-ch{position:relative;z-index:2;margin-top:auto;padding:0 14px 12px;display:flex;flex-direction:column;gap:8px}
+.vfs-q{margin:0 0 2px;color:#fff;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.vfs-tip{position:relative;z-index:2;margin:auto 20px 0;padding:12px 14px;border-radius:14px;background:rgba(18,8,24,.55);color:#fff;text-align:center;font-size:15px;line-height:1.7;animation:in .4s ease both}.vfs-tip small{opacity:.75}
+.vfs-tip+.vfs-ch{margin-top:10px}
+.vfs-pol{display:flex;justify-content:center;margin:6px 0 2px}.vfs-pol .pol{width:180px}
+#vnfs .todl{top:10px;left:10px;right:auto}
 .vfs-c{border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 16px;background:rgba(42,22,64,.9);color:#fff;font:inherit;font-size:17px;text-align:right;cursor:pointer;animation:in .3s ease both}
 .vfs-c:active{background:var(--coral)}
 .vfs-end{background:rgba(255,250,246,.96);color:#2a0f1e;border-radius:18px;padding:14px 16px;animation:in .3s ease both}.vfs-end small{color:var(--coral);font-weight:700}.vfs-end b{display:block;font:400 20px Lalezar,serif;margin-top:4px}.vfs-end p{margin:4px 0 8px}
@@ -1620,9 +1625,89 @@ function tAlbum(){
     ${keys.length ? keys.map(k => `<h3 style="margin-top:18px">${esc(k)}</h3><div class="pols">${groups[k].sort((x,y) => x.d - y.d).map((a,i) => polaroid(a, (i % 2 ? 2.5 : -2.5))).join('')}</div>`).join('') : '<div class="gift"><strong>الألبوم فاضي للحين. خلصي أول يوم برحلة، وتطلع أول صورة.</strong></div>'}`);
   document.getElementById('toPass2').addEventListener('click', () => { passView = null; render(); });
 }
+/* ---------- رحلة الجواز: بملء الشاشة ---------- */
+function tripVN(c, day){
+  const tr = TRIPS[c], D = tr.days[day], scene = D.scene || tr.scene, nm = name || 'حبيبتي', read = trips[c] || [], picks = [];
+  const R = t => String(t).replace(/\{n\}/g, nm);
+  let ov = document.getElementById('vnfs');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'vnfs'; document.body.appendChild(ov); document.body.classList.add('noscroll'); }
+  ov.innerHTML = `<div class="vfs-bg"><div class="vfs-blur">${svg(scene)}</div><div class="vfs-pic" id="tPic">${svg(scene)}<div class="tod m" id="tTod"></div><span class="todl" id="tTodl">الصبح</span></div></div><div class="vfs-shade"></div>
+    <div class="vfs-top"><button id="vX" aria-label="سكري">✕</button><span class="vfs-t">${esc(c)} · اليوم ${day + 1} من ${tr.days.length} · ${esc(R(D.t))}</span><button id="vLog">السجل</button></div>
+    <p class="vfs-tip" id="tTip">${esc(DAYCALM[day] || '')}<br><small>وفي أشياء مخبية بالرسمة، المسيها</small></p>
+    <div class="vfs-ch" id="vCh"></div>
+    <div class="vfs-box" id="vBox"><b id="vWho" hidden></b><p id="vTxt"></p><span class="vfs-hint" id="vHint">المسي عشان تكملين</span></div>`;
+  SND.play('paper'); if(AMB[scene]) SND.startAmb(AMB[scene]); else SND.stopAmb();
+  addHot(ov.querySelector('#tPic'), scene);
+  const who = ov.querySelector('#vWho'), txt = ov.querySelector('#vTxt'), box = ov.querySelector('#vBox'), ch = ov.querySelector('#vCh'), hint = ov.querySelector('#vHint');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, log = [];
+  let queue = [], typing = 0, full = '', phase = 'lines', k = 0;
+  const type = L => {
+    full = R(L.t); log.push(L.w === 'n' ? full : `${L.w === 'her' ? nm : 'نوني'}: ${full}`);
+    who.hidden = L.w === 'n'; who.textContent = L.w === 'her' ? nm : 'نوني'; who.className = L.w === 'her' ? 'her' : '';
+    box.classList.toggle('narr', L.w === 'n'); hint.hidden = false;
+    if(reduce){ txt.textContent = full; return; }
+    let i = 0; txt.textContent = ''; clearInterval(typing);
+    typing = setInterval(() => { i += 2; txt.textContent = full.slice(0, i); if(i >= full.length){ clearInterval(typing); typing = 0; } }, 28);
+  };
+  const moment = i => {
+    k = i; const [key, label] = PARTS[i], P = D[key];
+    ov.querySelector('#tTod').className = 'tod ' + TOD[i]; ov.querySelector('#tTodl').textContent = label; log.push(`— ${label} —`);
+    queue = toLines((P.v ? P.v[picks[i - 1]] + ' ' : '') + P.p); phase = 'lines'; next();
+  };
+  const choose = () => {
+    phase = 'choice'; hint.hidden = true; const P = D[PARTS[k][0]];
+    ch.innerHTML = `<p class="vfs-q">${esc(R(P.q))}</p>` + P.a.map(([l], i) => `<button class="vfs-c" data-c="${i}">${esc(R(l))}</button>`).join('');
+    ch.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const i = +b.dataset.c; picks.push(i); log.push(`← ${b.textContent}`); SND.play('tap');
+      ch.innerHTML = ''; queue = toLines(P.a[i][1]); phase = 'out'; next(); }));
+  };
+  const finish = () => {
+    phase = 'end'; hint.hidden = true;
+    const first = !read.includes(day); if(first){ trips[c] = read.concat(day); store.set('n-trips', trips); }
+    const lab = picks.map((p, i) => D[PARTS[i][0]].a[p][0]).join('، ');
+    album = album.filter(a => !(a.c === c && a.d === day)).concat({c, d:day, t:D.t, l:lab, s:scene}); store.set('n-album', album);
+    const allDone = (trips[c] || []).length >= tr.days.length;
+    who.hidden = true; box.classList.add('narr'); txt.textContent = R(D.e || '');
+    setTimeout(() => hearts(allDone && first ? 30 : 12), 250);
+    ch.innerHTML = `<div class="vfs-end"><small>انحفظت صورة بألبومنا</small><div class="vfs-pol">${polaroid({c, t:D.t, l:lab, s:scene}, -3)}</div>
+      ${day < tr.days.length - 1 ? `<button class="choice go" id="tNext" style="margin-top:8px">اليوم ${day + 2}</button>`
+      : `<b>وعد من نوني</b><p>${esc(tr.promise)}</p><a class="btn wa" href="${wa(`خلصت رحلتنا لـ${c} يا نوني. والوعد: ${tr.promise}`)}" target="_blank" rel="noopener">أرسلي الوعد لنوني</a>
+         ${allDone ? `<button class="ghost" id="tStamp" style="margin-top:8px">شوفي ختم ${esc(c)} على الجواز</button>` : ''}`}</div>`;
+    const tn = ch.querySelector('#tNext'); if(tn) tn.addEventListener('click', e => { e.stopPropagation(); passView = {c, day:day + 1}; tripVN(c, day + 1); });
+    const ts = ch.querySelector('#tStamp'); if(ts) ts.addEventListener('click', e => { e.stopPropagation(); vnShut(); passView = null; tab = 'pass'; render(); window.scrollTo({top:0}); });
+    huntKey();
+  };
+  const next = () => {
+    if(phase === 'choice' || phase === 'end') return;
+    if(typing){ clearInterval(typing); typing = 0; txt.textContent = full; return; }
+    if(queue.length) return type(queue.shift());
+    if(phase === 'lines') return choose();
+    if(phase === 'out'){ if(k < 2) moment(k + 1); else finish(); }
+  };
+  ov.addEventListener('click', e => { if(e.target.closest('button,a,.vfs-log,.hot,.hotmsg')) return; const tp = ov.querySelector('#tTip'); if(tp) tp.remove(); next(); });
+  ov.querySelector('#vX').addEventListener('click', () => { vnShut(); tripVN._skip = true; render(); tripVN._skip = false; });
+  ov.querySelector('#vLog').addEventListener('click', () => {
+    const lg = document.createElement('div'); lg.className = 'vfs-log';
+    lg.innerHTML = `<div class="vfs-logi"><b>اللي صار</b>${log.map(t => `<p>${esc(t)}</p>`).join('')}<button class="ghost" id="vLogX">رجوع للرحلة</button></div>`;
+    ov.appendChild(lg); lg.querySelector('.vfs-logi').scrollTop = 1e6; lg.querySelector('#vLogX').addEventListener('click', () => lg.remove());
+  });
+  moment(0);
+}
+function vnShut(){ const ov = document.getElementById('vnfs'); if(ov) ov.remove(); document.body.classList.remove('noscroll'); SND.stopAmb(); }
 function tTrip(){
   if(passView.album) return tAlbum();
   if(passView.c === '__series') return tChat();
+  if(!calmSeen[passView.c] && !PREVIEW) return tCalmTrip(passView.c);
+  { const {c, day} = passView, tr = TRIPS[c], read = trips[c] || [], D = tr.days[day];
+    const pills = tr.days.map((x,i) => `<button data-day="${i}" class="${i===day?'on':''}">يوم ${i+1}${read.includes(i)?' ✓':''}</button>`).join('');
+    app.innerHTML = `<nav class="tabs" style="padding-top:0">${pills}</nav>` + card(D.scene || tr.scene, `<button class="back" id="toPass">→ الجواز</button>
+      <p class="kick">${esc(c)} · اليوم ${day+1} من 7</p><h2>${esc(D.t)}</h2><p class="calmline">${esc(DAYCALM[day])}</p>
+      <button class="choice go" id="tGo" style="justify-content:center">${read.includes(day) ? 'عيدي اليوم' : 'ابدئي اليوم'}</button>`);
+    document.getElementById('tGo').addEventListener('click', () => tripVN(c, day));
+    document.getElementById('toPass').addEventListener('click', () => { passView = null; render(); });
+    app.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => { passView = {c, day:+b.dataset.day}; render(); }));
+    const on = app.querySelector('[data-day].on'); if(on) on.scrollIntoView({inline:'center', block:'nearest'});
+    if(!read.includes(day) && !tripVN._skip) tripVN(c, day);
+    return; }
   const {c, day} = passView, tr = TRIPS[c], isS = c === '__series';
   if(!isS && !calmSeen[c] && !PREVIEW) return tCalmTrip(c);
   const nDays = isS ? Math.min(dayNum(), tr.days.length) : tr.days.length, unit = isS ? 'حلقة' : 'يوم';
@@ -2372,7 +2457,7 @@ const NEWS = [
  ['games','تحدي كل يوم','بالألعاب صار فيه تحدي جديد كل يوم، وله رسالة مني لما تخلصينه. وبالتقطي القلوب: قلب ذهبي، وساعة تبطّئ، وكومبو.','<path d="M8 12h14a5 5 0 0 1 0 10H8a5 5 0 0 1 0-10z" fill="none" stroke="#fff" stroke-width="2.2"/>','#3f7a4a'],
  ['sleep','أصوات للنوم','مطر، بحر، أو مدفأة. اختاري واحد وسكري عيونك، ويطفي لحاله بعد الوقت اللي تختارينه. وصار للتطبيق أصوات: ثلجة تموء وتخرخر، والظروف تنفتح بصوت ورق. ولو تبين هدوء، اضغطي 🔊 فوق.','<path d="M20 6a10 10 0 1 0 6 16A12 12 0 0 1 20 6z" fill="#fff"/>','#2a2a5a'],
  ['diary','دفتري وأوسمتك','دفتر لك: اكتبي عن يومك، واختاري مزاجك، وسجلي وش سويتي، وأرسلي النقاط لنوني لو تبين. وصار فيه أوسمة تجمعينها، وعداد أيام ورا بعض 🔥 لا تقطعينه.','<rect x="7" y="4" width="17" height="22" rx="2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 10h9M11 15h9" stroke="#fff" stroke-width="2"/>','#c2185b'],
- ['story','القصص صارت غير','يوميات بيتنا صارت محادثة بيني وبينك، أكتب لك وتردين. والمغامرة صارت بملء الشاشة، والكلام ينكتب قدامك، ومعها خريطة تبين الطرق اللي مشيتيها والنهايات اللي باقية.','<path d="M5 6h20v14H12l-5 4v-4H5z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>','#6b1d3e'],
+ ['story','القصص صارت غير','يوميات بيتنا صارت محادثة بيني وبينك، أكتب لك وتردين. والمغامرة ورحلات الجواز صارت بملء الشاشة، والكلام ينكتب قدامك، ومعها خريطة تبين الطرق اللي مشيتيها والنهايات اللي باقية.','<path d="M5 6h20v14H12l-5 4v-4H5z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>','#6b1d3e'],
  ['home','الرئيسية صارت أرتب','«اليوم» فيه اللي يتجدد كل يوم، و«عالمنا» فيه القصص والسفر والظروف. ولما أسافر من ٢ لـ ٩ ديسمبر، بيطلع لك فوق شريط يعد الأيام لين أرجع.','<path d="M5 14l10-8 10 8v10H5z" fill="none" stroke="#fff" stroke-width="2.2"/>','#6b1d3e']
 ];
 function whatsNew(){
