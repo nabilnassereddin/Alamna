@@ -123,6 +123,24 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .spill{position:fixed;bottom:16px;left:16px;z-index:60;display:flex;align-items:center;gap:8px;border:0;border-radius:22px;padding:9px 14px;background:#2a1640;color:#fff;font:inherit;font-size:14px;box-shadow:0 10px 24px -10px rgba(0,0,0,.6);cursor:pointer}
 .eq{display:flex;gap:2px;align-items:flex-end;height:14px}.eq i{width:3px;background:#ffd36b;border-radius:2px;animation:eq 1s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}@keyframes eq{0%,100%{height:4px}50%{height:14px}}
 
+.schip{display:flex;justify-content:space-between;width:100%;margin:0 0 10px;padding:10px 14px;border:0;border-radius:16px;background:var(--tint);color:var(--wine);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.strk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px;text-align:center}.strk div{background:var(--tint);border-radius:14px;padding:10px 4px}.strk b{display:block;font:400 28px Lalezar,serif;color:var(--wine)}.strk span{font-size:12.5px;color:var(--soft)}
+.achg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.achc{border-radius:16px;padding:12px;background:var(--tint);opacity:.55;display:flex;flex-direction:column;gap:2px}
+.achc i{font-style:normal;font-size:28px}.achc b{font:400 17px/1.3 Lalezar,serif;color:var(--wine)}.achc span{font-size:12.5px;color:var(--soft);line-height:1.5}
+.achc.on{opacity:1;background:linear-gradient(135deg,#fff3d6,#ffe0e6);box-shadow:0 8px 18px -14px rgba(120,40,40,.6)}
+.toast.ach{cursor:pointer}.toast.ach strong{color:#fff}
+.dcal{background:var(--tint);border-radius:18px;padding:10px}.dch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.dch b{font:400 18px Lalezar,serif;color:var(--wine)}
+.dch button{border:0;background:transparent;font-size:20px;color:var(--wine);cursor:pointer;padding:4px 10px}.dch button:disabled{opacity:.25}
+.dwk,.dgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}.dwk span{font-size:12px;color:var(--soft)}
+.dgrid button{aspect-ratio:1;width:100%;min-height:0;display:grid;place-items:center;place-content:center;text-align:center;border:0;border-radius:50%;background:rgba(255,255,255,.55);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0;margin:0;box-shadow:none}.dgrid button:disabled{opacity:.3}
+.dgrid button.td{box-shadow:inset 0 0 0 2px var(--coral)}.dgrid button.sel{outline:2px solid var(--wine);outline-offset:1px}
+.dmoods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dmoods button{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:8px 4px;cursor:pointer}
+.dmoods i{font-style:normal;font-size:24px}.dmoods button.on{border-color:var(--coral);background:var(--tint);color:var(--wine);font-weight:700}
+.dpts{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}.dpts li{display:flex;align-items:center;gap:8px;background:var(--tint);border-radius:12px;padding:8px 12px}
+.dpts li::before{content:"✓";color:#3f7a4a;font-weight:700}.dpts li span{flex:1}.dpts li button{border:0;background:transparent;color:var(--soft);font-size:20px;cursor:pointer;padding:0 4px}
+.dadd{display:flex;gap:8px}.dadd input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:var(--card);color:var(--ink)}
+.dadd button{border:0;border-radius:12px;background:var(--coral);color:#fff;font:inherit;padding:0 14px;cursor:pointer}
+#dTxt{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;line-height:1.7;background:var(--card);color:var(--ink);resize:vertical}
 .chal{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:6px 0 14px;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#ff6b4a,#c4313b);color:#fff;text-align:right;cursor:pointer;box-shadow:0 12px 24px -16px rgba(196,49,59,.9)}
 .chal small{font-size:13px;opacity:.85}.chal b{font:400 21px/1.3 Lalezar,serif}.chal span{font-size:13.5px;opacity:.9}
 .chal.done{background:linear-gradient(135deg,#3f7a4a,#2d5a37)}
@@ -970,7 +988,7 @@ const SLEEP = (() => {
     try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
     if(!el){ el = new Audio(); el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', ''); }
     if(cur !== k) el.src = `snd/${k}.mp3`;
-    cur = k; el.play().catch(() => {});
+    cur = k; el.play().catch(() => {}); try{ stat('sl', 1); }catch(e){}
     if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata = new MediaMetadata({title:S[k][0], artist:'عالمنا الصغير', artwork:[{src:'icon-512.png', sizes:'512x512', type:'image/png'}]});
       navigator.mediaSession.setActionHandler('pause', stop); navigator.mediaSession.setActionHandler('stop', stop); }catch(e){} }
     setTimer(mins); };
@@ -1546,7 +1564,7 @@ function showMood(){
 }
 
 /* ---------- حفظ التقدم ---------- */
-const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm','n-newss'];
+const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm','n-newss','n-streak','n-stats','n-ach','n-diary'];
 const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 function backupCode(){ const o = {}; KEYS.forEach(k => { const v = store.get(k, null); if(v !== null) o[k] = v; }); return 'NONI-' + b64e(JSON.stringify(o)); }
@@ -1701,7 +1719,7 @@ function chalReport(k, v = {}){
   const d = dayNum(), s = store.get('n-chal', {d:0});
   if(s.d === d && s.done) return;
   if(!chalToday().ok(k, v)) return;
-  store.set('n-chal', {d, done:true});
+  store.set('n-chal', {d, done:true}); stat('ch', 1);
   const m = document.createElement('div'); m.className = 'toast';
   m.innerHTML = `<b>خلصتي تحدي اليوم</b><span>${esc(CHAL_R[(d - 1) % CHAL_R.length])}</span>`;
   document.body.appendChild(m); SND.play('chime'); setTimeout(() => hearts(30), 150); setTimeout(() => m.remove(), 5200);
@@ -1899,6 +1917,7 @@ const ICONS = {
  hunt:'<circle cx="10" cy="15" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15.5 15H27M23 15v4M26 15v3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
  openwhen:'<path d="M3 8h24v15H3z" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M3 8l12 9 12-9" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="15" cy="17" r="3" fill="#fff"/>',
  cat:'<path d="M7 9l3 7M23 9l-3 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="15" cy="18" r="8.5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="17" r="1.3" fill="#fff"/><circle cx="18" cy="17" r="1.3" fill="#fff"/>',
+ diary:'<rect x="7" y="4" width="17" height="22" rx="2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 10h9M11 15h9M11 20h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
  sleep:'<path d="M20 6a10 10 0 1 0 6 16A12 12 0 0 1 20 6z" fill="#fff"/><circle cx="8" cy="8" r="1.5" fill="#fff"/><circle cx="12" cy="4" r="1" fill="#fff"/>',
  stars:'<path d="M15 4l3 7 7 .6-5.4 4.6 1.7 7L15 19.5 8.7 23.2l1.7-7L5 11.6l7-.6z" fill="#fff"/>',
  calm:'<circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="11" cy="13" r="1.6" fill="#fff"/><circle cx="19" cy="13" r="1.6" fill="#fff"/><path d="M10 18.5c3 3 7 3 10 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'
@@ -1917,6 +1936,110 @@ function bindBeat(){
   const stop = () => { if(done) return; cancelAnimationFrame(raf); bh.classList.remove('hold'); set(0); };
   bh.addEventListener('pointerdown', start); bh.addEventListener('pointerup', stop); bh.addEventListener('pointercancel', stop); bh.addEventListener('contextmenu', e => e.preventDefault());
 }
+/* ---------- الأيام المتتالية ---------- */
+function streakTick(){
+  if(PREVIEW) return store.get('n-streak', {last:'', n:0, best:0});
+  const s = store.get('n-streak', {last:'', n:0, best:0}), t = ymd(new Date());
+  if(s.last === t) return s;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  s.n = s.last === ymd(y) ? s.n + 1 : 1; s.last = t; s.best = Math.max(s.best || 0, s.n);
+  store.set('n-streak', s); return s;
+}
+const stat = (k, inc) => { const s = store.get('n-stats', {}); if(inc){ s[k] = (s[k] || 0) + inc; store.set('n-stats', s); } return s[k] || 0; };
+
+/* ---------- الأوسمة ---------- */
+const ACH = [
+ ['s3','🔥','٣ أيام ورا بعض','فتحتي التطبيق ٣ أيام بدون ما تقطعين', () => (store.get('n-streak', {}).best || 0) >= 3],
+ ['s7','🔥','أسبوع كامل','٧ أيام ورا بعض. ولا يوم فات', () => (store.get('n-streak', {}).best || 0) >= 7],
+ ['s14','🔥','أسبوعين','١٤ يوم ورا بعض', () => (store.get('n-streak', {}).best || 0) >= 14],
+ ['s30','👑','شهر كامل','٣٠ يوم ورا بعض. أنا فخور فيك', () => (store.get('n-streak', {}).best || 0) >= 30],
+ ['l1','💌','أول رسالة','فتحتي أول رسالة مني', () => store.get('n-opened', 0) >= 1],
+ ['l10','💌','عشر رسايل','قريتي ١٠ رسايل', () => store.get('n-opened', 0) >= 10],
+ ['l30','📮','صندوق بريد','قريتي ٣٠ رسالة', () => store.get('n-opened', 0) >= 30],
+ ['t1','🛫','أول رحلة','خلصتي أول رحلة كاملة بالجواز', () => Object.entries(trips).filter(([k,v]) => k !== '__series' && v.length >= 7).length >= 1],
+ ['t5','🧳','مسافرة','خلصتي ٥ رحلات', () => Object.entries(trips).filter(([k,v]) => k !== '__series' && v.length >= 7).length >= 5],
+ ['t21','🌍','لفينا الدنيا','خلصتي كل الرحلات', () => Object.entries(trips).filter(([k,v]) => k !== '__series' && v.length >= 7).length >= 21],
+ ['e7','🏠','جارتنا الجديدة','تابعتي ٧ حلقات من يوميات بيتنا', () => (trips['__series'] || []).length >= 7],
+ ['e28','📺','خلصتي المسلسل','تابعتي كل الحلقات', () => (trips['__series'] || []).length >= 28],
+ ['f5','📖','قارئة قصص','لقيتي ٥ نهايات بالقصص', () => found.length >= 5],
+ ['c1','🐱','ثلجة كبرت','اهتميتي في ثلجة لين كبرت أول مرة', () => catState().days.length >= 3],
+ ['c3','😻','قطة مدللة','ثلجة وصلت آخر مرحلة', () => catState().days.length >= 9],
+ ['c50','🤍','خرررر','مسحتي على ثلجة ٥٠ مرة', () => catState().pets >= 50],
+ ['x1','❌','غلبتي البارد','فزتي على نوني بـ XO', () => store.get('n-xo', {w:0}).w >= 1],
+ ['x10','🏆','ملكة XO','فزتي ١٠ مرات', () => store.get('n-xo', {w:0}).w >= 10],
+ ['h40','💖','صيادة قلوب','التقطتي ٤٠ قلب بجولة وحدة', () => store.get('n-best', 0) >= 40],
+ ['m3','🧠','ذاكرة حديد','خلصتي المستوى الثالث بالذاكرة', () => !!(store.get('n-memb', {})[3])],
+ ['p4','🧩','بازل صعب','حليتي بازل ٤×٤', () => Object.keys(store.get('n-pzb', {})).some(k => k.endsWith('4'))],
+ ['w5','🔤','حلالة كلمات','حليتي ٥ كلمات', () => stat('w') >= 5],
+ ['ch7','⭐','بطلة التحديات','خلصتي ٧ تحديات', () => stat('ch') >= 7],
+ ['ow','✉️','كل الظروف','فتحتي كل ظروف «افتحي لما…»', () => owOpen.length >= OPENW.length],
+ ['k7','🗝️','لقيتي الكنز','جمعتي المفاتيح السبعة', () => !!(hunt && hunt.got >= HUNT.length)],
+ ['d1','📔','أول صفحة','كتبتي أول يوم بدفترك', () => Object.keys(store.get('n-diary', {})).length >= 1],
+ ['d7','📔','دفتر مليان','كتبتي ٧ أيام بدفترك', () => Object.keys(store.get('n-diary', {})).length >= 7],
+ ['zz','🌙','نوم هادي','نمتي على أصوات النوم', () => stat('sl') >= 1]
+];
+const achGot = () => store.get('n-ach', []);
+function achCheck(){
+  if(PREVIEW) return;
+  const got = achGot(), fresh = ACH.filter(a => !got.includes(a[0]) && (() => { try{ return a[4](); }catch(e){ return false; } })());
+  if(!fresh.length) return;
+  store.set('n-ach', got.concat(fresh.map(a => a[0])));
+  if(got.length === 0 && fresh.length > 2) return; // أول مرة: ما نزعجها بكومة
+  fresh.slice(0, 2).forEach((a, i) => setTimeout(() => {
+    const m = document.createElement('div'); m.className = 'toast ach';
+    m.innerHTML = `<b>وسام جديد ${a[1]}</b><span><strong>${a[2]}</strong> · ${a[3]}</span>`;
+    m.addEventListener('click', () => { m.remove(); tab = 'ach'; render(); });
+    document.body.appendChild(m); SND.play('chime'); hearts(16); setTimeout(() => m.remove(), 4800);
+  }, 900 + i * 5200));
+}
+function tAch(){
+  const got = achGot(), s = store.get('n-streak', {n:0, best:0});
+  app.innerHTML = card(null, `<h2>أوسمتك</h2><p>كل شي تسوينه بالتطبيق، له وسام. جمعتي ${got.length} من ${ACH.length}.</p>
+    <div class="strk"><div><b>${s.n || 0}</b><span>يوم ورا بعض</span></div><div><b>${s.best || 0}</b><span>أطول سلسلة</span></div><div><b>${got.length}</b><span>وسام</span></div></div>
+    <div class="achg">${ACH.map(([k, ic, t, d]) => { const on = got.includes(k); return `<div class="achc ${on ? 'on' : ''}"><i>${on ? ic : '🔒'}</i><b>${t}</b><span>${d}</span></div>`; }).join('')}</div>
+    <a class="btn wa" style="margin-top:14px" href="${wa(`جمعت ${got.length} وسام بعالمنا يا نوني، وسلسلتي ${s.n || 0} يوم 🔥`)}" target="_blank" rel="noopener">قولي لنوني</a>`);
+}
+
+/* ---------- دفتري ---------- */
+const DMOODS = [['happy','مبسوطة','😊','#f7c948'],['ok','عادي','🙂','#9bd0a0'],['tired','تعبانة','😴','#a0a8d8'],['sad','زعلانة','😢','#6a9ae0'],['mad','معصبة','😤','#ff6b4a'],['miss','مشتاقة','🥺','#f07ea0']];
+let diaryDay = null, diaryMonth = null;
+function tDiary(){
+  const all = store.get('n-diary', {}), today = ymd(new Date()), key = diaryDay || today, e = all[key] || {m:'', t:'', pts:[]};
+  const isToday = key === today;
+  const dt = new Date(key.split('-')[0], key.split('-')[1] - 1, key.split('-')[2]);
+  const nice = dt.toLocaleDateString('ar-SA-u-ca-gregory', {weekday:'long', day:'numeric', month:'long'});
+  const mm = diaryMonth || new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const first = new Date(mm.getFullYear(), mm.getMonth(), 1), days = new Date(mm.getFullYear(), mm.getMonth() + 1, 0).getDate(), pad = (first.getDay() + 1) % 7;
+  const cal = Array.from({length:pad}, () => '<i></i>').join('') + Array.from({length:days}, (_, i) => {
+    const k = ymd(new Date(mm.getFullYear(), mm.getMonth(), i + 1)), ent = all[k], md = ent && DMOODS.find(x => x[0] === ent.m);
+    return `<button data-d="${k}" class="${k === key ? 'sel' : ''} ${k === today ? 'td' : ''}" style="${md ? `background:${md[3]}` : ''}" ${new Date(mm.getFullYear(), mm.getMonth(), i + 1) > new Date() ? 'disabled' : ''}>${i + 1}</button>`; }).join('');
+  const save = () => { const a = store.get('n-diary', {}); if(!e.m && !e.t.trim() && !e.pts.length) delete a[key]; else a[key] = e; store.set('n-diary', a); };
+  const msg = () => { const md = DMOODS.find(x => x[0] === e.m); return `يومي ${isToday ? 'اليوم' : nice}:\n${md ? `مزاجي: ${md[1]} ${md[2]}\n` : ''}${e.pts.length ? `سويت:\n${e.pts.map(p => `• ${p}`).join('\n')}\n` : ''}`; };
+  app.innerHTML = card(null, `<h2>دفتري</h2><p>دفترك انتي. اكتبي عن يومك، وسجلي اللي سويتيه. الكلام اللي تكتبينه لك بس، والنقاط تقدرين ترسلينها لنوني.</p>
+    <div class="dcal"><div class="dch"><button id="dPrev">→</button><b>${mm.toLocaleDateString('ar-SA-u-ca-gregory', {month:'long', year:'numeric'})}</b><button id="dNext" ${mm.getFullYear() === new Date().getFullYear() && mm.getMonth() === new Date().getMonth() ? 'disabled' : ''}>←</button></div>
+      <div class="dwk">${['س','ح','ن','ث','ر','خ','ج'].map(x => `<span>${x}</span>`).join('')}</div><div class="dgrid">${cal}</div></div>
+    <p class="kick" style="margin:14px 0 6px">${isToday ? 'اليوم' : nice}</p>
+    <p style="margin:0 0 6px">كيف كان مزاجك؟</p>
+    <div class="dmoods">${DMOODS.map(([k, l, ic]) => `<button data-m="${k}" class="${e.m === k ? 'on' : ''}"><i>${ic}</i>${l}</button>`).join('')}</div>
+    <p style="margin:14px 0 6px">وش سويتي اليوم؟</p>
+    <ul class="dpts">${e.pts.map((p, i) => `<li><span>${esc(p)}</span><button data-x="${i}" aria-label="احذفي">×</button></li>`).join('')}</ul>
+    <div class="dadd"><input id="dIn" maxlength="80" placeholder="مثلاً: رحت النادي، خلصت مشروعي…" enterkeyhint="done"><button id="dAdd">أضيفي</button></div>
+    <p style="margin:14px 0 6px">اكتبي عن يومك <small style="color:var(--soft)">(لك بس)</small></p>
+    <textarea id="dTxt" rows="4" placeholder="أي شي ببالك…">${esc(e.t)}</textarea>
+    <p id="dSaved" style="color:var(--soft);font-size:13px;margin:4px 0 0;min-height:18px"></p>
+    <a class="btn wa" id="dSend" href="${wa(msg())}" target="_blank" rel="noopener" ${!e.m && !e.pts.length ? 'style="opacity:.5;pointer-events:none"' : ''}>ابعثي يومك لنوني</a>`);
+  const refresh = () => { save(); const y = window.scrollY; tDiary(); window.scrollTo({top:y}); };
+  app.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { e.m = e.m === b.dataset.m ? '' : b.dataset.m; SND.play('tap'); refresh(); }));
+  app.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { e.pts.splice(+b.dataset.x, 1); refresh(); }));
+  const add = () => { const v = document.getElementById('dIn').value.trim(); if(!v) return; e.pts.push(v); SND.play('pop'); refresh(); setTimeout(() => document.getElementById('dIn').focus(), 50); };
+  document.getElementById('dAdd').addEventListener('click', add);
+  document.getElementById('dIn').addEventListener('keydown', ev => { if(ev.key === 'Enter'){ ev.preventDefault(); add(); } });
+  let tt = 0; document.getElementById('dTxt').addEventListener('input', ev => { e.t = ev.target.value; clearTimeout(tt); tt = setTimeout(() => { save(); const s = document.getElementById('dSaved'); if(s) s.textContent = 'انحفظ ✓'; }, 500); });
+  app.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { diaryDay = b.dataset.d; tDiary(); }));
+  document.getElementById('dPrev').addEventListener('click', () => { diaryMonth = new Date(mm.getFullYear(), mm.getMonth() - 1, 1); tDiary(); });
+  document.getElementById('dNext').addEventListener('click', () => { diaryMonth = new Date(mm.getFullYear(), mm.getMonth() + 1, 1); tDiary(); });
+}
+
 function tHome(){
   const d = dayNum(), today = ymd(new Date());
   const nL = Math.min(d, LETTERS.length), letterNew = openedL < nL;
@@ -1937,12 +2060,14 @@ function tHome(){
    ['openwhen','افتحي لما…', `${OPENW.length - owOpen.length} ظرف مسكّر`, false, '#e8354a'],
    ['cat', catState().name, catState().fed === today ? 'أكلت اليوم' : catNight() ? 'نايمة الحين' : 'جوعانة، أكليها', catState().fed !== today && !catNight(), '#8a7a82']
   ];
+  const dE = store.get('n-diary', {})[today];
+  T.push(['diary','دفتري', dE ? 'كتبتي عن يومك' : 'وش سويتي اليوم؟', !dE, '#c2185b']);
   const daysT = Math.floor((Date.now() - MET.getTime()) / 864e5);
   T.push(['sleep','أصوات للنوم', SLEEP.cur ? 'شغال الحين' : 'مطر، بحر، مدفأة', false, '#2a2a5a']);
   T.push(['stars','نجومنا', `سوا من ${daysT} يوم`, false, '#3b1d5a']);
   const hNew = huntOpen() && (!hunt || huntReady()), hDone = hunt && hunt.got >= HUNT.length;
   T.unshift(['hunt','صيد الكنز', !huntOpen() ? `يبدأ ٢ ديسمبر، يوم سفري` : hDone ? 'لقيتي الكنز' : !hunt ? 'خبيت لك سبع مفاتيح، ابدي' : hNew ? `لغز جديد: ${hunt.got + 1} من ${HUNT.length}` : `لقيتي ${hunt.got} من ${HUNT.length}، الجاي بكرة`, hNew && !hDone, '#d99a10']);
-  const DAILY = ['letter','wheel','scratch','games','cat'];
+  const DAILY = ['letter','wheel','scratch','games','cat','diary'];
   if(huntOpen()) DAILY.unshift('hunt');
   const dT = DAILY.map(k => T.find(t => t[0] === k)), wT = T.filter(t => !DAILY.includes(t[0]));
   const doneN = dT.filter(t => !t[3]).length, fresh = T.filter(t => t[3]).length;
@@ -1959,6 +2084,7 @@ function tHome(){
     ${pushCard()}${tripBox()}${notes.map(x => `<div class="note stage"><small>كلمة من نوني لليوم</small><p>${esc(x.text)}</p></div>`).join('')}
     <button class="shero stage" data-go="stars" aria-label="نجومنا"><svg viewBox="0 100 400 330" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${starArt()}</svg>
       <div class="sh-in"><small>نجومنا · من ٢٢ يوليو ٢٠٢٥</small><b id="hd">${daysT}</b><span>يوم سوا</span><em id="hms"></em><i id="hmile"></i></div></button>
+    ${(() => { const s = store.get('n-streak', {n:0}); return `<button class="schip stage" id="toAch"><span>🔥 ${s.n || 1} ${(s.n || 1) === 1 ? 'يوم' : (s.n || 1) === 2 ? 'يومين' : (s.n || 1) <= 10 ? 'أيام' : 'يوم'} ورا بعض</span><span>🏅 ${achGot().length} من ${ACH.length} وسام</span></button>`; })()}
     <div class="seg stage" role="tablist">
       <button role="tab" data-v="today" class="${hv === 'today' ? 'on' : ''}" aria-selected="${hv === 'today'}"><b>اليوم</b><span>${doneN === dT.length ? 'خلصتي كل شي ✓' : `${dT.length - doneN} تنتظرك`}</span></button>
       <button role="tab" data-v="world" class="${hv === 'world' ? 'on' : ''}" aria-selected="${hv === 'world'}"><b>عالمنا</b><span>${wNew ? `${wNew} جديد` : 'قصص، سفر، ظروف'}</span></button>
@@ -1969,6 +2095,7 @@ function tHome(){
         <path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z" fill="var(--tint)" stroke="#e8354a" stroke-width="1"/>
         <rect id="bfill" x="-16" y="8" width="32" height="0" fill="#e8354a" clip-path="url(#hc)"/></svg></button><div id="bmsg"></div></div>`)}</div>
     <div class="sec">${card(null, `<h3>لون التطبيق</h3><div class="pals">${PALS.map(([k,c]) => `<button class="pal ${store.get('n-pal','wine') === k ? 'on' : ''}" data-pal="${k}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>`)}</div>`;
+  const ta = document.getElementById('toAch'); if(ta) ta.addEventListener('click', () => { tab = 'ach'; render(); window.scrollTo({top:0}); });
   bindBeat(); welcomeBack(); setTimeout(whatsNew, 700);
   app.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { store.set('n-hv', b.dataset.v); const y = window.scrollY; tHome(); window.scrollTo({top:y}); }));
   const htick = () => { const el = document.getElementById('hms'); if(!el){ clearInterval(window._ht); return; }
@@ -2049,6 +2176,7 @@ const NEWS = [
  ['openwhen','افتحي لما…','١٢ ظرف لأوقات معينة: لما تشتاقين، لما تعصبين، لما ما تقدرين تنامين. لا تفتحينها إلا لما يجي وقتها.','<path d="M3 8h24v15H3z" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M3 8l12 9 12-9" fill="none" stroke="#fff" stroke-width="2.2"/>','#e8354a'],
  ['games','تحدي كل يوم','بالألعاب صار فيه تحدي جديد كل يوم، وله رسالة مني لما تخلصينه. وبالتقطي القلوب: قلب ذهبي، وساعة تبطّئ، وكومبو.','<path d="M8 12h14a5 5 0 0 1 0 10H8a5 5 0 0 1 0-10z" fill="none" stroke="#fff" stroke-width="2.2"/>','#3f7a4a'],
  ['sleep','أصوات للنوم','مطر، بحر، أو مدفأة. اختاري واحد وسكري عيونك، ويطفي لحاله بعد الوقت اللي تختارينه. وصار للتطبيق أصوات: ثلجة تموء وتخرخر، والظروف تنفتح بصوت ورق. ولو تبين هدوء، اضغطي 🔊 فوق.','<path d="M20 6a10 10 0 1 0 6 16A12 12 0 0 1 20 6z" fill="#fff"/>','#2a2a5a'],
+ ['diary','دفتري وأوسمتك','دفتر لك: اكتبي عن يومك، واختاري مزاجك، وسجلي وش سويتي، وأرسلي النقاط لنوني لو تبين. وصار فيه أوسمة تجمعينها، وعداد أيام ورا بعض 🔥 لا تقطعينه.','<rect x="7" y="4" width="17" height="22" rx="2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 10h9M11 15h9" stroke="#fff" stroke-width="2"/>','#c2185b'],
  ['home','الرئيسية صارت أرتب','«اليوم» فيه اللي يتجدد كل يوم، و«عالمنا» فيه القصص والسفر والظروف. ولما أسافر من ٢ لـ ٩ ديسمبر، بيطلع لك فوق شريط يعد الأيام لين أرجع.','<path d="M5 14l10-8 10 8v10H5z" fill="none" stroke="#fff" stroke-width="2.2"/>','#6b1d3e']
 ];
 function whatsNew(){
@@ -2208,7 +2336,7 @@ function gWord(){
     document.getElementById('kEnter').addEventListener('click', () => {
       if(cur.length < 5){ document.getElementById('wmsg').textContent = 'لازم خمس حروف'; return; }
       st.g.push(cur.join('')); const won = cur.join('') === W[0]; cur = [];
-      if(won || st.g.length >= 6){ st.done = true; st.won = won; if(won){ setTimeout(() => hearts(24), 200); chalReport('word'); } }
+      if(won || st.g.length >= 6){ st.done = true; st.won = won; if(won){ setTimeout(() => hearts(24), 200); stat('w', 1); chalReport('word'); } }
       store.set('n-word', st); draw();
     });
   };
@@ -2544,7 +2672,7 @@ function tStars(){
 }
 
 function render(){
-  header();
+  header(); if(name){ streakTick(); achCheck(); }
   if(!(tab === 'pass' && passView && passView.c && passView.c !== '__series')) SND.stopAmb();
   if(!name) return intro();
   const lb = store.get('n-lastbk', 0), started = store.get('n-start', Date.now());
@@ -2554,7 +2682,7 @@ function render(){
     n.innerHTML = `<small>صار لك أسبوع</small><strong style="font-size:16px">احفظي تقدمك عشان ما يضيع شي.</strong> <a href="#" id="nudge" style="color:var(--coral);font-weight:600">احفظي الحين</a>`;
     app.before(n); n.querySelector('#nudge').addEventListener('click', e => { e.preventDefault(); n.remove(); tab = 'backup'; render(); });
   }
-  ({home:tHome, hunt:tHunt, openwhen:tOpenWhen, cat:tCat, stars:tStars, sleep:tSleep, letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, games:tGames, calm:tCalm, backup:tBackup})[tab]();
+  ({home:tHome, hunt:tHunt, openwhen:tOpenWhen, cat:tCat, stars:tStars, sleep:tSleep, ach:tAch, diary:tDiary, letter:tLetter, wheel:tWheel, scratch:tScratch, story:tStory, pass:tPass, draw:tDraw, games:tGames, calm:tCalm, backup:tBackup})[tab]();
   huntKey();
 }
 let taps = 0, tapT = 0;
