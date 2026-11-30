@@ -249,6 +249,30 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 @keyframes tail{50%{transform:rotate(14deg)}}
 .cat-eye{animation:blink 4s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 .cat-eye{transform-box:fill-box;transform-origin:center}
+.catroom{position:relative;border-radius:20px;overflow:hidden;background:var(--tint);margin-bottom:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+.catroom svg{display:block;width:100%;height:auto}
+.catroom .catsay{top:10px;pointer-events:none;transition:opacity .3s}.catroom .playing~.catsay{opacity:.7}
+#catpos{transition:transform 1.6s ease-in-out}
+#cat{transform-box:fill-box;transform-origin:50% 100%}
+#cat .eyec,#cat .mopen{display:none}#cat.closed .eyeo{display:none}#cat.closed .eyec{display:inline}
+#cat.meow .mopen{display:inline}#cat.meow .mth{display:none}
+#cat.hop{animation:chop .5s ease}@keyframes chop{40%{transform:translateY(-14px)}}
+#cat.hiss{animation:chiss .3s linear 3}@keyframes chiss{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#cat.pounce{animation:cpounce .33s ease-out}@keyframes cpounce{50%{transform:translateY(-60px) scale(1.05,.95)}}
+#cat.purr{animation:cpurr .12s linear infinite}@keyframes cpurr{50%{transform:translate(.6px,.4px)}}
+#cat.eat{animation:ceat .32s ease-in-out infinite}@keyframes ceat{50%{transform:translateY(6px) rotate(-3deg)}}
+.cat-tail{transform-box:fill-box;transform-origin:0% 100%;animation:tail 2.2s ease-in-out infinite}
+.playing .cat-tail{animation-duration:.6s}
+#bowl.pulse{animation:bpulse 1s ease-in-out infinite}@keyframes bpulse{50%{opacity:.7}}
+.cfloat{font:400 18px Lalezar,serif;animation:cfl 1.2s ease-out forwards}@keyframes cfl{to{transform:translateY(-34px);opacity:0}}
+.zz{animation:zz 2.4s ease-in-out infinite}@keyframes zz{50%{transform:translateY(-6px);opacity:.5}}
+.cprog{background:var(--tint);border-radius:0 0 20px 20px;padding:8px 12px 10px;font-size:13px;color:#3a0f24;text-align:center}.cprog .bar{margin:0 0 4px}
+.cmeters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 10px}.cm span{font-size:13px;color:var(--soft)}.cm .bar{margin:3px 0 0}
+.cacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cact{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--wine);font:400 15px/1.2 inherit;cursor:pointer}
+.cact b{font-size:22px}.cact:disabled{opacity:.5;cursor:default}
+.cacc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:14px}.cacc button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:20px;padding:5px 12px;font:inherit;cursor:pointer}
+.cacc button.on{background:var(--coral);border-color:var(--coral);color:#fff}
 .catsay{position:absolute;top:14px;right:14px;left:14px;background:rgba(255,255,255,.92);color:#3a0f24;border-radius:14px;padding:8px 12px;font-size:15px;text-align:center;animation:in .3s ease both}
 .choice:disabled{opacity:.55;cursor:default}
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--coral);border-radius:5px;transition:width .5s}
@@ -279,7 +303,7 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .sz{min-height:40px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--wine);font-size:15px}
 .sz.on{background:var(--btn);color:var(--btnink)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.shero .tw,.starsky .tw{animation:none !important}.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
+@media (prefers-reduced-motion:reduce){#cat,.cfloat,.zz,#bowl{animation:none !important}.shero .tw,.starsky .tw{animation:none !important}.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
 @media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -1892,52 +1916,180 @@ function openOW(i){
 
 /* ---------- ثلجة ---------- */
 const CAT_SAY = {
- hi:['مياو. (يعني: نوني يسلم عليك)','مياو. (ترجمة: اشتقت لك)','تطالعك ثلجة ببرود. تعلمته من نوني.','مياو؟ (يعني: وين الأكل؟)'],
+ hi:['مياو. (يعني: نوني يسلم عليك)','مياو. (ترجمة: اشتقت لك)','تطالعك ثلجة ببرود. تعلمته من نوني.','مياو؟ (يعني: وين الأكل؟)','تمدد وتتثاوب، وترجع تطالعك.'],
+ tap:['مياو!','مياو؟','مرررو؟','تهز أذنها وتطالعك.','تلمس إصبعك بخشمها.'],
+ angry:['هسسس! خلاص، يكفي نق.','تعطيك ظهرها. زعلت.','تهز ذيلها بعصبية. مثل وحدة أعرفها.'],
  pet:['خرررر… (تحب هالشي)','تسكر عيونها وتخرخر.','تحط راسها على يدك.','خرررر. (هذا أعلى مستوى حب عند القطط)'],
  fed:['أكلت كل الصحن، ولحست شواربها.','مياو! (شكراً، بس لا تقولين لنوني إني أحبك أكثر)','أكلت، وجلست تطالعك كأنها تبي ثاني.'],
- play:['تطارد الخيط، وتطيح، وتسوي نفسها ما طاحت.','قفزت على الكرة، وطلعت فوق الكنبة، ورجعت.','لعبت لين تعبت، ونامت مكانها.'],
- sad:['ثلجة تطالع الصحن الفاضي بحزن.','ثلجة زعلانة، ما أكلت اليوم.'],
- night:['ثلجة نايمة… zzz','تحلم بالسمك، وتحرك رجولها وهي نايمة.']
+ play:['مسكتها!','هبّة! ومسكتها.','قفزت ومسكت الريشة بأسنانها.','مسكتها، وسوت نفسها ما تهتم.'],
+ miss:['فاتتها!','قفزت وطاحت على جنبها، وسوت نفسها ما طاحت.','قريب! حركيها أبطأ.'],
+ sad:['ثلجة تطالع الصحن الفاضي بحزن.','ثلجة جوعانة، ما أكلت اليوم.'],
+ night:['ثلجة نايمة… zzz','تحلم بالسمك، وتحرك رجولها وهي نايمة.'],
+ nightTap:['zzz… (مو الحين)','تفتح عين وحدة، وترجع تنام.']
 };
 const CAT_STAGES = ['قطوة صغيرة','قطوة شقية','قطة حلوة','قطة كبيرة ومدللة'];
+const CAT_ACC = [['none','بدون'],['bow','فيونكة'],['bell','جرس'],['hat','قبعة'],['glasses','نظارة']];
 function catNight(){ const h = new Date().getHours(); return h >= 23 || h < 6; }
-function catState(){ return store.get('n-cat', {name:'ثلجة', days:[], fed:'', played:'', pets:0}); }
-function catSvg(stage, mood){
-  const s = [150, 175, 200, 225][stage];
-  const eyes = mood === 'sleep' ? '<path d="M118 108q8 6 16 0M166 108q8 6 16 0" stroke="#3a1424" stroke-width="3" fill="none" stroke-linecap="round"/>'
-    : mood === 'sad' ? '<g class="cat-eye"><ellipse cx="126" cy="110" rx="6" ry="8" fill="#3a1424"/></g><g class="cat-eye"><ellipse cx="174" cy="110" rx="6" ry="8" fill="#3a1424"/></g><path d="M116 96l14 6M184 96l-14 6" stroke="#3a1424" stroke-width="2.5"/>'
-    : '<g class="cat-eye"><ellipse cx="126" cy="108" rx="7" ry="10" fill="#4f8fd6"/><circle cx="126" cy="105" r="2.5" fill="#fff"/></g><g class="cat-eye"><ellipse cx="174" cy="108" rx="7" ry="10" fill="#4f8fd6"/><circle cx="174" cy="105" r="2.5" fill="#fff"/></g>';
-  const mouth = mood === 'sad' ? '<path d="M143 132q7-5 14 0" stroke="#3a1424" stroke-width="2.5" fill="none"/>' : '<path d="M142 128q8 7 8 0q0 7 8 0" stroke="#3a1424" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
-  return `<svg viewBox="0 0 300 240" width="${s}" aria-hidden="true">
+function catState(){ return Object.assign({name:'ثلجة', days:[], fed:'', played:'', pets:0, tf:0, tp:0, tl:0, acc:'none'}, store.get('n-cat', {})); }
+const catMeter = (ts, perH) => ts ? Math.max(0, Math.min(100, Math.round(100 - (Date.now() - ts) / 36e5 * perH))) : 20;
+function catSvg(stage, mood){ // للرئيسية/الأيقونات (قديم)
+  return `<svg viewBox="-80 -130 160 135" width="${[120,140,160,180][stage]}" aria-hidden="true">${catBody(mood, 'none')}</svg>`;
+}
+function catBody(mood, acc){
+  const o = 'translate(-150 -232)';
+  const eyesOpen = `<g class="eyeo"><ellipse cx="126" cy="108" rx="8" ry="11" fill="#4f8fd6"/><ellipse cx="174" cy="108" rx="8" ry="11" fill="#4f8fd6"/>
+    <ellipse class="pup" cx="126" cy="109" rx="3.6" ry="6.5" fill="#1d1020"/><ellipse class="pup" cx="174" cy="109" rx="3.6" ry="6.5" fill="#1d1020"/>
+    <circle cx="123" cy="104" r="2.4" fill="#fff"/><circle cx="171" cy="104" r="2.4" fill="#fff"/></g>`;
+  const eyesShut = `<g class="eyec"><path d="M117 108q9 7 18 0M165 108q9 7 18 0" stroke="#3a1424" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+  const brows = mood === 'sad' ? '<path d="M114 92l15 7M186 92l-15 7" stroke="#3a1424" stroke-width="2.5"/>' : '';
+  const accs = {
+    bow:'<g transform="translate(192 74) rotate(18)"><path d="M0 0l-16-10v20zM0 0l16-10v20z" fill="#e8354a"/><circle r="5" fill="#c4313b"/></g>',
+    bell:'<path d="M110 158q40 18 80 0" stroke="#e8354a" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="150" cy="172" r="8" fill="#ffc93c" stroke="#c99a1c" stroke-width="2"/><path d="M146 175h8" stroke="#8a6a10" stroke-width="2"/>',
+    hat:'<g transform="translate(150 66)"><path d="M-28 0h56l-6-6h-44z" fill="#3a1424"/><rect x="-18" y="-30" width="36" height="26" rx="3" fill="#3a1424"/><rect x="-18" y="-10" width="36" height="6" fill="#e8354a"/></g>',
+    glasses:'<g fill="none" stroke="#3a1424" stroke-width="3"><circle cx="126" cy="108" r="14"/><circle cx="174" cy="108" r="14"/><path d="M140 106h20"/></g>'
+  };
+  return `<g transform="${o}">
     <path class="cat-tail" d="M200 205q60-10 50-70q-4-20 10-24" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/>
     <ellipse cx="150" cy="185" rx="62" ry="50" fill="#fff"/><ellipse cx="150" cy="195" rx="36" ry="30" fill="#fdeff0"/>
-    <path d="M100 60l14 40-36-6zM200 60l-14 40 36-6z" fill="#fff"/><path d="M104 70l9 22-20-4zM196 70l-9 22 20-4z" fill="#f7b8c8"/>
-    <circle cx="150" cy="115" r="52" fill="#fff"/>${eyes}<path d="M146 122h8l-4 5z" fill="#f07ea0"/>${mouth}
+    <path class="ear" d="M100 60l14 40-36-6zM200 60l-14 40 36-6z" fill="#fff"/><path d="M104 70l9 22-20-4zM196 70l-9 22 20-4z" fill="#f7b8c8"/>
+    <circle cx="150" cy="115" r="52" fill="#fff"/>
+    <ellipse cx="112" cy="128" rx="9" ry="5" fill="#f7b8c8" opacity=".7"/><ellipse cx="188" cy="128" rx="9" ry="5" fill="#f7b8c8" opacity=".7"/>
+    ${eyesOpen}${eyesShut}${brows}<path d="M146 122h8l-4 5z" fill="#f07ea0"/>
+    <path class="mth" d="${mood === 'sad' ? 'M143 134q7-5 14 0' : 'M142 128q8 7 8 0q0 7 8 0'}" stroke="#3a1424" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <ellipse class="mopen" cx="150" cy="133" rx="6" ry="7" fill="#7a1f3a"/>
     <g stroke="#d8c9cd" stroke-width="1.5"><path d="M110 124h-26M110 130l-24 6M190 124h26M190 130l24 6"/></g>
-    <ellipse cx="120" cy="228" rx="18" ry="9" fill="#fff"/><ellipse cx="180" cy="228" rx="18" ry="9" fill="#fff"/>
-    ${mood === 'sleep' ? '<text x="215" y="60" font-size="22" fill="#fff" font-family="Lalezar">z z</text>' : ''}</svg>`;
+    <ellipse cx="120" cy="228" rx="18" ry="9" fill="#fff"/><ellipse class="paw" cx="180" cy="228" rx="18" ry="9" fill="#fff"/>
+    ${acc && accs[acc] ? accs[acc] : ''}</g>`;
 }
 function tCat(){
-  const st = catState(), today = ymd(new Date()), hr = new Date().getHours(), night = hr >= 23 || hr < 6;
+  const st = catState(), today = ymd(new Date()), night = catNight();
+  const stage = Math.min(3, Math.floor(st.days.length / 3)), sc = [.72, .82, .92, 1.02][stage];
   const fedT = st.fed === today, playT = st.played === today;
-  const stage = Math.min(3, Math.floor(st.days.length / 3));
-  const mood = night ? 'sleep' : (!fedT && st.days.length) ? 'sad' : 'happy';
-  const say = pick(CAT_SAY[night ? 'night' : mood === 'sad' ? 'sad' : 'hi']);
+  const hun = catMeter(st.tf, 4), fun = catMeter(st.tp, 5), love = catMeter(st.tl, 6);
+  const sad = !night && !fedT && hun < 40;
   const toNext = stage < 3 ? (stage + 1) * 3 - st.days.length : 0;
-  app.innerHTML = card(null, `<h2>${esc(st.name)}</h2><p>قطتنا من المسلسل. اهتمي فيها كل يوم: أكليها والعبي معها، وتكبر شوي شوي.</p>
-    <div class="catbox ${night ? 'night' : ''}" id="catbox"><div class="catsay" id="csay">${esc(say)}</div>${catSvg(stage, mood)}</div>
-    <p class="kick" style="margin:0">${CAT_STAGES[stage]}${stage < 3 ? ` · تكبر بعد ${toNext === 1 ? 'يوم' : toNext === 2 ? 'يومين' : toNext + ' أيام'} اهتمام` : ''}</p>
-    <div class="bar"><i style="width:${stage < 3 ? ((st.days.length % 3) / 3) * 100 : 100}%"></i></div>
-    <div class="row"><button class="choice" id="cFeed" style="justify-content:center" ${fedT || night ? 'disabled' : ''}>${fedT ? 'أكلت اليوم' : 'أكليها'}</button>
-      <button class="choice" id="cPlay" style="justify-content:center" ${playT || night ? 'disabled' : ''}>${playT ? 'لعبت اليوم' : 'العبي معها'}</button></div>
-    <button class="ghost" id="cPet" style="margin-top:10px">${night ? 'خليها نايمة' : 'مسحي على راسها'}</button>
-    <p id="cpets" style="color:var(--soft);font-size:14px;margin-top:12px">مسحتي عليها ${st.pets} مرة · اهتميتي فيها ${st.days.length} يوم</p>
+  const unlocked = CAT_ACC.filter((_, i) => i <= stage + 1);
+  let mode = 'idle';
+  const bar = (l, v, c) => `<div class="cm"><span>${l}</span><div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`;
+  app.innerHTML = card(null, `<h2>${esc(st.name)}</h2><p>قطتنا من المسلسل. اضغطي عليها، أكليها، العبي معها بالريشة، ومسحي على ظهرها بإصبعك.</p>
+    <div class="catroom ${night ? 'night' : ''}" id="croom">
+      <svg viewBox="0 0 360 300" id="csvg" aria-label="غرفة ثلجة">
+        <rect width="360" height="210" fill="${night ? '#2b1840' : '#ffe9df'}"/><rect y="210" width="360" height="90" fill="${night ? '#3b2148' : '#f2c4b4'}"/>
+        <rect x="236" y="34" width="88" height="96" rx="8" fill="${night ? '#141030' : '#bfe3f7'}" stroke="${night ? '#5a3a6a' : '#fff'}" stroke-width="6"/>
+        <path d="M280 34v96M236 82h88" stroke="${night ? '#5a3a6a' : '#fff'}" stroke-width="4"/>
+        ${night ? '<circle cx="300" cy="58" r="12" fill="#ffe7a8"/><circle cx="258" cy="104" r="1.6" fill="#fff"/><circle cx="310" cy="112" r="1.2" fill="#fff"/>' : '<circle cx="306" cy="56" r="12" fill="#ffe27a"/>'}
+        <ellipse cx="180" cy="262" rx="140" ry="22" fill="${night ? '#4b2a58' : '#e8a99a'}" opacity=".7"/>
+        <g id="bowl" transform="translate(54 262)"><ellipse cy="6" rx="30" ry="8" fill="rgba(0,0,0,.12)"/><path d="M-28 -6h56l-8 14h-40z" fill="#e8354a"/><ellipse cy="-6" rx="28" ry="6" fill="#c4313b"/><g id="kib"></g></g>
+        <g id="toy" style="display:none"><line id="tline" x1="0" y1="-300" x2="0" y2="0" stroke="#7a4256" stroke-width="1.5"/><path d="M0 0q-6 18 0 34q6-16 0-34z" fill="#ffc93c"/><path d="M0 4q-12 14-4 30M0 4q12 14 4 30" stroke="#e8354a" stroke-width="2" fill="none"/></g>
+        <g id="catpos" style="transform:translate(190px,270px)"><g id="catsc" style="transform:scale(${sc})"><g id="cat" class="cat ${night ? 'closed' : ''}">${catBody(sad ? 'sad' : 'happy', st.acc)}</g></g></g>
+        ${night ? '<text x="216" y="150" font-size="22" fill="#fff" font-family="Lalezar" class="zz">z z</text>' : ''}
+        <g id="fx"></g>
+      </svg>
+      <div class="catsay" id="csay">${esc(pick(CAT_SAY[night ? 'night' : sad ? 'sad' : 'hi']))}</div>
+      <div class="cprog" id="cprog" hidden><div class="bar"><i id="cpi" style="width:0%"></i></div><span id="cpt"></span></div>
+    </div>
+    <div class="cmeters">${bar('شبع', hun, '#ff6b4a')}${bar('لعب', fun, '#ffc93c')}${bar('دلع', love, '#f07ea0')}</div>
+    <div class="cacts">
+      <button class="cact" data-m="feed" ${fedT || night ? 'disabled' : ''}><b>🍽</b>${fedT ? 'أكلت اليوم' : 'أكليها'}</button>
+      <button class="cact" data-m="play" ${playT || night ? 'disabled' : ''}><b>🪶</b>${playT ? 'لعبت اليوم' : 'العبي معها'}</button>
+      <button class="cact" data-m="pet"><b>🤍</b>${night ? 'مسحي وهي نايمة' : 'مسحي عليها'}</button>
+    </div>
+    <div class="cacc"><span>تلبس:</span>${unlocked.map(([k, l]) => `<button data-acc="${k}" class="${st.acc === k ? 'on' : ''}">${l}</button>`).join('')}${unlocked.length < CAT_ACC.length ? `<span style="color:var(--soft);font-size:12.5px">وتنفتح أشياء ثانية لما تكبر</span>` : ''}</div>
+    <p class="kick" style="margin:10px 0 0">${CAT_STAGES[stage]}${stage < 3 ? ` · تكبر بعد ${toNext === 1 ? 'يوم' : toNext === 2 ? 'يومين' : toNext + ' أيام'} اهتمام` : ''}</p>
+    <p style="color:var(--soft);font-size:14px;margin:4px 0 0">مسحتي عليها ${st.pets} مرة · اهتميتي فيها ${st.days.length} يوم</p>
     <a class="btn wa" href="${wa(`${st.name} صارت ${CAT_STAGES[stage]} يا نوني، وأنا اللي أهتم فيها`)}" target="_blank" rel="noopener">طمني نوني على ${esc(st.name)}</a>`);
-  const sayIt = k => { document.getElementById('csay').textContent = pick(CAT_SAY[k]); };
-  const care = () => { if(!st.days.includes(today)){ st.days.push(today); } store.set('n-cat', st); };
-  document.getElementById('cFeed').addEventListener('click', () => { st.fed = today; care(); hearts(10); tCat(); sayIt('fed'); });
-  document.getElementById('cPlay').addEventListener('click', () => { st.played = today; care(); hearts(10); tCat(); sayIt('play'); });
-  document.getElementById('cPet').addEventListener('click', () => { if(night) return; st.pets++; store.set('n-cat', st); sayIt('pet'); document.getElementById('cpets').textContent = `مسحتي عليها ${st.pets} مرة · اهتميتي فيها ${st.days.length} يوم`; hearts(4); });
+
+  const svgEl = document.getElementById('csvg'), catpos = document.getElementById('catpos'), catEl = document.getElementById('cat'), say = document.getElementById('csay');
+  const toy = document.getElementById('toy'), prog = document.getElementById('cprog'), pi = document.getElementById('cpi'), pt = document.getElementById('cpt');
+  let cx = 190, cy = 270, walkT = 0, taps = [], alive = true, raf = 0;
+  const said = (k, txt) => { say.textContent = txt || pick(CAT_SAY[k]); say.style.animation = 'none'; void say.offsetWidth; say.style.animation = ''; };
+  const place = (x, dur = 1.6) => { cx = Math.max(70, Math.min(300, x)); catpos.style.transition = `transform ${dur}s ease-in-out`; catpos.style.transform = `translate(${cx}px,${cy}px)`; };
+  const flash = (cls, ms) => { catEl.classList.add(cls); setTimeout(() => catEl.classList.remove(cls), ms); };
+  const toSvg = e => { const p = svgEl.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svgEl.getScreenCTM().inverse()); };
+  const floatTxt = (x, y, t, c = '#e8354a') => { const fx = document.getElementById('fx'); const el = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    el.setAttribute('x', x); el.setAttribute('y', y); el.setAttribute('class', 'cfloat'); el.setAttribute('fill', c); el.setAttribute('text-anchor', 'middle'); el.textContent = t; fx.appendChild(el); setTimeout(() => el.remove(), 1200); };
+  const save = () => store.set('n-cat', st);
+  const care = () => { if(!st.days.includes(today)) st.days.push(today); save(); };
+  const finish = (msgK, extra) => { mode = 'idle'; prog.hidden = true; toy.style.display = 'none'; svgEl.classList.remove('playing'); said(msgK); hearts(14); if(extra) extra(); setTimeout(() => alive && tCat(), 2600); };
+
+  // العيون تلحق الإصبع
+  const look = (px, py) => { const scale = sc, hx = cx, hy = cy - 117 * scale; const dx = px - hx, dy = py - hy, d = Math.hypot(dx, dy) || 1;
+    catEl.querySelectorAll('.pup').forEach(p => p.setAttribute('transform', `translate(${(dx / d * 3).toFixed(2)} ${(dy / d * 3).toFixed(2)})`)); };
+  svgEl.addEventListener('pointermove', e => { const p = toSvg(e); look(p.x, p.y); });
+
+  // تمشي بالغرفة لحالها
+  const wander = setInterval(() => { if(!document.getElementById('csvg')){ clearInterval(wander); alive = false; cancelAnimationFrame(raf); return; }
+    if(mode === 'idle' && !night && Math.random() < .55) place(80 + Math.random() * 210, 1.8); }, 4200);
+
+  // ضغطة على القطة
+  const onCat = p => Math.abs(p.x - cx) < 70 * sc && p.y < cy + 5 && p.y > cy - 180 * sc;
+  svgEl.addEventListener('click', e => { if(mode !== 'idle') return; const p = toSvg(e); if(!onCat(p)) return;
+    if(night){ said('nightTap'); return; }
+    const now = Date.now(); taps = taps.filter(t => now - t < 2500); taps.push(now);
+    if(taps.length >= 6){ taps = []; said('angry'); flash('hiss', 900); if(navigator.vibrate) navigator.vibrate([30, 40, 30]); return; }
+    said('tap'); flash('meow', 600); flash('hop', 500); floatTxt(cx, cy - 190 * sc, 'مياو', '#7a4256');
+  });
+
+  // الإكسسوارات
+  app.querySelectorAll('[data-acc]').forEach(b => b.addEventListener('click', () => { st.acc = b.dataset.acc; save(); tCat(); said(null, st.acc === 'none' ? 'رجعت ثلجة بدون شي، وطالعتك ببرود.' : 'لبستها، وصارت تمشي وتتشخص.'); }));
+
+  // ---- الأكل: صبي بالصحن، وتجي تاكل
+  const feed = () => {
+    mode = 'feed'; prog.hidden = false; pi.style.width = '0%'; pt.textContent = 'اضغطي على الصحن ٣ مرات عشان تصبين الأكل';
+    place(130, 1); said(null, 'تشم ريحة الأكل وتجي تركض…');
+    let pours = 0; const kib = document.getElementById('kib'), bowl = document.getElementById('bowl');
+    const pour = e => { e.stopPropagation(); if(pours >= 3) return; pours++; pi.style.width = (pours / 3 * 100) + '%';
+      for(let k = 0; k < 6; k++){ const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', (-20 + Math.random() * 40).toFixed(1)); c.setAttribute('cy', (-8 - pours * 2 - Math.random() * 4).toFixed(1)); c.setAttribute('r', 3.2); c.setAttribute('fill', ['#a0522d','#c07040','#8b4513'][k % 3]); c.setAttribute('class', 'kb'); kib.appendChild(c); }
+      if(navigator.vibrate) navigator.vibrate(15);
+      if(pours === 3){ bowl.removeEventListener('click', pour); pt.textContent = 'نام نام…'; place(108, 1.2);
+        setTimeout(() => { catEl.classList.add('eat'); let n = 0; const eatI = setInterval(() => { const ks = kib.querySelectorAll('.kb'); if(ks.length) ks[ks.length - 1].remove(); if(n++ % 3 === 0) floatTxt(cx - 20, cy - 120 * sc, 'نام', '#7a4256');
+          if(!ks.length || n > 30){ clearInterval(eatI); catEl.classList.remove('eat'); st.fed = today; st.tf = Date.now(); care(); finish('fed'); } }, 160); }, 1300); } };
+    bowl.addEventListener('click', pour); bowl.style.cursor = 'pointer'; bowl.classList.add('pulse');
+  };
+
+  // ---- اللعب: ريشة تلحق إصبعك، وهي تهبّ عليها
+  const play = () => {
+    mode = 'play'; prog.hidden = false; toy.style.display = ''; svgEl.classList.add('playing');
+    let caught = 0, tx = 180, ty = 120, x = 180, y = 120, lastMove = 0, cool = 0;
+    pt.textContent = 'حركي الريشة بإصبعك قريب منها. خليها تمسكها ٥ مرات'; pi.style.width = '0%'; said(null, 'تطالع الريشة… وذيلها يتحرك.');
+    const mv = e => { const p = toSvg(e); tx = Math.max(10, Math.min(350, p.x)); ty = Math.max(20, Math.min(255, p.y)); lastMove = performance.now(); };
+    svgEl.addEventListener('pointermove', mv); svgEl.addEventListener('pointerdown', e => { svgEl.setPointerCapture && svgEl.setPointerCapture(e.pointerId); mv(e); });
+    const loop = now => { if(!alive || mode !== 'play' || !document.getElementById('csvg')) return;
+      x += (tx - x) * .25; y += (ty - y) * .25; toy.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); look(x, y);
+      if(now - lastMove < 1200 && Math.abs(x - cx) > 30) { cx += Math.sign(x - cx) * Math.min(2.2, Math.abs(x - cx) * .05); catpos.style.transition = 'none'; catpos.style.transform = `translate(${cx}px,${cy}px)`; }
+      const headY = cy - 150 * sc, d = Math.hypot(x - cx, y - headY);
+      if(now > cool && now - lastMove < 1500 && d < 95 && y > 90){
+        cool = now + 1100; catEl.classList.add('pounce');
+        setTimeout(() => { catEl.classList.remove('pounce'); const d2 = Math.hypot(x - cx, y - headY + 30);
+          if(d2 < 70){ caught++; pi.style.width = (caught / 5 * 100) + '%'; said('play'); floatTxt(x, y - 10, '!مسكتها', '#e8354a'); if(navigator.vibrate) navigator.vibrate(25);
+            tx = 40 + Math.random() * 280; ty = 110 + Math.random() * 70; lastMove = performance.now();
+            if(caught >= 5){ svgEl.removeEventListener('pointermove', mv); st.played = today; st.tp = Date.now(); care(); finish('play'); return; } }
+          else said('miss'); }, 330); }
+      raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+  };
+
+  // ---- المسح: مرري إصبعك على ظهرها
+  const pet = () => {
+    mode = 'pet'; prog.hidden = false; pi.style.width = '0%'; pt.textContent = 'مرري إصبعك على راسها وظهرها، رايح جاي'; if(!night) place(190, .8);
+    let purr = 0, down = false, lp = null, lastPurr = 0;
+    const dn = e => { down = true; lp = toSvg(e); svgEl.setPointerCapture && svgEl.setPointerCapture(e.pointerId); };
+    const up = () => { down = false; lp = null; };
+    const mv = e => { if(!down || mode !== 'pet') return; const p = toSvg(e); if(!onCat(p)){ lp = p; return; }
+      const dd = lp ? Math.hypot(p.x - lp.x, p.y - lp.y) : 0; lp = p; purr = Math.min(100, purr + dd * .22); pi.style.width = purr + '%';
+      catEl.classList.add('purr', 'closed'); clearTimeout(lastPurr); lastPurr = setTimeout(() => { catEl.classList.remove('purr'); if(!night) catEl.classList.remove('closed'); }, 350);
+      if(Math.random() < .06) floatTxt(p.x, p.y - 10, '♥', '#f07ea0');
+      if(navigator.vibrate && Math.random() < .2) navigator.vibrate(8);
+      if(purr >= 100){ svgEl.removeEventListener('pointerdown', dn); svgEl.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+        st.pets++; st.tl = Date.now(); save(); finish('pet'); } };
+    svgEl.addEventListener('pointerdown', dn); svgEl.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  };
+
+  app.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
+    if(mode !== 'idle') return; app.querySelectorAll('.cact').forEach(x => x.disabled = true);
+    ({feed, play, pet})[b.dataset.m]();
+    document.getElementById('croom').scrollIntoView({behavior:'smooth', block:'center'});
+  }));
 }
 
 /* ---------- نجومنا ---------- */
