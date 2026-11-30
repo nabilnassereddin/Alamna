@@ -1470,7 +1470,7 @@ function tHome(){
   const wNew = wT.filter(t => t[3]).length, hv = store.get('n-hv', 'today');
   const notes = (EX.notes || []).filter(x => x && x.text && String(x.date || '').trim().split('-').map(Number).join('-') === today);
   app.innerHTML = `<div class="sky stage"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sk.s}</svg><b>${sk.t}</b></div>
-    ${tripBox()}${notes.map(x => `<div class="note stage"><small>كلمة من نوني لليوم</small><p>${esc(x.text)}</p></div>`).join('')}
+    ${pushCard()}${tripBox()}${notes.map(x => `<div class="note stage"><small>كلمة من نوني لليوم</small><p>${esc(x.text)}</p></div>`).join('')}
     <button class="shero stage" data-go="stars" aria-label="نجومنا"><svg viewBox="0 100 400 330" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${starArt()}</svg>
       <div class="sh-in"><small>نجومنا · من ٢٢ يوليو ٢٠٢٥</small><b id="hd">${daysT}</b><span>يوم سوا</span><em id="hms"></em><i id="hmile"></i></div></button>
     <div class="seg stage" role="tablist">
@@ -1514,6 +1514,27 @@ const huntOpen = () => PREVIEW || huntDay() >= 0;
 const huntReady = () => huntOpen() && hunt && hunt.got < HUNT.length && huntDay() >= hunt.got;
 const awayLine = () => { const now = new Date(); if(now < TRIP_START || PREVIEW) return ''; const left = dayDiff(now, TRIP_END);
   return left > 1 ? `نوني مسافر، باقي ${left} أيام ويرجع` : left === 1 ? 'نوني راجع بكرة' : left === 0 ? 'نوني راجع اليوم' : ''; };
+function pushOk(){ return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window; }
+function pushCard(){
+  if(!pushOk() || PREVIEW) return '';
+  if(Notification.permission === 'granted' || Notification.permission === 'denied' || store.get('n-pushno', '') === ymd(new Date())) return '';
+  return `<div class="note stage" id="pushc"><small>جديد</small><p>فعّلي الإشعارات، عشان لما أكون مسافر يوصلك كلامي حتى لو التطبيق مسكّر. ويذكرك لما يجهز مفتاح اليوم.</p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="pushy" style="margin:0">فعّليها</button><button class="ghost" id="pushn" style="margin:0">بعدين</button></div></div>`;
+}
+window._pushRefresh = () => { const c = document.getElementById('pushc'); if(c && pushOk() && Notification.permission !== 'default') c.remove(); };
+document.addEventListener('click', async e => {
+  if(e.target.id === 'pushn'){ store.set('n-pushno', ymd(new Date())); document.getElementById('pushc')?.remove(); }
+  if(e.target.id === 'pushy'){
+    e.target.disabled = true; e.target.textContent = 'لحظة…';
+    try{
+      if(window._os) await window._os.Notifications.requestPermission();
+      else await Notification.requestPermission();
+    }catch(err){}
+    const ok = Notification.permission === 'granted', c = document.getElementById('pushc');
+    if(c) c.innerHTML = ok ? '<small>تم</small><p>فعّلتيها. الحين أقدر أوصل لك حتى وانتي ما فاتحة التطبيق.</p>' : Notification.permission === 'denied' ? '<small>انقفلت</small><p>رفضتيها. لو غيرتي رأيك: الإعدادات ← الإشعارات ← عالمنا.</p>' : '<small>ما زبطت</small><p>تأكدي إن النت شغال وجربي مرة ثانية.</p><button class="btn" id="pushy" style="margin-top:10px">جربي ثاني</button>';
+    if(ok) hearts(12);
+  }
+});
 function tripBox(){
   if(PREVIEW) return '';
   const now = new Date(), k = dayDiff(TRIP_START, now), left = dayDiff(now, TRIP_END), total = dayDiff(TRIP_START, TRIP_END);
@@ -1834,9 +1855,30 @@ render();
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 if('serviceWorker' in navigator){
   const hadCtl = !!navigator.serviceWorker.controller; let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if(hadCtl && !reloaded){ reloaded = true; location.reload(); } });
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => r.update()).catch(()=>{}));
+  navigator.serviceWorker.addEventListener('controllerchange', () => { let last = 0; try{ last = +sessionStorage.getItem('n-rl') || 0; }catch(e){} if(hadCtl && !reloaded && Date.now() - last > 20000){ reloaded = true; try{ sessionStorage.setItem('n-rl', Date.now()); }catch(e){} location.reload(); } });
+  // ملف واحد للكاش والإشعارات. OneSignal يسجله بعنوان فيه ?appId، فما نسجله مرة ثانية لو موجود
+  window.addEventListener('load', () => navigator.serviceWorker.getRegistration('./').then(r => {
+    const mine = r && r.active && /\/sw\.js(\?|$)/.test(new URL(r.active.scriptURL).pathname + new URL(r.active.scriptURL).search);
+    return mine ? r.update() : navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(x => x.update());
+  }).catch(()=>{}));
 }
+// ---------- الإشعارات (OneSignal) ----------
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OneSignal){
+  try{
+    await OneSignal.init({
+      appId: '164c9975-28e6-44d0-ad81-6a79ab577b48',
+      serviceWorkerPath: 'Alamna/sw.js',
+      serviceWorkerParam: { scope: '/Alamna/' },
+      notifyButton: { enable: false },
+      promptOptions: { slidedown: { prompts: [] } }
+    });
+    window._os = OneSignal;
+    OneSignal.Notifications.addEventListener('permissionChange', () => { if(typeof window._pushRefresh === 'function') window._pushRefresh(); });
+    if(typeof window._pushRefresh === 'function') window._pushRefresh();
+  }catch(e){ console.log('[push]', e); }
+});
 </script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </body>
 </html>
