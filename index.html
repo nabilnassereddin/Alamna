@@ -204,6 +204,19 @@ body.noscroll{overflow:hidden}
 .tile .ic svg{width:30px;height:30px}
 .tile b{font:400 21px/1.2 Lalezar,serif;color:var(--wine)}
 .tile span{font-size:13.5px;line-height:1.5;color:var(--soft)}
+.cline{stroke-dasharray:1;stroke-dashoffset:1;animation:cdraw 2.6s ease-out .3s forwards}@keyframes cdraw{to{stroke-dashoffset:0}}
+.shoot{opacity:0;pointer-events:none}.shoot.fly{pointer-events:auto;cursor:pointer}.shoot.fly .shm{animation:sfly 1.4s ease-out forwards}
+@keyframes sfly{0%{transform:translateX(0);opacity:0}10%{opacity:1}100%{transform:translateX(220px);opacity:0}}.shoot.fly{opacity:1}
+.sh-in .hbar{display:block;width:120px;height:3px;border-radius:2px;background:rgba(255,255,255,.18);margin-top:6px;overflow:hidden}.sh-in .hbar i{display:block;height:100%;margin:0;background:#ffd36b;border-radius:2px}
+.skycap{position:absolute;left:12px;right:12px;bottom:12px;padding:8px 12px;border-radius:12px;background:rgba(11,6,24,.6);color:rgba(255,255,255,.85);font-size:13.5px;text-align:center;line-height:1.6}.skycap b{color:#ffd97a}
+.mst{cursor:pointer}.mst circle:nth-child(2){animation:tw 3s ease-in-out infinite}
+#cnt div{position:relative;background:linear-gradient(#3b1d5a,#2a1240);border-radius:14px;padding:12px 4px 8px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}#cnt div::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.35)}
+#cnt b{color:#ffd9e6}#cnt span{color:rgba(255,255,255,.6)}#cnt div.secs b{animation:secp 1s ease-in-out infinite}@keyframes secp{0%{opacity:.6}20%{opacity:1}}
+.mbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:12px}.mbar i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),#ffc93c);border-radius:3px;transition:width 1s}
+.tline{position:relative;margin:6px 0 0;padding-inline-start:22px}.tline::before{content:"";position:absolute;top:8px;bottom:8px;inset-inline-start:7px;width:2px;background:var(--line)}
+.tl{position:relative;display:flex;gap:10px;padding:7px 0}.tl i{position:absolute;inset-inline-start:-21px;top:12px;width:14px;height:14px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.tl.done i{background:var(--coral);border-color:var(--coral)}.tl.now i{background:#ffc93c;border-color:#ffc93c;box-shadow:0 0 0 5px rgba(255,201,60,.25)}
+.tl b{display:block;color:var(--wine)}.tl span{font-size:13px;color:var(--soft)}.tl.next{opacity:.75}
 .shero{position:relative;display:block;width:100%;height:330px;padding:0;margin:0 0 16px;border:0;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#5a2a6e,#0b0618 72%);color:#fff;cursor:pointer;box-shadow:0 18px 36px -22px rgba(40,5,40,.9)}
 .shero svg{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
 .shero .tw,.starsky .tw{animation:tw 2.6s ease-in-out infinite}
@@ -419,7 +432,7 @@ body.noscroll{overflow:hidden}
 .sz.on{background:var(--btn);color:var(--btnink)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 body.hid *{animation-play-state:paused !important}
-@media (prefers-reduced-motion:reduce){.bring.go,.beatc .bh.lub{animation:none !important}.pic .gush,.pic .floaty,.pic .aur,.pic .blinkS,.pic .spinw,.pic .fall,.pic .rainA,.pic .bob,.pic .blink circle,.pic .smoke{animation:none !important}#cat,.cfloat,.zz,#bowl{animation:none !important}.shero .tw,.starsky .tw{animation:none !important}.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
+@media (prefers-reduced-motion:reduce){.cline{animation:none;stroke-dashoffset:0}.shoot{display:none}.bring.go,.beatc .bh.lub{animation:none !important}.pic .gush,.pic .floaty,.pic .aur,.pic .blinkS,.pic .spinw,.pic .fall,.pic .rainA,.pic .bob,.pic .blink circle,.pic .smoke{animation:none !important}#cat,.cfloat,.zz,#bowl{animation:none !important}.shero .tw,.starsky .tw{animation:none !important}.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
 @media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -1857,7 +1870,7 @@ function showMood(){
 }
 
 /* ---------- حفظ التقدم ---------- */
-const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm','n-newss','n-streak','n-stats','n-ach','n-diary','n-advseen'];
+const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm','n-newss','n-streak','n-stats','n-ach','n-diary','n-advseen','n-wishes'];
 const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 function backupCode(){ const o = {}; KEYS.forEach(k => { const v = store.get(k, null); if(v !== null) o[k] = v; }); return 'NONI-' + b64e(JSON.stringify(o)); }
@@ -2407,8 +2420,8 @@ function tHome(){
   const notes = (EX.notes || []).filter(x => x && x.text && String(x.date || '').trim().split('-').map(Number).join('-') === today);
   app.innerHTML = `<div class="sky stage"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sk.s}</svg><b>${sk.t}</b></div>
     ${pushCard()}${tripBox()}${notes.map(x => `<div class="note stage"><small>كلمة من نوني لليوم</small><p>${esc(x.text)}</p></div>`).join('')}
-    <button class="shero stage" data-go="stars" aria-label="نجومنا"><svg viewBox="0 100 400 330" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${starArt()}</svg>
-      <div class="sh-in"><small>نجومنا · من ٢٢ يوليو ٢٠٢٥</small><b id="hd">${daysT}</b><span>يوم سوا</span><em id="hms"></em><i id="hmile"></i></div></button>
+    <button class="shero stage" data-go="stars" aria-label="نجومنا"><svg viewBox="0 100 400 330" preserveAspectRatio="xMidYMin slice" aria-hidden="true" id="hsky">${starArt()}${shootSvg()}</svg>
+      <div class="sh-in"><small>نجومنا · من ٢٢ يوليو ٢٠٢٥</small><b id="hd">${daysT}</b><span>يوم سوا</span><em id="hms"></em><i id="hmile"></i><span class="hbar"><i id="hbi"></i></span></div></button>
     ${(() => { const s = store.get('n-streak', {n:0}); return `<button class="schip stage" id="toAch"><span>🔥 ${s.n || 1} ${(s.n || 1) === 1 ? 'يوم' : (s.n || 1) === 2 ? 'يومين' : (s.n || 1) <= 10 ? 'أيام' : 'يوم'} ورا بعض</span><span>🏅 ${achGot().length} من ${ACH.length} وسام</span></button>`; })()}
     <div class="seg stage" role="tablist">
       <button role="tab" data-v="today" class="${hv === 'today' ? 'on' : ''}" aria-selected="${hv === 'today'}"><b>اليوم</b><span>${doneN === dT.length ? 'خلصتي كل شي ✓' : `${dT.length - doneN} تنتظرك`}</span></button>
@@ -2430,10 +2443,13 @@ function tHome(){
   app.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { store.set('n-hv', b.dataset.v); const y = window.scrollY; tHome(); window.scrollTo({top:y}); }));
   const htick = () => { const el = document.getElementById('hms'); if(!el){ clearInterval(window._ht); return; }
     const ms = Date.now() - MET.getTime(), d = Math.floor(ms / 864e5), p2 = n => String(n).padStart(2,'0');
-    document.getElementById('hd').textContent = d;
+    const hd = document.getElementById('hd');
+    if(!window._hcount){ window._hcount = 1; window._hanim = 1; const t0 = performance.now(); (function up(now){ const k = Math.min(1, (now - t0) / 1300), e = 1 - Math.pow(1 - k, 3); if(document.getElementById('hd')) document.getElementById('hd').textContent = Math.round(d * e); if(k < 1) requestAnimationFrame(up); else window._hanim = 0; })(t0); }
+    else if(!window._hanim && hd.textContent !== String(d)) hd.textContent = d;
+    { const nx2 = MILES.find(x => x > d), pv = [0].concat(MILES).filter(x => x <= d).pop(), hb = document.getElementById('hbi'); if(hb) hb.style.width = nx2 ? `${((ms / 864e5 - pv) / (nx2 - pv) * 100).toFixed(2)}%` : '100%'; }
     el.textContent = `${p2(Math.floor(ms / 36e5) % 24)}:${p2(Math.floor(ms / 6e4) % 60)}:${p2(Math.floor(ms / 1e3) % 60)}`;
     const nx = MILES.find(x => x > d); document.getElementById('hmile').textContent = MILES.includes(d) ? `✦ اليوم نكمل ${mileName(d)} سوا ✦` : nx ? `باقي ${daysWord(nx - d)} ونكمل ${mileName(nx)}` : ''; };
-  clearInterval(window._ht); htick(); window._ht = setInterval(htick, 1000);
+  clearInterval(window._ht); htick(); window._ht = setInterval(htick, 1000); shootLoop('hsky');
   app.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => { store.set('n-pal', b.dataset.pal); applyPal(); app.querySelectorAll('.pal').forEach(x => x.classList.toggle('on', x === b)); }));
   app.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.go; render(); window.scrollTo({top:0}); }));
 }
@@ -2508,6 +2524,7 @@ const NEWS = [
  ['sleep','أصوات للنوم','مطر، بحر، أو مدفأة. اختاري واحد وسكري عيونك، ويطفي لحاله بعد الوقت اللي تختارينه. وصار للتطبيق أصوات: ثلجة تموء وتخرخر، والظروف تنفتح بصوت ورق. ولو تبين هدوء، اضغطي 🔊 فوق.','<path d="M20 6a10 10 0 1 0 6 16A12 12 0 0 1 20 6z" fill="#fff"/>','#2a2a5a'],
  ['diary','دفتري وأوسمتك','دفتر لك: اكتبي عن يومك، واختاري مزاجك، وسجلي وش سويتي، وأرسلي النقاط لنوني لو تبين. وصار فيه أوسمة تجمعينها، وعداد أيام ورا بعض 🔥 لا تقطعينه.','<rect x="7" y="4" width="17" height="22" rx="2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 10h9M11 15h9" stroke="#fff" stroke-width="2"/>','#c2185b'],
  ['story','القصص صارت غير','يوميات بيتنا صارت محادثة بيني وبينك، أكتب لك وتردين. والمغامرة ورحلات الجواز صارت بملء الشاشة، والكلام ينكتب قدامك، ومعها خريطة تبين الطرق اللي مشيتيها والنهايات اللي باقية.','<path d="M5 6h20v14H12l-5 4v-4H5z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>','#6b1d3e'],
+ ['stars2','نجومنا كبرت','صار فيها نجمة ذهبية لكل شهر من عمرنا، ومحطاتنا بتواريخها. وإذا شفتي نجمة طايحة، المسيها وتمني أمنية.','<path d="M15 4l3 7 7 .6-5.4 4.6 1.7 7L15 19.5 8.7 23.2l1.7-7L5 11.6l7-.6z" fill="#fff"/>','#3b1d5a'],
  ['home','الرئيسية صارت أرتب','«اليوم» فيه اللي يتجدد كل يوم، و«عالمنا» فيه القصص والسفر والظروف. ولما أسافر من ٢ لـ ٩ ديسمبر، بيطلع لك فوق شريط يعد الأيام لين أرجع.','<path d="M5 14l10-8 10 8v10H5z" fill="none" stroke="#fff" stroke-width="2.2"/>','#6b1d3e']
 ];
 function whatsNew(){
@@ -2978,7 +2995,7 @@ function starArt(){
   const st = Array.from({length:170}, () => [r()*400, r()*400, r()*1.4+.3, r()]);
   const heart = [[200,150],[170,120],[140,128],[128,158],[145,195],[200,250],[255,195],[272,158],[260,128],[230,120],[200,150]];
   const star2 = [[70,300],[95,280],[120,292],[140,270]], star3 = [[300,60],[322,82],[345,70],[352,100]];
-  const line = pts => `<path d="M${pts.map(p => p.join(' ')).join('L')}" fill="none" stroke="rgba(255,220,240,.55)" stroke-width="1"/>`;
+  const line = pts => `<path class="cline" pathLength="1" d="M${pts.map(p => p.join(' ')).join('L')}" fill="none" stroke="rgba(255,220,240,.55)" stroke-width="1"/>`;
   const dots = pts => pts.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/><circle cx="${x}" cy="${y}" r="6" fill="#fff" opacity=".18"/>`).join('');
   return `${st.map(([x,y,s,o],i) => `<circle class="${i % 5 ? '' : 'tw'}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(2)}" fill="#fff" opacity="${(.4+o*.6).toFixed(2)}" style="animation-delay:${(i%9)*.35}s"/>`).join('')}
       ${line(heart)}${dots(heart.slice(0,-1))}${line(star2)}${dots(star2)}${line(star3)}${dots(star3)}`;
@@ -2986,18 +3003,65 @@ function starArt(){
 const MILES = [100,200,365,500,600,730,1000,1095,1500,2000];
 const mileName = n => n === 365 ? 'سنة' : n === 730 ? 'سنتين' : n === 1095 ? 'ثلاث سنين' : n + ' يوم';
 const daysWord = n => n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? n + ' أيام' : n + ' يوم';
+function monthsSince(){ const n = new Date(); let m = (n.getFullYear() - MET.getFullYear()) * 12 + n.getMonth() - MET.getMonth(); if(n.getDate() < MET.getDate()) m--; return Math.max(0, m); }
+const arDate = dt => dt.toLocaleDateString('ar-SA-u-ca-gregory', {day:'numeric', month:'long', year:'numeric'});
+const shootSvg = () => `<linearGradient id="shg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <g id="shoot" class="shoot"><g class="shm"><path d="M-70 0H0" stroke="url(#shg)" stroke-width="2.2" stroke-linecap="round"/><circle r="2.6" fill="#fff"/><circle r="7" fill="#fff" opacity=".25"/><rect x="-40" y="-18" width="60" height="36" fill="transparent"/></g></g>`;
+function shootLoop(svgId, onTap){
+  const go = () => { const s = document.querySelector(`#${svgId} #shoot`); if(!s) return;
+    const x = 60 + Math.random() * 200, y = 30 + Math.random() * 120, a = 18 + Math.random() * 22;
+    s.setAttribute('transform', `translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${a.toFixed(0)})`);
+    s.classList.remove('fly'); void s.getBoundingClientRect(); s.classList.add('fly');
+    setTimeout(go, 5000 + Math.random() * 5000); };
+  setTimeout(go, 1800);
+  if(onTap){ const s = document.querySelector(`#${svgId} #shoot`); if(s) s.addEventListener('click', e => { e.stopPropagation(); onTap(); }); }
+}
+function wishModal(){
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = card(null, `<p class="kick">نجمة طايحة</p><h2>تمني أمنية</h2><p>يقولون اللي يتمنى على نجمة طايحة، تتحقق أمنيته. اكتبيها:</p>
+    <textarea id="wTxt" rows="3" maxlength="200" placeholder="أتمنى…" style="width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;background:var(--card);color:var(--ink)"></textarea>
+    <p id="wErr" style="color:var(--coral);font-size:13px;margin:4px 0 0;min-height:16px"></p>
+    <a class="btn wa" id="wSend" href="#" target="_blank" rel="noopener">أرسليها لنوني</a>
+    <button class="ghost" id="wKeep" style="margin-top:8px">خليها سر بيني وبين النجمة</button>
+    <button class="ghost" id="wX" style="margin-top:8px;border:0;font-size:14px">سكّري</button>`);
+  document.body.appendChild(m); SND.play('chime');
+  const t = m.querySelector('#wTxt'), err = m.querySelector('#wErr'), send = m.querySelector('#wSend');
+  const upd = () => { send.href = wa(`🌠 تمنيت على نجمة طايحة: ${t.value.trim()}`); err.textContent = ''; };
+  t.addEventListener('input', upd); upd(); setTimeout(() => t.focus(), 100);
+  const need = () => { if(!t.value.trim()){ err.textContent = 'اكتبي الأمنية أول'; return false; } return true; };
+  send.addEventListener('click', e => { if(!need()){ e.preventDefault(); return; } stat('wish', 1); setTimeout(() => m.remove(), 300); hearts(16); });
+  m.querySelector('#wKeep').addEventListener('click', () => { if(!need()) return; const w = store.get('n-wishes', []); w.push({d:ymd(new Date()), t:t.value.trim()}); store.set('n-wishes', w); stat('wish', 1); m.remove(); hearts(16); if(tab === 'stars') tStars(); });
+  m.querySelector('#wX').addEventListener('click', () => m.remove());
+  m.addEventListener('click', e => { if(e.target === m) m.remove(); });
+}
 function tStars(){
+  const ms0 = Date.now() - MET.getTime(), d = Math.floor(ms0 / 864e5), months = monthsSince(), wishes = store.get('n-wishes', []);
+  const mstars = Array.from({length:months}, (_, i) => { const a = i * 2.39996 + .8, r = 112 + (i % 30) * 2.9; return [200 + Math.cos(a) * r, 200 + Math.sin(a) * r * .92]; });
+  const toAr = n => String(n).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]);
+  const tl = [[0,'اليوم اللي تعرفنا فيه']].concat(MILES.slice(0, 8).map(x => [x, `${mileName(x)} سوا`]));
   app.innerHTML = card(null, `<h2>نجومنا</h2><p>سما ليلة ٢٢ يوليو ٢٠٢٥، الليلة اللي تعرفنا فيها. ومن يومها، النجوم تعد معنا.</p>
-    <div class="starsky"><svg viewBox="0 0 400 400" aria-hidden="true"><g class="rot">${starArt()}</g>
-      <circle cx="200" cy="200" r="196" fill="none" stroke="rgba(255,255,255,.15)"/></svg></div>
-    <p style="text-align:center;color:var(--soft);font-size:14px;margin:8px 0 0">نجمة القلب بالنص، رسمناها احنا. والنجمتين الصغار؟ انتي وأنا.</p>
-    <div class="cnt" id="cnt"></div><p id="mile" style="text-align:center"></p>`);
+    <div class="starsky"><svg viewBox="0 0 400 400" id="ssky" aria-label="سمانا"><g class="rot">${starArt()}
+      ${mstars.map(([x, y], i) => `<g class="mst" data-m="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#ffc93c" opacity=".18"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#ffd97a"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="transparent"/></g>`).join('')}</g>
+      ${shootSvg()}<circle cx="200" cy="200" r="196" fill="none" stroke="rgba(255,255,255,.15)"/></svg>
+      <div class="skycap" id="skycap">كل نجمة ذهبية شهر من عمرنا سوا. وإذا شفتي نجمة طايحة، المسيها وتمني.</div></div>
+    <div class="cnt" id="cnt"></div>
+    <div class="mbar"><i id="mbi"></i></div><p id="mile" style="text-align:center;margin:6px 0 0"></p>
+    <h3 style="margin-top:18px">محطاتنا</h3>
+    <div class="tline">${tl.map(([x, l]) => { const dt = new Date(MET.getTime() + x * 864e5), st = x < d ? 'done' : x === d ? 'now' : 'next';
+      return `<div class="tl ${st}"><i></i><div><b>${l}</b><span>${arDate(dt)}${st === 'next' ? ` · بعد ${toAr(x - d)} يوم` : st === 'now' ? ' · اليوم!' : ''}</span></div></div>`; }).join('')}</div>
+    ${wishes.length ? `<p style="color:var(--soft);font-size:14px;margin-top:14px">عندك ${toAr(wishes.length)} ${wishes.length === 1 ? 'أمنية سرية' : 'أماني سرية'} عند النجوم 🌠</p>` : ''}
+    <button class="ghost" id="wishBtn" style="margin-top:10px">تمني أمنية</button>`);
+  app.querySelectorAll('.mst').forEach(g => g.addEventListener('click', () => { const i = +g.dataset.m, dt = new Date(MET); dt.setMonth(dt.getMonth() + i + 1);
+    document.getElementById('skycap').innerHTML = `<b>شهرنا ${toAr(i + 1)}</b> · كمّلناه ${arDate(dt)}`; SND.play('pop'); }));
+  shootLoop('ssky', wishModal);
+  document.getElementById('wishBtn').addEventListener('click', wishModal);
   const tick = () => {
     const el = document.getElementById('cnt'); if(!el){ clearInterval(window._st); return; }
-    const ms = Date.now() - MET.getTime(), d = Math.floor(ms / 864e5), hh = Math.floor(ms / 36e5) % 24, mm = Math.floor(ms / 6e4) % 60, ss = Math.floor(ms / 1e3) % 60;
-    el.innerHTML = [[d,'يوم'],[hh,'ساعة'],[mm,'دقيقة'],[ss,'ثانية']].map(([v,l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
-    const next = MILES.find(x => x > d);
-    document.getElementById('mile').innerHTML = MILES.includes(d) ? `<span class="kick">✦ اليوم نكمل ${mileName(d)} سوا ✦</span>` : next ? `<span class="kick">باقي ${next - d} ${(next - d) <= 10 && (next - d) > 2 ? 'أيام' : 'يوم'} ونكمل ${next === 365 ? 'سنة' : next === 730 ? 'سنتين' : next === 1095 ? 'ثلاث سنين' : next + ' يوم'} سوا</span>` : '';
+    const ms = Date.now() - MET.getTime(), dd = Math.floor(ms / 864e5), hh = Math.floor(ms / 36e5) % 24, mm = Math.floor(ms / 6e4) % 60, ss = Math.floor(ms / 1e3) % 60;
+    el.innerHTML = [[dd,'يوم'],[hh,'ساعة'],[mm,'دقيقة'],[ss,'ثانية']].map(([v,l], i) => `<div class="${i === 3 ? 'secs' : ''}"><b>${toAr(String(v).padStart(i ? 2 : 1, '0'))}</b><span>${l}</span></div>`).join('');
+    const next = MILES.find(x => x > dd), prev = [0].concat(MILES).filter(x => x <= dd).pop();
+    document.getElementById('mbi').style.width = next ? `${((ms / 864e5 - prev) / (next - prev) * 100).toFixed(2)}%` : '100%';
+    document.getElementById('mile').innerHTML = MILES.includes(dd) ? `<span class="kick">✦ اليوم نكمل ${mileName(dd)} سوا ✦</span>` : next ? `<span class="kick">باقي ${daysWord(next - dd)} ونكمل ${mileName(next)}</span>` : '';
   };
   clearInterval(window._st); tick(); window._st = setInterval(tick, 1000);
 }
