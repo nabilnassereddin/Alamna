@@ -284,6 +284,18 @@ body.noscroll{overflow:hidden}
 .sky b{position:absolute;right:16px;bottom:12px;font:400 22px Lalezar,serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 /* نبضة */
 .beat{display:grid;place-items:center;gap:8px;text-align:center;padding:10px 0 4px}
+.beatc{position:relative;border-radius:24px;padding:18px 16px 16px;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 30%,#4a1430,#1a0812 75%);overflow:hidden;box-shadow:0 18px 36px -22px rgba(40,5,20,.9)}
+.beatc h3{margin:0;font:400 24px Lalezar,serif;color:#ffd0da}.beatc>p{margin:2px 0 0;color:rgba(255,255,255,.7);font-size:15px;min-height:22px}
+.bwrap{position:relative;width:170px;height:150px;margin:6px auto 0;display:grid;place-items:center}
+.bring{position:absolute;left:50%;top:48%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,90,130,.55);opacity:0;pointer-events:none}
+.bring.go{animation:bring 1s ease-out}@keyframes bring{from{transform:scale(.6);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.beatc .bh{width:140px;height:128px;filter:drop-shadow(0 0 0 rgba(255,60,100,0));transition:filter .4s}
+.beatc .bh.hold{animation:none;filter:drop-shadow(0 0 18px rgba(255,60,100,.6))}
+.beatc .bh.lub{animation:lub .5s ease-out}@keyframes lub{0%{transform:scale(1)}12%{transform:scale(1.13)}24%{transform:scale(1.01)}36%{transform:scale(1.09)}60%,100%{transform:scale(1)}}
+.beatc .bh.full{filter:drop-shadow(0 0 28px rgba(255,80,120,.9))}
+.ecg{display:block;width:100%;height:64px;margin-top:4px}
+.bpm{font-size:13px;color:rgba(255,255,255,.55);margin-top:2px}.bpm span{font:400 20px Lalezar,serif;color:#ff8aa0}
+.bdone{margin:10px 0 6px;font:400 20px Lalezar,serif;color:#ffd0da}
 .bh{position:relative;width:120px;height:110px;min-height:0;padding:0;border:0;background:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bh svg{width:100%;height:100%;overflow:visible}
 .bh.hold{animation:beat .55s ease-in-out infinite}
@@ -407,7 +419,7 @@ body.noscroll{overflow:hidden}
 .sz.on{background:var(--btn);color:var(--btnink)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 body.hid *{animation-play-state:paused !important}
-@media (prefers-reduced-motion:reduce){.pic .gush,.pic .floaty,.pic .aur,.pic .blinkS,.pic .spinw,.pic .fall,.pic .rainA,.pic .bob,.pic .blink circle,.pic .smoke{animation:none !important}#cat,.cfloat,.zz,#bowl{animation:none !important}.shero .tw,.starsky .tw{animation:none !important}.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
+@media (prefers-reduced-motion:reduce){.bring.go,.beatc .bh.lub{animation:none !important}.pic .gush,.pic .floaty,.pic .aur,.pic .blinkS,.pic .spinw,.pic .fall,.pic .rainA,.pic .bob,.pic .blink circle,.pic .smoke{animation:none !important}#cat,.cfloat,.zz,#bowl{animation:none !important}.shero .tw,.starsky .tw{animation:none !important}.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
 @media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -1007,6 +1019,7 @@ const SND = (() => {
       o.connect(f1); o.connect(f2); f1.connect(out); f2.connect(out); o.start(t); o.stop(t + .62); },
     purr: c => { const t = c.currentTime, s = noise(c, .45), f = filt(c, 'lowpass', 160, 1), am = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
       lfo.frequency.value = 24; lg.gain.value = .5; lfo.connect(lg); lg.connect(am.gain); am.gain.value = .5; s.connect(f); f.connect(am); am.connect(g(c, t, .08, .35, .6)); s.start(t); lfo.start(t); lfo.stop(t + .5); },
+    thump: c => { const t = c.currentTime; [[0,.55,70],[.17,.35,58]].forEach(([d,pk,f]) => { const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f, t + d); o.frequency.exponentialRampToValueAtTime(34, t + d + .14); o.connect(g(c, t + d, .008, .16, pk)); o.start(t + d); o.stop(t + d + .22); }); },
     crunch: c => { const t = c.currentTime; for(let k = 0; k < 3; k++){ const s = noise(c, .06), f = filt(c, 'bandpass', 1800 + k * 600, 2); s.connect(f); f.connect(g(c, t + k * .07, .005, .05, .18)); s.start(t + k * .07); } }
   };
   const play = (k, gap = 0) => { if(!on || document.hidden) return; const now = Date.now(); if(gap && now - (last[k] || 0) < gap) return; last[k] = now; const c = ac(); if(!c) return; try{ fx[k](c); }catch(e){} };
@@ -2202,19 +2215,51 @@ const ICONS = {
  stars:'<path d="M15 4l3 7 7 .6-5.4 4.6 1.7 7L15 19.5 8.7 23.2l1.7-7L5 11.6l7-.6z" fill="#fff"/>',
  calm:'<circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="11" cy="13" r="1.6" fill="#fff"/><circle cx="19" cy="13" r="1.6" fill="#fff"/><path d="M10 18.5c3 3 7 3 10 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'
 };
+const BEAT_MSG = ['💓 أفكر فيك الحين','💓 قلبي دق لك الحين','💓 هذي نبضة، وكلها لك','💓 مشتاقة، بس قلبي قريب','💓 حط يدك على قلبك، حسيتها؟','💓 نبضة من بعيد، توصلك قريب'];
 function bindBeat(){
-  const bh = document.getElementById('bh'), fill = document.getElementById('bfill'); let raf = 0, t0 = 0, done = false;
-  const DUR = 2200;
-  const set = f => { fill.setAttribute('y', 8 - 22 * f); fill.setAttribute('height', 22 * f); };
-  const tick = now => { const f = Math.min(1, (now - t0) / DUR); set(f);
-    if(f >= 1){ done = true; bh.classList.remove('hold'); if(navigator.vibrate) navigator.vibrate([40,60,40]); hearts(20);
-      const n = store.get('n-beats', 0) + 1; store.set('n-beats', n);
-      document.getElementById('bmsg').innerHTML = `<a class="btn wa stage" href="${wa('💓 أفكر فيك الحين')}" target="_blank" rel="noopener">أرسلي النبضة لنوني</a><p class="kick" style="margin-top:8px">نبضة رقم ${n}</p>`;
-      return; }
-    raf = requestAnimationFrame(tick); };
-  const start = e => { e.preventDefault(); if(done){ done = false; document.getElementById('bmsg').innerHTML = ''; } bh.classList.add('hold'); t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); try{ bh.setPointerCapture(e.pointerId); }catch(_){} };
-  const stop = () => { if(done) return; cancelAnimationFrame(raf); bh.classList.remove('hold'); set(0); };
+  const bh = document.getElementById('bh'), fillP = document.getElementById('bfill'), cv = document.getElementById('ecg'); if(!bh || !cv) return;
+  const cx = cv.getContext('2d'), W = cv.width, H = cv.height, base = H * .62, DUR = 3200, toAr = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  let raf = 0, t0 = 0, f = 0, holding = false, done = false, nextBeat = 0, beats = [], x = 0, last = performance.now(), pts = new Array(W).fill(base), drain = 0;
+  const wave = (lvl, ph) => { const y0 = 8 - 22 * lvl; let d = `M-16 ${y0}`; for(let xx = -16; xx <= 16; xx += 2) d += `L${xx} ${(y0 + Math.sin(xx / 3 + ph) * (lvl > 0 && lvl < 1 ? 1.1 : 0)).toFixed(2)}`; return d + 'L16 10L-16 10Z'; };
+  const ecgY = ms => { // نمط نبضة: P ثم QRS ثم T
+    for(const b of beats){ const d = ms - b; if(d < 0 || d > 520) continue;
+      if(d < 80) return -Math.sin(d / 80 * Math.PI) * 6;
+      if(d < 110) return 0; if(d < 130) return (d - 110) / 20 * 8; if(d < 150) return 8 - (d - 130) / 20 * 50; if(d < 172) return -42 + (d - 150) / 22 * 56; if(d < 190) return 14 - (d - 172) / 18 * 14;
+      if(d > 300 && d < 440) return -Math.sin((d - 300) / 140 * Math.PI) * 11; return 0; }
+    return 0; };
+  const beat = now => { beats.push(now); beats = beats.filter(b => now - b < 1200);
+    bh.classList.remove('lub'); void bh.offsetWidth; bh.classList.add('lub');
+    [document.getElementById('br1'), document.getElementById('br2')].forEach((r, i) => { r.classList.remove('go'); void r.offsetWidth; setTimeout(() => r.classList.add('go'), i * 170); });
+    SND.play('thump'); if(navigator.vibrate) navigator.vibrate([25, 140, 18]); };
+  const draw = () => { cx.clearRect(0, 0, W, H);
+    cx.strokeStyle = 'rgba(255,255,255,.07)'; cx.lineWidth = 1; for(let gx = 0; gx < W; gx += 30){ cx.beginPath(); cx.moveTo(gx, 0); cx.lineTo(gx, H); cx.stroke(); } for(let gy = 10; gy < H; gy += 30){ cx.beginPath(); cx.moveTo(0, gy); cx.lineTo(W, gy); cx.stroke(); }
+    cx.lineWidth = 3; cx.lineJoin = 'round'; cx.shadowColor = '#ff4d6d'; cx.shadowBlur = 10;
+    const g = cx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(255,77,109,0)'); g.addColorStop(.35, 'rgba(255,77,109,.9)'); g.addColorStop(1, '#ffd0da');
+    cx.strokeStyle = g; cx.beginPath(); for(let i = 0; i < W; i++){ const p = pts[(x + i) % W]; i ? cx.lineTo(i, p) : cx.moveTo(i, p); } cx.stroke(); cx.shadowBlur = 0;
+    const hy = pts[(x + W - 1) % W]; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(W - 2, hy, 4, 0, 7); cx.fill(); };
+  const loop = now => {
+    if(!document.getElementById('ecg')){ cancelAnimationFrame(raf); return; }
+    const dt = Math.min(50, now - last); last = now;
+    if(holding){ f = Math.min(1, (now - t0) / DUR); }
+    else if(!done && f > 0){ f = Math.max(0, f - dt / 900); }
+    const bpm = Math.round(70 + 60 * f); document.getElementById('bbpm').textContent = toAr(done ? 72 : bpm);
+    if((holding || done) && now >= nextBeat){ beat(now); nextBeat = now + 60000 / (done ? 72 : bpm); }
+    fillP.setAttribute('d', wave(f, now / 260));
+    const step = Math.round(dt * .18); for(let s = 0; s < step; s++){ pts[x] = base + ecgY(now - (step - s) * 5.5); x = (x + 1) % W; }
+    draw();
+    if(holding && f >= 1 && !done) complete();
+    if(holding || f > 0 || done || now - (beats[beats.length - 1] || 0) < 1500) raf = requestAnimationFrame(loop); else { raf = 0; }
+  };
+  const run = () => { if(!raf){ last = performance.now(); raf = requestAnimationFrame(loop); } };
+  const complete = () => { done = true; holding = false; bh.classList.remove('hold'); bh.classList.add('full'); hearts(30); SND.play('chime');
+    const n = store.get('n-beats', 0) + 1; store.set('n-beats', n); const msg = BEAT_MSG[n % BEAT_MSG.length];
+    document.getElementById('bsub').textContent = 'وصل قلبك لآخره';
+    document.getElementById('bmsg').innerHTML = `<p class="bdone">نبضة رقم ${toAr(n)}</p><a class="btn wa stage" href="${wa(msg)}" target="_blank" rel="noopener">أرسلي النبضة لنوني</a>`;
+    setTimeout(() => { if(!document.getElementById('ecg')) return; done = false; bh.classList.remove('full'); }, 6000); };
+  const start = e => { e.preventDefault(); if(done) return; holding = true; t0 = performance.now() - f * DUR; nextBeat = 0; bh.classList.add('hold'); document.getElementById('bmsg').innerHTML = ''; document.getElementById('bsub').textContent = 'لا تشيلين إصبعك…'; try{ bh.setPointerCapture(e.pointerId); }catch(_){} run(); };
+  const stop = () => { if(!holding) return; holding = false; bh.classList.remove('hold'); if(!done) document.getElementById('bsub').textContent = 'رجعي ثبتي إصبعك، لا تخلينه يبرد'; run(); };
   bh.addEventListener('pointerdown', start); bh.addEventListener('pointerup', stop); bh.addEventListener('pointercancel', stop); bh.addEventListener('contextmenu', e => e.preventDefault());
+  fillP.setAttribute('d', wave(0, 0)); for(let i = 0; i < W; i++) pts[i] = base; draw();
 }
 /* ---------- الأيام المتتالية ---------- */
 function streakTick(){
@@ -2370,10 +2415,15 @@ function tHome(){
       <button role="tab" data-v="world" class="${hv === 'world' ? 'on' : ''}" aria-selected="${hv === 'world'}"><b>عالمنا</b><span>${wNew ? `${wNew} جديد` : 'قصص، سفر، ظروف'}</span></button>
     </div>
     <div class="home stage" id="grid">${(hv === 'today' ? dT : wT).map(t => tile(t, hv === 'today')).join('')}</div>
-    <div class="sec">${card(null, `<div class="beat"><h3 style="margin:0">نبضة لنوني</h3><p style="margin:0;color:var(--soft);font-size:15px">اضغطي على القلب وثبتي إصبعك لين يمتلي</p>
-      <button class="bh" id="bh" aria-label="نبضة"><svg viewBox="-16 -16 32 26"><defs><clipPath id="hc"><path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z"/></clipPath></defs>
-        <path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z" fill="var(--tint)" stroke="#e8354a" stroke-width="1"/>
-        <rect id="bfill" x="-16" y="8" width="32" height="0" fill="#e8354a" clip-path="url(#hc)"/></svg></button><div id="bmsg"></div></div>`)}</div>
+    <div class="sec"><div class="beatc stage"><h3>نبضة لنوني</h3><p id="bsub">ثبتي إصبعك على القلب، وخليه يمتلي</p>
+      <div class="bwrap"><i class="bring" id="br1"></i><i class="bring" id="br2"></i>
+      <button class="bh" id="bh" aria-label="نبضة"><svg viewBox="-16 -16 32 26"><defs><clipPath id="hc"><path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z"/></clipPath>
+        <radialGradient id="hgl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8aa0"/><stop offset="1" stop-color="#d81b47"/></radialGradient></defs>
+        <path d="M0 8C-14-2-12-14-5-14C-2-14 0-12 0-9C0-12 2-14 5-14C12-14 14-2 0 8Z" fill="rgba(255,255,255,.08)" stroke="#ff6b8a" stroke-width=".8"/>
+        <path id="bfill" d="" fill="url(#hgl)" clip-path="url(#hc)"/><path d="M-8-9q2-3 5-3" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".5"/></svg></button></div>
+      <canvas id="ecg" class="ecg" width="600" height="110" aria-hidden="true"></canvas>
+      <div class="bpm"><span id="bbpm">٧٠</span> نبضة بالدقيقة</div>
+      <div id="bmsg"></div></div></div>
     <div class="sec">${card(null, `<h3>لون التطبيق</h3><div class="pals">${PALS.map(([k,c]) => `<button class="pal ${store.get('n-pal','wine') === k ? 'on' : ''}" data-pal="${k}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>`)}</div>`;
   const ta = document.getElementById('toAch'); if(ta) ta.addEventListener('click', () => { tab = 'ach'; render(); window.scrollTo({top:0}); });
   bindBeat(); welcomeBack(); setTimeout(whatsNew, 700);
