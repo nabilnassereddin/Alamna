@@ -217,6 +217,14 @@ body.noscroll{overflow:hidden}
 .tl{position:relative;display:flex;gap:10px;padding:7px 0}.tl i{position:absolute;inset-inline-start:-21px;top:12px;width:14px;height:14px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
 .tl.done i{background:var(--coral);border-color:var(--coral)}.tl.now i{background:#ffc93c;border-color:#ffc93c;box-shadow:0 0 0 5px rgba(255,201,60,.25)}
 .tl b{display:block;color:var(--wine)}.tl span{font-size:13px;color:var(--soft)}.tl.next{opacity:.75}
+.snowfx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}.snowfx i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.85;animation:snw 8s linear infinite}
+@keyframes snw{to{transform:translate(18px,360px)}}
+.fwx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.lanterns{position:absolute;inset:0 0 auto 0;height:80px;pointer-events:none}.sky .lanterns svg{position:absolute;inset:auto;top:0;width:auto;transform-origin:50% 0;animation:lsw 3.4s ease-in-out infinite}
+@keyframes lsw{50%{transform:rotate(5deg)}}.sky .lanterns .cres{left:auto;right:14px;top:12px;width:30px;height:30px;animation:none}
+.deco{display:flex;flex-direction:column;gap:2px;margin:0 0 14px;padding:14px 16px;border-radius:18px;color:#fff}.deco b{font:400 21px/1.3 Lalezar,serif}.deco span{font-size:15px;line-height:1.6;opacity:.92}
+.deco.ny{background:linear-gradient(135deg,#1b0c33,#5a2a8a)}.deco.rm{background:linear-gradient(135deg,#1e2a4a,#3b4a7a)}.deco.rm b{color:#ffd97a}
+.deco.eid{background:linear-gradient(135deg,#c4313b,#ff8a4a)}.deco.m22{background:linear-gradient(135deg,#3b1d5a,#9b3a62)}.deco.m22 b{color:#ffd97a}
 .shero{position:relative;display:block;width:100%;height:330px;padding:0;margin:0 0 16px;border:0;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#5a2a6e,#0b0618 72%);color:#fff;cursor:pointer;box-shadow:0 18px 36px -22px rgba(40,5,40,.9)}
 .shero svg{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
 .shero .tw,.starsky .tw{animation:tw 2.6s ease-in-out infinite}
@@ -432,7 +440,7 @@ body.noscroll{overflow:hidden}
 .sz.on{background:var(--btn);color:var(--btnink)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 body.hid *{animation-play-state:paused !important}
-@media (prefers-reduced-motion:reduce){.cline{animation:none;stroke-dashoffset:0}.shoot{display:none}.bring.go,.beatc .bh.lub{animation:none !important}.pic .gush,.pic .floaty,.pic .aur,.pic .blinkS,.pic .spinw,.pic .fall,.pic .rainA,.pic .bob,.pic .blink circle,.pic .smoke{animation:none !important}#cat,.cfloat,.zz,#bowl{animation:none !important}.shero .tw,.starsky .tw{animation:none !important}.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
+@media (prefers-reduced-motion:reduce){.snowfx,.fwx{display:none}.lanterns svg{animation:none}.cline{animation:none;stroke-dashoffset:0}.shoot{display:none}.bring.go,.beatc .bh.lub{animation:none !important}.pic .gush,.pic .floaty,.pic .aur,.pic .blinkS,.pic .spinw,.pic .fall,.pic .rainA,.pic .bob,.pic .blink circle,.pic .smoke{animation:none !important}#cat,.cfloat,.zz,#bowl{animation:none !important}.shero .tw,.starsky .tw{animation:none !important}.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
 @media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -2378,6 +2386,57 @@ function tDiary(){
   document.getElementById('dNext').addEventListener('click', () => { diaryMonth = new Date(mm.getFullYear(), mm.getMonth() + 1, 1); tDiary(); });
 }
 
+/* ---------- زينة المواسم ---------- */
+function seasonNow(dt = new Date()){
+  const m = dt.getMonth() + 1, d = dt.getDate(), h = dt.getHours();
+  let hj = null;
+  try{ const p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {month:'numeric', day:'numeric'}).formatToParts(dt); hj = {m:+p.find(x => x.type === 'month').value, d:+p.find(x => x.type === 'day').value}; }catch(e){}
+  if(hj && hj.m === 10 && hj.d <= 3) return 'fitr';
+  if(hj && hj.m === 12 && hj.d >= 10 && hj.d <= 13) return 'adha';
+  if(hj && hj.m === 9) return 'ramadan';
+  if((m === 12 && d === 31 && h >= 20) || (m === 1 && d === 1)) return 'newyear';
+  if(m === 12 || (m === 1 && d <= 15)) return 'winter';
+  return '';
+}
+function applySeason(){
+  if(PREVIEW) return;
+  const s = seasonNow(), nm = name || 'حبيبتي', dt = new Date(), today = ymd(dt), once = k => { const o = store.get('n-deco', ''); if(o === today + k) return false; store.set('n-deco', today + k); return true; };
+  const hero = document.querySelector('.shero'), sky = document.querySelector('.sky'), slot = document.getElementById('decoSlot');
+  const banner = (cls, t, b) => { if(slot) slot.insertAdjacentHTML('beforeend', `<div class="deco ${cls} stage"><b>${t}</b><span>${b}</span></div>`); };
+  if(s === 'winter' && hero){
+    hero.insertAdjacentHTML('afterbegin', `<div class="snowfx" aria-hidden="true">${Array.from({length:26}, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${-(i * 0.73) % 9}s;animation-duration:${7 + (i % 5)}s;width:${2 + (i % 3)}px;height:${2 + (i % 3)}px"></i>`).join('')}</div>`);
+  }
+  if(s === 'newyear'){
+    banner('ny', 'سنة جديدة سعيدة 🎆', `سنة ${dt.getMonth() === 11 ? dt.getFullYear() + 1 : dt.getFullYear()}، وأول أمنية فيها: إنك تكونين فيها كلها.`);
+    if(hero) fireworks(hero, 7000);
+  }
+  if(s === 'ramadan' && sky){
+    sky.insertAdjacentHTML('beforeend', `<div class="lanterns" aria-hidden="true">${[24, 42, 60, 76].map((x, i) => `<svg style="left:${x}%;animation-delay:${i * .4}s;height:${44 + (i % 2) * 14}px" viewBox="0 0 20 46"><path d="M10 0v10" stroke="#d8b04a" stroke-width="1"/><path d="M5 12h10l2 6-2 18H5L3 18z" fill="#d8b04a"/><path d="M6 18h8v14H6z" fill="#ffd97a"/><path d="M6 22h8M6 27h8M10 18v14" stroke="#b08a2a" stroke-width=".8"/><path d="M4 36h12l-3 5H7z" fill="#b08a2a"/><circle cx="10" cy="25" r="9" fill="#ffd97a" opacity=".25"/></svg>`).join('')}<svg class="cres" viewBox="0 0 30 30"><path d="M20 4a12 12 0 1 0 6 20A10 10 0 0 1 20 4z" fill="#ffe7a8"/></svg></div>`);
+    banner('rm', `رمضان كريم يا ${esc(nm)} 🌙`, 'شهر الهدوء والدعوات. وأنا داعي لك بكل شي حلو، وداعي إننا نكمل رمضانات كثيرة سوا.');
+  }
+  if(s === 'fitr' || s === 'adha'){
+    banner('eid', `عيدك مبارك يا ${esc(nm)} 🎉`, s === 'fitr' ? 'عساك من عواده. وكل عيد وانتي أحلى عيدية بحياتي.' : 'عيد أضحى مبارك. كل عام وانتي بخير، وانتي أحلى شي بعيدي.');
+    if(once('eid')) setTimeout(() => hearts(40), 600);
+  }
+  if(dt.getDate() === 22){
+    const mo = monthsSince();
+    banner('m22', `اليوم ٢٢ 💫`, mo > 0 ? `كملنا ${mo === 1 ? 'شهر' : mo === 2 ? 'شهرين' : mo <= 10 ? mo + ' شهور' : mo + ' شهر'} من ٢٢ يوليو. وكل شهر، نجمة ذهبية جديدة بسمانا.` : 'يومنا.');
+    if(once('m22')) setTimeout(() => hearts(26), 600);
+  }
+}
+function fireworks(host, ms){
+  const c = document.createElement('canvas'); c.className = 'fwx'; host.appendChild(c);
+  const r = host.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); c.width = r.width * dpr; c.height = r.height * dpr;
+  const x = c.getContext('2d'), P = [], cols = ['#ffd36b','#ff6b8a','#8ad8ff','#c39bff','#fff'], t0 = performance.now();
+  const burst = () => { const bx = (.2 + Math.random() * .6) * c.width, by = (.15 + Math.random() * .35) * c.height, col = cols[Math.floor(Math.random() * cols.length)];
+    for(let i = 0; i < 46; i++){ const a = i / 46 * Math.PI * 2, v = (1.2 + Math.random() * 1.6) * dpr; P.push({x:bx, y:by, vx:Math.cos(a) * v, vy:Math.sin(a) * v, l:1, col}); } };
+  let nb = 0;
+  (function f(now){ if(!c.isConnected) return; x.clearRect(0, 0, c.width, c.height);
+    if(now - t0 < ms && now > nb){ burst(); nb = now + 500 + Math.random() * 700; }
+    for(const p of P){ p.x += p.vx; p.y += p.vy; p.vy += .025 * dpr; p.vx *= .985; p.l -= .012; x.globalAlpha = Math.max(0, p.l); x.fillStyle = p.col; x.beginPath(); x.arc(p.x, p.y, 1.8 * dpr, 0, 7); x.fill(); }
+    for(let i = P.length - 1; i >= 0; i--) if(P[i].l <= 0) P.splice(i, 1);
+    if(now - t0 < ms + 2500) requestAnimationFrame(f); else c.remove(); })(t0);
+}
 function tHome(){
   const d = dayNum(), today = ymd(new Date());
   const nL = Math.min(d, LETTERS.length), letterNew = openedL < nL;
@@ -2417,9 +2476,9 @@ function tHome(){
       <div class="ic" style="background:${c}"><svg viewBox="0 0 30 30">${ICONS[k]}</svg></div><div><b>${l}</b><br><span>${esc(s)}</span></div></button>`;
   const wT2 = wT.filter(t => t[0] !== 'stars'); wT.length = 0; wT.push(...wT2);
   const wNew = wT.filter(t => t[3]).length, hv = store.get('n-hv', 'today');
-  const notes = (EX.notes || []).filter(x => x && x.text && String(x.date || '').trim().split('-').map(Number).join('-') === today);
+  const notes = (EX.notes || []).filter(x => x && x.text && String(x.date || '').trim().split('-').map(Number).join('-') === today && new Date().getHours() >= (+x.from || 0)).reverse();
   app.innerHTML = `<div class="sky stage"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sk.s}</svg><b>${sk.t}</b></div>
-    ${pushCard()}${tripBox()}${notes.map(x => `<div class="note stage"><small>كلمة من نوني لليوم</small><p>${esc(x.text)}</p></div>`).join('')}
+    <div id="decoSlot"></div>${pushCard()}${tripBox()}${notes.map(x => `<div class="note stage"><small>${(+x.from || 0) >= 18 ? 'كلمة من نوني لليلة 🌙' : 'كلمة من نوني لليوم ☀️'}</small><p>${esc(x.text)}</p></div>`).join('')}
     <button class="shero stage" data-go="stars" aria-label="نجومنا"><svg viewBox="0 100 400 330" preserveAspectRatio="xMidYMin slice" aria-hidden="true" id="hsky">${starArt()}${shootSvg()}</svg>
       <div class="sh-in"><small>نجومنا · من ٢٢ يوليو ٢٠٢٥</small><b id="hd">${daysT}</b><span>يوم سوا</span><em id="hms"></em><i id="hmile"></i><span class="hbar"><i id="hbi"></i></span></div></button>
     ${(() => { const s = store.get('n-streak', {n:0}); return `<button class="schip stage" id="toAch"><span>🔥 ${s.n || 1} ${(s.n || 1) === 1 ? 'يوم' : (s.n || 1) === 2 ? 'يومين' : (s.n || 1) <= 10 ? 'أيام' : 'يوم'} ورا بعض</span><span>🏅 ${achGot().length} من ${ACH.length} وسام</span></button>`; })()}
@@ -2439,7 +2498,7 @@ function tHome(){
       <div id="bmsg"></div></div></div>
     <div class="sec">${card(null, `<h3>لون التطبيق</h3><div class="pals">${PALS.map(([k,c]) => `<button class="pal ${store.get('n-pal','wine') === k ? 'on' : ''}" data-pal="${k}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>`)}</div>`;
   const ta = document.getElementById('toAch'); if(ta) ta.addEventListener('click', () => { tab = 'ach'; render(); window.scrollTo({top:0}); });
-  bindBeat(); welcomeBack(); setTimeout(whatsNew, 700);
+  applySeason(); bindBeat(); welcomeBack(); setTimeout(whatsNew, 700);
   app.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { store.set('n-hv', b.dataset.v); const y = window.scrollY; tHome(); window.scrollTo({top:y}); }));
   const htick = () => { const el = document.getElementById('hms'); if(!el){ clearInterval(window._ht); return; }
     const ms = Date.now() - MET.getTime(), d = Math.floor(ms / 864e5), p2 = n => String(n).padStart(2,'0');
