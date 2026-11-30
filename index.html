@@ -1307,15 +1307,16 @@ function vnOpen(id){
   const isNewEnd = n.end && !found.includes(id);
   if(isNewEnd){ found.push(id); store.set('n-found', found); }
   let ov = document.getElementById('vnfs');
-  if(!ov){ ov = document.createElement('div'); ov.id = 'vnfs'; document.body.appendChild(ov); document.body.classList.add('noscroll'); }
+  if(ov) ov.remove(); ov = document.createElement('div'); ov.id = 'vnfs'; document.body.appendChild(ov); document.body.classList.add('noscroll');
   const title = n.end ? n.end : n.t.replace(/\{n\}/g, nm);
   const lines = toLines(String(n.p).replace(/\{n\}/g, nm));
   ov.innerHTML = `<div class="vfs-bg"><div class="vfs-blur">${svg(n.scene)}</div><div class="vfs-pic">${svg(n.scene)}</div></div><div class="vfs-shade"></div>
     <div class="vfs-top"><button id="vX" aria-label="سكري">✕</button><span class="vfs-t">${n.end ? `النهاية ${ENDS.indexOf(id) + 1} من ${ENDS.length} · ` : ''}${esc(title)}</span>
-      <button id="vLog">السجل</button>${hist.length > 1 ? '<button id="vBack">رجوع</button>' : ''}</div>
+      <button id="vMute" aria-label="الصوت">${SND.on ? '🔊' : '🔇'}</button><button id="vLog">السجل</button>${hist.length > 1 ? '<button id="vBack">رجوع</button>' : ''}</div>
     <div class="vfs-ch" id="vCh"></div>
     <div class="vfs-box" id="vBox"><b id="vWho" hidden></b><p id="vTxt"></p><span class="vfs-hint" id="vHint">المسي عشان تكملين</span></div>`;
   SND.play('paper'); if(AMB[n.scene]) SND.startAmb(AMB[n.scene]); else SND.stopAmb();
+  vMuteBind(ov, n.scene);
   const who = ov.querySelector('#vWho'), txt = ov.querySelector('#vTxt'), box = ov.querySelector('#vBox'), ch = ov.querySelector('#vCh'), hint = ov.querySelector('#vHint');
   let li = -1, typing = 0, full = '', done = false;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1674,13 +1675,14 @@ function tripVN(c, day){
   const tr = TRIPS[c], D = tr.days[day], scene = D.scene || tr.scene, nm = name || 'حبيبتي', read = trips[c] || [], picks = [];
   const R = t => String(t).replace(/\{n\}/g, nm);
   let ov = document.getElementById('vnfs');
-  if(!ov){ ov = document.createElement('div'); ov.id = 'vnfs'; document.body.appendChild(ov); document.body.classList.add('noscroll'); }
+  if(ov) ov.remove(); ov = document.createElement('div'); ov.id = 'vnfs'; document.body.appendChild(ov); document.body.classList.add('noscroll');
   ov.innerHTML = `<div class="vfs-bg"><div class="vfs-blur">${svg(scene)}</div><div class="vfs-pic" id="tPic">${svg(scene)}<div class="tod m" id="tTod"></div><span class="todl" id="tTodl">الصبح</span></div></div><div class="vfs-shade"></div>
-    <div class="vfs-top"><button id="vX" aria-label="سكري">✕</button><span class="vfs-t">${esc(c)} · اليوم ${day + 1} من ${tr.days.length} · ${esc(R(D.t))}</span><button id="vLog">السجل</button></div>
+    <div class="vfs-top"><button id="vX" aria-label="سكري">✕</button><span class="vfs-t">${esc(c)} · اليوم ${day + 1} من ${tr.days.length} · ${esc(R(D.t))}</span><button id="vMute" aria-label="الصوت">${SND.on ? '🔊' : '🔇'}</button><button id="vLog">السجل</button></div>
     <p class="vfs-tip" id="tTip">${esc(DAYCALM[day] || '')}<br><small>وفي أشياء مخبية بالرسمة، المسيها</small></p>
     <div class="vfs-ch" id="vCh"></div>
     <div class="vfs-box" id="vBox"><b id="vWho" hidden></b><p id="vTxt"></p><span class="vfs-hint" id="vHint">المسي عشان تكملين</span></div>`;
   SND.play('paper'); if(AMB[scene]) SND.startAmb(AMB[scene]); else SND.stopAmb();
+  vMuteBind(ov, scene);
   addHot(ov.querySelector('#tPic'), scene);
   const who = ov.querySelector('#vWho'), txt = ov.querySelector('#vTxt'), box = ov.querySelector('#vBox'), ch = ov.querySelector('#vCh'), hint = ov.querySelector('#vHint');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, log = [];
@@ -1736,6 +1738,7 @@ function tripVN(c, day){
   });
   moment(0);
 }
+function vMuteBind(ov, scene){ const b = ov.querySelector('#vMute'); if(!b) return; b.addEventListener('click', e => { e.stopPropagation(); SND.set(!SND.on); b.textContent = SND.on ? '🔊' : '🔇'; if(SND.on && AMB[scene]) SND.startAmb(AMB[scene]); header(); }); }
 function vnShut(){ const ov = document.getElementById('vnfs'); if(ov) ov.remove(); document.body.classList.remove('noscroll'); SND.stopAmb(); }
 function tTrip(){
   if(passView.album) return tAlbum();
@@ -2614,7 +2617,7 @@ function whatsNew(){
       <button class="ghost" id="nwSkip" style="margin-top:8px;border:0;font-size:14px">سكّري</button>`);
     m.querySelector('#nwNext').addEventListener('click', () => { if(i < L.length - 1){ i++; draw(); } else close(); });
     m.querySelector('#nwSkip').addEventListener('click', close);
-    const g = m.querySelector('#nwGo'); if(g) g.addEventListener('click', () => { close(); tab = k; window.scrollTo({top:0}); render(); });
+    const g = m.querySelector('#nwGo'); if(g) g.addEventListener('click', () => { close(); const [tb, gm] = ({stars2:['stars'], g48:['games', '2048']})[k] || [k]; tab = tb; game = gm || null; passView = null; window.scrollTo({top:0}); render(); });
   };
   draw(); document.body.appendChild(m);
 }

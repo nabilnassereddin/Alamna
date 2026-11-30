@@ -1,5 +1,5 @@
 // يخلي التطبيق يفتح بسرعة وحتى بدون نت. غيّر الرقم لما تعدل أي ملف.
-const V = 'alamna-v39';
+const V = 'alamna-v40';
 const FILES = ['./','index.html','trips1.js','trips2.js','trips3.js','trips4.js','trips4b.js','trips5.js','trips6.js','eps.js','eps2.js','extra.js','manifest.json','icon-192.png','icon-512.png','icon-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
