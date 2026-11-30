@@ -112,6 +112,13 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .pz button{min-height:0;padding:0;border:0;border-radius:0;background-size:300% 300%;transition:transform .15s}
 .pz button.blank{background:var(--tint) !important}
 .ghub{display:grid;gap:10px}
+.chal{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:6px 0 14px;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#ff6b4a,#c4313b);color:#fff;text-align:right;cursor:pointer;box-shadow:0 12px 24px -16px rgba(196,49,59,.9)}
+.chal small{font-size:13px;opacity:.85}.chal b{font:400 21px/1.3 Lalezar,serif}.chal span{font-size:13.5px;opacity:.9}
+.chal.done{background:linear-gradient(135deg,#3f7a4a,#2d5a37)}
+.toast{position:fixed;left:16px;right:16px;bottom:22px;z-index:80;background:#2a1640;color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 18px 40px -16px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:4px;animation:in .35s ease both}
+.toast b{font:400 20px Lalezar,serif;color:#ffd36b}.toast span{font-size:15px;line-height:1.6}
+.pzbar{display:flex;gap:8px;justify-content:center;margin-top:4px}.pzbar .ghost{flex:1}
+.stars3{font-size:26px;letter-spacing:4px;color:#ffc93c;text-align:center}
 .home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:150px;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:start;box-shadow:0 12px 26px -20px rgba(80,10,40,.5);transition:transform .15s}
 .tile:active{transform:scale(.97)}
@@ -1157,7 +1164,7 @@ function showMood(){
 }
 
 /* ---------- حفظ التقدم ---------- */
-const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps'];
+const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb'];
 const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 function backupCode(){ const o = {}; KEYS.forEach(k => { const v = store.get(k, null); if(v !== null) o[k] = v; }); return 'NONI-' + b64e(JSON.stringify(o)); }
@@ -1291,10 +1298,39 @@ function tDraw(){
 
 /* ---------- ألعاب ---------- */
 let game = null;
+/* تحدي اليوم */
+const CHAL = [
+ {g:'catch', t:'التقطي 20 قلب بجولة وحدة', ok:(k,v) => k === 'catch' && v.score >= 20},
+ {g:'xo', t:'اغلبي نوني بـ XO مرة وحدة', ok:k => k === 'xo'},
+ {g:'mem', t:'خلصي لعبة الذاكرة وجيبي ٣ نجوم', ok:(k,v) => k === 'mem' && v.stars === 3},
+ {g:'catch', t:'التقطي قلب ذهبي', ok:(k,v) => k === 'catch' && v.gold > 0},
+ {g:'pz', t:'رجعي رسمة البازل بأقل من 80 حركة', ok:(k,v) => k === 'pz' && v.moves < 80},
+ {g:'catch', t:'وصلي كومبو ×3 بالتقطي القلوب', ok:(k,v) => k === 'catch' && v.maxMult >= 3},
+ {g:'word', t:'حلي كلمة اليوم', ok:k => k === 'word'},
+ {g:'catch', t:'التقطي 40 قلب بجولة وحدة', ok:(k,v) => k === 'catch' && v.score >= 40},
+ {g:'pz', t:'حلي بازل ٤×٤', ok:(k,v) => k === 'pz' && v.n === 4},
+ {g:'mem', t:'خلصي المستوى الثالث بالذاكرة', ok:(k,v) => k === 'mem' && v.lvl === 3}
+];
+const CHAL_R = ['خلصتيه؟ طيب، الليلة فويس مني فيه كلمة وحدة: شاطرة.','تحدي اليوم خلص، وأنا فخور فيك بشكل مبالغ فيه.','فزتي. وأنا أصلاً كنت أدري.',
+ 'خلصتيه أسرع مما توقعت. لا تقولين لي كيف، خليه سر.','الجائزة: انتي تختارين موضوع مكالمة الليلة.','تحدي اليوم: تم. تحدي بكرة: أصعب، استعدي.',
+ 'ما فيه شي يوقف قدامك، حتى ألعابي.','قولي لي إنك خلصتيه، وأنا أقول لك ليش أحبك. صفقة؟','شطورة. والشطارة تستاهل رسالة طويلة الليلة.','حتى البارد يصفق لك الحين.'];
+const chalToday = () => CHAL[(dayNum() - 1) % CHAL.length];
+function chalReport(k, v = {}){
+  const d = dayNum(), s = store.get('n-chal', {d:0});
+  if(s.d === d && s.done) return;
+  if(!chalToday().ok(k, v)) return;
+  store.set('n-chal', {d, done:true});
+  const m = document.createElement('div'); m.className = 'toast';
+  m.innerHTML = `<b>خلصتي تحدي اليوم</b><span>${esc(CHAL_R[(d - 1) % CHAL_R.length])}</span>`;
+  document.body.appendChild(m); setTimeout(() => hearts(30), 150); setTimeout(() => m.remove(), 5200);
+}
+const chalDone = () => { const s = store.get('n-chal', {d:0}); return s.d === dayNum() && s.done; };
 function tGames(){
   if(game === 'xo') return gXO(); if(game === 'catch') return gCatch(); if(game === 'pz') return gPuzzle(); if(game === 'word') return gWord(); if(game === 'mem') return gMem();
   const best = store.get('n-best', 0), xs = store.get('n-xo', {w:0,l:0,d:0});
+  const ch = chalToday(), cd = chalDone();
   app.innerHTML = card('home', `<h2>ألعاب</h2><p>لما يطول الطفش، العبي. وكل فوز له رسالة مني.</p>
+    <button class="chal${cd ? ' done' : ''}" data-g="${ch.g}"><small>${cd ? 'تحدي اليوم ✓' : 'تحدي اليوم'}</small><b>${esc(ch.t)}</b><span>${cd ? 'خلصتيه. بكرة تحدي جديد.' : 'خلصيه وتطلع لك رسالة مني'}</span></button>
     <div class="ghub">
       <button class="choice go" data-g="xo">XO ضد نوني البارد <span style="font-size:14px;opacity:.8">فزتي ${xs.w} · خسرتي ${xs.l}</span></button>
       <button class="choice go" data-g="catch">التقطي القلوب <span style="font-size:14px;opacity:.8">أعلى نتيجة ${best}</span></button>
@@ -1327,7 +1363,7 @@ function gXO(){
     over = true; const xs = store.get('n-xo', {w:0,l:0,d:0}); xs[res]++; store.set('n-xo', xs);
     const t = res === 'w' ? 'فزتي! بس لا تقولين لأحد إن البارد خسر.' : res === 'l' ? 'فزت… بس الجولة الجاية لك، يمكن.' : 'تعادل. مثل نقاشاتنا، ما أحد يفوز.';
     draw(t); if(line) line.forEach(i => app.querySelector(`[data-i="${i}"]`).classList.add('win'));
-    if(res === 'w') hearts(26);
+    if(res === 'w'){ hearts(26); chalReport('xo'); }
     document.getElementById('xoEnd').innerHTML = `<button class="choice" id="again" style="justify-content:center;margin-top:10px">جولة ثانية</button>
       ${res === 'w' ? `<a class="btn wa" style="margin-top:10px" href="${wa('فزت عليك بـ XO يا نوني 😌')}" target="_blank" rel="noopener">قولي لنوني إنك فزتي</a>` : ''}`;
     document.getElementById('again').addEventListener('click', gXO);
@@ -1346,14 +1382,14 @@ function gXO(){
 
 /* التقطي القلوب */
 function gCatch(){
-  app.innerHTML = card(null, `${gBack()}<h2>التقطي القلوب</h2><p>حركي السلة بإصبعك. التقطي القلوب، وابعدي عن الثلج البارد. عندك 3 قلوب.</p>
+  app.innerHTML = card(null, `${gBack()}<h2>التقطي القلوب</h2><p>حركي السلة بإصبعك. التقطي القلوب، وابعدي عن الثلج البارد. القلب الذهبي بخمسة، والساعة تبطّئ كل شي. ولا تفوتين ولا قلب، عشان الكومبو يكبر.</p>
     <div class="gcv" id="gcv"><canvas id="gc"></canvas><div class="ov" id="gov"><div><h3 style="color:#fff">جاهزة؟</h3><button class="choice" id="gstart" style="justify-content:center">ابدي</button></div></div></div>
     <div id="gEnd"></div>`);
   const box = document.getElementById('gcv'), cv = document.getElementById('gc'), ctx = cv.getContext('2d');
   const dpr = Math.min(2, window.devicePixelRatio || 1); let W, H, raf = 0, running = false;
   const size = () => { W = cv.width = box.clientWidth * dpr; H = cv.height = box.clientHeight * dpr; };
   size();
-  let bx, items, score, lives, t, speed, last;
+  let bx, items, score, lives, t, speed, last, combo, maxMult, gold, slow, pops;
   const heart = (x, y, s, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y + s * .35);
     ctx.bezierCurveTo(x - s, y - s * .25, x - s * .45, y - s, x, y - s * .45); ctx.bezierCurveTo(x + s * .45, y - s, x + s, y - s * .25, x, y + s * .35); ctx.fill(); };
   const flake = (x, y, s) => { ctx.strokeStyle = '#cfe8ff'; ctx.lineWidth = 2.5 * dpr; ctx.beginPath();
@@ -1363,8 +1399,11 @@ function gCatch(){
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); move(e); }); cv.addEventListener('pointermove', move);
   const loop = now => {
     if(!running) return; const dt = Math.min(50, now - last) / 16.7; last = now; t += dt;
-    speed = (2.2 + t / 900) * dpr;
-    if(Math.random() < .035 * dt) items.push({x: (20 + Math.random() * (W / dpr - 40)) * dpr, y: -20 * dpr, cold: Math.random() < .28, s: (14 + Math.random() * 8) * dpr});
+    if(slow > 0) slow -= dt;
+    speed = (2.2 + t / 900) * dpr * (slow > 0 ? .5 : 1);
+    if(Math.random() < .035 * dt){ const r = Math.random(); const kind = r < .035 ? 'g' : r < .06 ? 't' : r < .33 ? 'c' : 'h';
+      items.push({x: (20 + Math.random() * (W / dpr - 40)) * dpr, y: -20 * dpr, kind, cold: kind === 'c', s: (kind === 'g' ? 22 : 14 + Math.random() * 8) * dpr}); }
+    const mult = combo >= 15 ? 3 : combo >= 8 ? 2 : 1;
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(255,255,255,.5)'; for(let k = 0; k < 30; k++) ctx.fillRect((k * 53 % 100) / 100 * W, (k * 37 % 100) / 100 * H, 2 * dpr, 2 * dpr);
     const by = H - 40 * dpr, bw = 64 * dpr;
@@ -1372,9 +1411,22 @@ function gCatch(){
     ctx.fillStyle = '#c4313b'; ctx.fillRect(bx - bw / 2 - 4 * dpr, by - 4 * dpr, bw + 8 * dpr, 6 * dpr);
     for(const it of items){ it.y += speed * dt * (it.cold ? 1.15 : 1);
       if(!it.hit && it.y > by - 6 * dpr && it.y < by + 18 * dpr && Math.abs(it.x - bx) < bw / 2 + 6 * dpr){ it.hit = true;
-        if(it.cold){ lives--; if(navigator.vibrate) navigator.vibrate(60); } else score++; }
-      if(!it.hit) it.cold ? flake(it.x, it.y, it.s * .8) : heart(it.x, it.y, it.s, it.s > 18 * dpr ? '#ff6b4a' : '#f07ea0'); }
+        if(it.kind === 'c'){ lives--; combo = 0; if(navigator.vibrate) navigator.vibrate(60); pops.push({x:it.x, y:by - 20 * dpr, t:'برد!', c:'#cfe8ff', l:40}); }
+        else if(it.kind === 'g'){ score += 5 * mult; gold++; combo++; pops.push({x:it.x, y:by - 20 * dpr, t:'+' + 5 * mult, c:'#ffc93c', l:50}); if(navigator.vibrate) navigator.vibrate(20); }
+        else if(it.kind === 't'){ slow = 300; pops.push({x:it.x, y:by - 20 * dpr, t:'بطّئي…', c:'#fff', l:50}); }
+        else { score += mult; combo++; if(mult > 1) pops.push({x:it.x, y:by - 14 * dpr, t:'+' + mult, c:'#fff', l:30}); }
+        maxMult = Math.max(maxMult, combo >= 15 ? 3 : combo >= 8 ? 2 : 1); }
+      if(!it.hit){
+        if(it.kind === 'c') flake(it.x, it.y, it.s * .8);
+        else if(it.kind === 'g'){ ctx.shadowColor = '#ffc93c'; ctx.shadowBlur = 18 * dpr; heart(it.x, it.y, it.s, '#ffc93c'); ctx.shadowBlur = 0; }
+        else if(it.kind === 't'){ ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(it.x, it.y, 13 * dpr, 0, 7); ctx.fill(); ctx.strokeStyle = '#5a2d91'; ctx.lineWidth = 2.5 * dpr; ctx.beginPath(); ctx.moveTo(it.x, it.y); ctx.lineTo(it.x, it.y - 8 * dpr); ctx.moveTo(it.x, it.y); ctx.lineTo(it.x + 6 * dpr, it.y); ctx.stroke(); }
+        else heart(it.x, it.y, it.s, it.s > 18 * dpr ? '#ff6b4a' : '#f07ea0');
+        if(it.kind === 'h' && it.y > H) { combo = 0; it.hit = true; } } }
     items = items.filter(it => !it.hit && it.y < H + 30 * dpr);
+    ctx.textAlign = 'center'; for(const pp of pops){ pp.y -= 1.2 * dt * dpr; pp.l -= dt; ctx.globalAlpha = Math.max(0, pp.l / 40); ctx.fillStyle = pp.c; ctx.font = `${18 * dpr}px Lalezar, serif`; ctx.fillText(pp.t, pp.x, pp.y); }
+    ctx.globalAlpha = 1; pops = pops.filter(pp => pp.l > 0);
+    if(slow > 0){ ctx.fillStyle = 'rgba(160,190,255,.12)'; ctx.fillRect(0, 0, W, H); }
+    if(mult > 1){ ctx.fillStyle = '#ffc93c'; ctx.font = `${18 * dpr}px Lalezar, serif`; ctx.textAlign = 'right'; ctx.fillText(`كومبو ×${mult}`, W - 14 * dpr, 54 * dpr); }
     ctx.fillStyle = '#fff'; ctx.font = `${20 * dpr}px Lalezar, serif`; ctx.textAlign = 'right'; ctx.fillText(`${score}`, W - 14 * dpr, 30 * dpr);
     for(let k = 0; k < 3; k++) heart(18 * dpr + k * 26 * dpr, 24 * dpr, 10 * dpr, k < lives ? '#ff6b4a' : 'rgba(255,255,255,.25)');
     if(lives <= 0) return over();
@@ -1382,6 +1434,7 @@ function gCatch(){
   };
   const over = () => {
     stop(); const best = store.get('n-best', 0), nb = score > best; if(nb) store.set('n-best', score);
+    chalReport('catch', {score, gold, maxMult});
     const msg = score >= 50 ? 'خمسين قلب؟ هذا أكثر من اللي يقدر البارد يتحمله.' : score >= 25 ? 'التقطتي قلوب كثيرة، بس قلبي التقطتيه من أول مرة.' : score >= 10 ? 'حلو! بس أعرف إنك تقدرين أكثر.' : 'الثلج غلبك هالمرة. البارد دايم يعطل الأشياء الحلوة.';
     document.getElementById('gov').style.display = 'grid';
     document.getElementById('gov').innerHTML = `<div><h3 style="color:#fff;font-size:34px">${score} قلب</h3><p style="color:#fff">${nb ? 'أعلى نتيجة جديدة! ' : ''}${esc(msg)}</p>
@@ -1390,7 +1443,7 @@ function gCatch(){
     document.getElementById('gEnd').innerHTML = `<a class="btn wa" style="margin-top:12px" href="${wa(`التقطت ${score} قلب يا نوني. حاول تغلبني.`)}" target="_blank" rel="noopener">أرسلي نتيجتك لنوني</a>`;
     if(nb && score > 0) hearts(20);
   };
-  const start = () => { size(); bx = W / 2; items = []; score = 0; lives = 3; t = 0; document.getElementById('gov').style.display = 'none'; document.getElementById('gEnd').innerHTML = '';
+  const start = () => { size(); bx = W / 2; items = []; score = 0; lives = 3; t = 0; combo = 0; maxMult = 1; gold = 0; slow = 0; pops = []; document.getElementById('gov').style.display = 'none'; document.getElementById('gEnd').innerHTML = '';
     running = true; last = performance.now(); raf = requestAnimationFrame(loop); };
   document.getElementById('gstart').addEventListener('click', start);
   bindBack(stop);
@@ -1403,24 +1456,29 @@ let pzIdx = 0;
 function gPuzzle(){
   const k = PZ_SCENES[pzIdx % PZ_SCENES.length];
   const img = `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg(k).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ')).replace(/'/g, '%27')}')`;
-  let tiles = [0,1,2,3,4,5,6,7,8], moves = 0, done = false;
-  const nb = i => [i-3, i+3, i%3 ? i-1 : -1, i%3 < 2 ? i+1 : -1].filter(j => j >= 0 && j < 9);
-  for(let s = 0; s < 120; s++){ const e = tiles.indexOf(8), o = nb(e); const j = o[Math.floor(Math.random() * o.length)]; [tiles[e], tiles[j]] = [tiles[j], tiles[e]]; }
-  if(tiles.every((v,i) => v === i)){ [tiles[7], tiles[8]] = [tiles[8], tiles[7]]; [tiles[6], tiles[7]] = [tiles[7], tiles[6]]; }
+  const N = store.get('n-pzn', 3), NN = N * N, BL = NN - 1, bkey = k + N, bests = store.get('n-pzb', {});
+  let tiles = Array.from({length:NN}, (_,i) => i), moves = 0, done = false;
+  const nb = i => [i-N, i+N, i%N ? i-1 : -1, i%N < N-1 ? i+1 : -1].filter(j => j >= 0 && j < NN);
+  let prev = -1;
+  for(let s = 0; s < (N === 3 ? 120 : 260); s++){ const e = tiles.indexOf(BL), o = nb(e).filter(j => j !== prev); const j = o[Math.floor(Math.random() * o.length)]; [tiles[e], tiles[j]] = [tiles[j], tiles[e]]; prev = e; }
+  if(tiles.every((v,i) => v === i)){ const e = tiles.indexOf(BL), j = nb(e)[0]; [tiles[e], tiles[j]] = [tiles[j], tiles[e]]; }
   const draw = () => {
     app.innerHTML = card(null, `${gBack()}<h2>بازل الرسمات</h2><p>اضغطي على أي قطعة جنب المربع الفاضي عشان تتحرك، ورجعي الرسمة.</p>
-      <div class="pz">${tiles.map((t,i) => t === 8 && !done ? `<button class="blank" disabled aria-label="فاضي"></button>`
-        : `<button data-p="${i}" aria-label="قطعة" style="background-image:${img};background-position:${(t%3)*50}% ${Math.floor(t/3)*50}%"></button>`).join('')}</div>
-      <p class="kick">الحركات: ${moves}</p><div id="pzEnd"></div>
+      <div class="pzbar"><button class="ghost" data-n="3" style="${N === 3 ? 'background:var(--coral);color:#fff;border-color:var(--coral)' : ''}">٣×٣ سهل</button><button class="ghost" data-n="4" style="${N === 4 ? 'background:var(--coral);color:#fff;border-color:var(--coral)' : ''}">٤×٤ صعب</button></div>
+      <div class="pz" style="grid-template-columns:repeat(${N},1fr)">${tiles.map((t,i) => t === BL && !done ? `<button class="blank" disabled aria-label="فاضي"></button>`
+        : `<button data-p="${i}" aria-label="قطعة" style="background-image:${img};background-size:${N*100}% ${N*100}%;background-position:${(t%N)*100/(N-1)}% ${Math.floor(t/N)*100/(N-1)}%"></button>`).join('')}</div>
+      <p class="kick">الحركات: ${moves}${bests[bkey] ? ` · أفضل نتيجة لهالرسمة: ${bests[bkey]}` : ''}</p><div id="pzEnd"></div>
       <div class="row"><button class="ghost" id="pzNew">رسمة ثانية</button><button class="ghost" id="pzPeek">شوفي الرسمة</button></div>
       <div id="peek"></div>`);
     bindBack();
     app.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { if(done) return; const i = +b.dataset.p, e = tiles.indexOf(8);
       if(nb(e).includes(i)){ [tiles[e], tiles[i]] = [tiles[i], tiles[e]]; moves++; if(tiles.every((v,x) => v === x)){ done = true; draw(); win(); } else draw(); } }));
+    app.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { store.set('n-pzn', +b.dataset.n); gPuzzle(); }));
     document.getElementById('pzNew').addEventListener('click', () => { pzIdx++; gPuzzle(); });
     document.getElementById('pzPeek').addEventListener('click', () => { const p = document.getElementById('peek'); p.innerHTML = p.innerHTML ? '' : `<div class="pic" style="border-radius:14px;overflow:hidden;margin-top:10px">${svg(k)}</div>`; });
   };
-  const win = () => { hearts(24); document.getElementById('pzEnd').innerHTML = `<div class="gift stage"><small>رجعتيها بـ ${moves} حركة</small><strong>${moves < 40 ? 'سريعة! مثل ما تعصبين، بس بشي حلو.' : 'خلصتيها. والصبر هذا تعلمتيه مني.'}</strong></div>
+  const win = () => { hearts(24); const isB = !bests[bkey] || moves < bests[bkey]; if(isB){ bests[bkey] = moves; store.set('n-pzb', bests); } chalReport('pz', {moves, n:N});
+    document.getElementById('pzEnd').innerHTML = `<div class="gift stage"><small>رجعتيها بـ ${moves} حركة${isB ? ' · أفضل نتيجة لك!' : ''}</small><strong>${moves < 40 ? 'سريعة! مثل ما تعصبين، بس بشي حلو.' : 'خلصتيها. والصبر هذا تعلمتيه مني.'}</strong></div>
     <a class="btn wa" href="${wa(`حليت بازل الرسمة بـ ${moves} حركة يا نوني`)}" target="_blank" rel="noopener">قولي لنوني</a>`; };
   draw();
 }
@@ -1490,7 +1548,7 @@ function tHome(){
    ['scratch','كرت اليوم', scrNew ? 'كرت جديد يستناك' : 'انكشف كرت اليوم', scrNew, '#9b3a62'],
    ['story','القصص', epNew ? `حلقة جديدة: ${SERIES.days[epOpen-1].t}` : `${found.length} من ${ENDS.length} نهاية`, epNew, '#6b1d3e'],
    ['pass','جوازنا', passNew ? `بلد جديد: ${lastC}` : `${open} من ${PLACES.length} بلد`, passNew, '#4f8fd6'],
-   ['games','ألعاب', (wordState().d === d && wordState().done) ? 'XO، قلوب، بازل، ذاكرة' : 'كلمة اليوم جاهزة', !(wordState().d === d && wordState().done), '#3f7a4a'],
+   ['games','ألعاب', !(wordState().d === d && wordState().done) ? 'كلمة اليوم جاهزة' : !chalDone() ? 'تحدي اليوم ينتظرك' : 'خلصتي الكلمة والتحدي', !(wordState().d === d && wordState().done) || !chalDone(), '#3f7a4a'],
    ['draw','ارسمي لي', 'ارسمي وأرسلي لنوني', false, '#f07ea0'],
    ['calm','مزاجك؟', 'كيف حالك اليوم؟', false, '#7a4256'],
    ['openwhen','افتحي لما…', `${OPENW.length - owOpen.length} ظرف مسكّر`, false, '#e8354a'],
@@ -1658,16 +1716,15 @@ const WORDS = [
  ['زعلتي','اللي يصير بسرعة، ويروح بسرعة.','زعلتي. وأنا بارد، وتهدين. فريق ما ينغلب.'],
  ['قلوبي','اللي تلتقطينه باللعبة من فوق.','قلوبي. كلها لك.'],
  ['طوكيو','أول بلد بالجواز، فيها ساكورا.','طوكيو. ويدك بيدي بشيبويا.'],
- ['نجومك','اللي عدّيناها بالمغرب ونسيتي العد.','نجومك. وللحين ما خلصنا عد.'],
+ ['نجومك','اللي نعدها سوا، ونسيتي العد كل مرة.','نجومك. وللحين ما خلصنا عد.'],
  ['قهوتك','تشربينها الصبح، وبلندن كانت بكوب باص أحمر.','قهوتك. وأبي أكون أول واحد يسويها لك.'],
  ['لقانا','الشي اللي أنتظره أكثر من أي سفر.','لقانا. قريب، وعد.'],
  ['وعدتك','كل رحلة بالجواز فيها واحد من هذا.','وعدتك. وأوفي.'],
  ['باريس','فيها برج يلمع كل ساعة.','باريس. وأطالع وجهك قدام البرج.'],
- ['فانوس','جبناه من مراكش، ويرسم نجوم على الجدار.','فانوس. وبيتنا كله نجوم.'],
+ ['فانوس','ورقي، من كيوتو، ويضوي بيتنا بالمسلسل.','فانوس. وبيتنا كله ضو.'],
  ['مطرنا','بلندن، ومظلة وحدة لنا الثنين.','مطرنا. وتبللت، وعصبتي، وابتسمت.'],
  ['حبيبي','اللي تقولينها لي لما تهدين.','حبيبي. قوليها أكثر.'],
  ['صبرنا','اللي يخلي اللقا أحلى.','صبرنا. ويستاهل.'],
- ['بالون','طرنا فيه فوق كبادوكيا.','بالون. وطرنا، وما طحنا.'],
  ['شمسنا','اللي ما تغيب، حتى بالليل.','شمسنا. وهي انتي.'],
  ['قطتنا','بيضا، اسمها ثلجة، وتطالعك ببرود تعلمته مني.','قطتنا. أكليها اليوم لا تنسين.'],
  ['نجمتي','الصغيرة اللي جنب القلب بسمانا.','نجمتي. وهي انتي.'],
@@ -1685,7 +1742,6 @@ const WORDS = [
  ['سهرنا','على الجوال، لين نام واحد فينا.','سهرنا. وانتي اللي تنامين أول.'],
  ['غرامك','اللي ما له دوا، ولا أبي له دوا.','غرامك. والله.'],
  ['عشقنا','أكبر من كلمة حب.','عشقنا. وما يتوصف.'],
- ['بحرنا','بالمالديف، ميته شفافة وسمك ملون.','بحرنا. وماشين على رمله.'],
  ['كيوتو','باليابان، فيها معابد وأشجار حمرا.','كيوتو. وبوابات حمرا ورا بعض.'],
  ['زيورخ','بسويسرا، جنب البحيرة والجبال.','زيورخ. وبعدها الكوخ والثلج.'],
  ['نونيك','أنا، بس الصيغة اللي تقولينها لما تبين شي.','نونيك. ويسوي اللي تبين.'],
@@ -1708,7 +1764,9 @@ const WORDS = [
  ['وحشتك','أدري، وانتي وحشتيني أكثر.','وحشتك. وقوليها.'],
  ['تهدين','بعد كل عصبية، دايم.','تهدين. وأنا أنتظرك.'],
  ['برودي','اللي تعصبين منه، ويطلع إنه صبر.','برودي. وبدفى معك.'],
- ['سمانا','سما ٢٢ يوليو، فيها قلب من نجوم.','سمانا. افتحي نجومنا.']
+ ['سمانا','سما ٢٢ يوليو، فيها قلب من نجوم.','سمانا. افتحي نجومنا.'],
+ ['بالون','طرنا فيه فوق كبادوكيا.','بالون. وطرنا، وما طحنا.'],
+ ['بحرنا','بالمالديف، ميته شفافة وسمك ملون.','بحرنا. وماشين على رمله.']
 ];
 const AR_KB = [['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج'],['ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط'],['ذ','ء','ر','و','ز','ظ','د']];
 const wordState = () => store.get('n-word', {d:0});
@@ -1738,7 +1796,7 @@ function gWord(){
     document.getElementById('kEnter').addEventListener('click', () => {
       if(cur.length < 5){ document.getElementById('wmsg').textContent = 'لازم خمس حروف'; return; }
       st.g.push(cur.join('')); const won = cur.join('') === W[0]; cur = [];
-      if(won || st.g.length >= 6){ st.done = true; st.won = won; if(won) setTimeout(() => hearts(24), 200); }
+      if(won || st.g.length >= 6){ st.done = true; st.won = won; if(won){ setTimeout(() => hearts(24), 200); chalReport('word'); } }
       store.set('n-word', st); draw();
     });
   };
@@ -1779,7 +1837,9 @@ function gMem(){
         [a, c].forEach(k => app.querySelector(`[data-m="${k}"]`).classList.add('ok'));
         if(matched.size === deck.length){
           const next = Math.min(3, lvl + 1); store.set('n-memlvl', lvl === 3 ? 3 : next); hearts(22);
-          document.getElementById('mEnd').innerHTML = `<div class="gift stage"><small>خلصتي المستوى ${lvl} بـ ${moves} حركة</small><strong>${lvl < 3 ? 'ذاكرتك قوية. بس لا تتذكرين المرات اللي كنت فيها بارد.' : 'خلصتي كل المستويات! ذاكرتك أقوى من ذاكرتي، وأنا أتذكر كل شي عنك.'}</strong></div>
+          const stars = moves <= pairs + 3 ? 3 : moves <= Math.round(pairs * 1.7) ? 2 : 1, mb = store.get('n-memb', {}), isB = !mb[lvl] || moves < mb[lvl];
+          if(isB){ mb[lvl] = moves; store.set('n-memb', mb); } chalReport('mem', {lvl, moves, stars});
+          document.getElementById('mEnd').innerHTML = `<div class="gift stage"><div class="stars3">${'★'.repeat(stars)}<span style="opacity:.25">${'★'.repeat(3 - stars)}</span></div><small>خلصتي المستوى ${lvl} بـ ${moves} حركة${isB ? ' · أفضل نتيجة لك!' : ` · أفضل نتيجة: ${mb[lvl]}`}</small><strong>${lvl < 3 ? 'ذاكرتك قوية. بس لا تتذكرين المرات اللي كنت فيها بارد.' : 'خلصتي كل المستويات! ذاكرتك أقوى من ذاكرتي، وأنا أتذكر كل شي عنك.'}</strong></div>
             <button class="choice" id="mNext" style="justify-content:center;margin-top:10px">${lvl < 3 ? 'المستوى الجاي' : 'العبي مرة ثانية'}</button>
             <a class="btn wa" style="margin-top:10px" href="${wa(`خلصت مستوى ${lvl} بلعبة الذاكرة بـ ${moves} حركة`)}" target="_blank" rel="noopener">قولي لنوني</a>`;
           document.getElementById('mNext').addEventListener('click', gMem);
@@ -1793,7 +1853,7 @@ function gMem(){
 const OPENW = [
  ['تشتاقين لي','إذا فتحتي هذا، يعني اشتقتي. وأنا؟ أنا مشتاق من قبل لا تفتحينه. سكري عيونك ثانية، وتخيلي صوتي يقول اسمك. هذا أنا، قريب أكثر مما تحسين. وكل يوم بعيد، يقربنا يوم من اللقا.'],
  ['تعصبين علي','عصبي براحتك. ترا أدري إن عصبيتك خوف، وأدري إنك بعد دقيقة بتهدين. بس قبل لا تكملين، تذكري: أنا آسف، حتى لو ما أدري على وش. وأنا هنا، ما رحت مكان، أنتظرك على الجهة الثانية من العصبية.'],
- ['ما تقدرين تنامين','الساعة متأخرة وانتي صاحية؟ حطي الجوال جنبك، وتنفسي ببطء: شهيق، زفير. تخيلي إنك بسويسرا بالكوخ، والثلج ينزل برا، والمدفأة شغالة، وأنا جالس جنبك ساكت. نامي، وأنا أحرسك من بعيد.'],
+ ['ما تقدرين تنامين','الساعة متأخرة وانتي صاحية؟ حطي الجوال جنبك، وتنفسي ببطء: شهيق، زفير. تخيلي إنك بكوخ بالجبل، والثلج ينزل برا، والمدفأة شغالة، وأنا جالس جنبك ساكت. نامي، وأنا أحرسك من بعيد.'],
  ['يكون يومك صعب','اليوم صعب؟ ما يحتاج تكونين قوية الحين. اتركي كل شي، واشربي شي دافي، واتصلي علي إذا تقدرين. وإذا ما تقدرين، اقري هذا: أنا فخور فيك، بكل يوم، حتى الأيام اللي تحسين فيها إنك ما سويتي شي. بكرة أحسن، وأنا معك فيه.'],
  ['تضحكين على شي وأنا مو جنبك','ضحكتي؟ على وش؟ احكي لي! أكره إن في ضحكة منك راحت بدون ما أسمعها. أرسلي فويس الحين واحكي لي القصة كلها، حتى لو ما تضحك بالإعادة.'],
  ['تحسين إنك لحالك','ما انتي لحالك. حتى لو المسافة طويلة، وحتى لو أنا مشغول، انتي ببالي. افتحي رسايل اليوم القديمة، كل وحدة انكتبت وأنا أفكر فيك. انتي ما كنتي لحالك ولا يوم.'],
