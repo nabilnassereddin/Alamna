@@ -190,6 +190,11 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .sky .cl{animation:drift 38s linear infinite -14s}.sky .cl2{animation:drift 60s linear infinite -38s}
 @keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(460px)}}
 .sky .tw{animation:tw 2.6s ease-in-out infinite}
+.pic .fall{animation:sfall 9s linear infinite}@keyframes sfall{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+.pic .rainA{animation:srain .5s linear infinite}@keyframes srain{from{transform:translate(0,-16px)}to{transform:translate(-6px,0)}}
+.pic .bob{animation:sbob 3s ease-in-out infinite}@keyframes sbob{50%{transform:translateY(2px) rotate(-.6deg)}}
+.pic .blink circle,.pic use.blink{animation:sblink 1.6s ease-in-out infinite}@keyframes sblink{50%{opacity:.2}}
+.pic .smoke{animation:ssmoke 4s ease-in-out infinite}@keyframes ssmoke{50%{transform:translate(4px,-6px);opacity:.35}}
 @keyframes tw{50%{opacity:.15}}
 .sky .rise{animation:rise 2.5s ease-out both}@keyframes rise{from{transform:translateY(40px)}to{transform:none}}
 .sky .shoot{animation:shoot 9s linear infinite 3s;opacity:0}
@@ -321,7 +326,7 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .sz.on{background:var(--btn);color:var(--btnink)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 body.hid *{animation-play-state:paused !important}
-@media (prefers-reduced-motion:reduce){#cat,.cfloat,.zz,#bowl{animation:none !important}.shero .tw,.starsky .tw{animation:none !important}.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
+@media (prefers-reduced-motion:reduce){.pic .fall,.pic .rainA,.pic .bob,.pic .blink circle,.pic .smoke{animation:none !important}#cat,.cfloat,.zz,#bowl{animation:none !important}.shero .tw,.starsky .tw{animation:none !important}.rot,.cat-tail,.cat-eye{animation:none !important}.sky *{animation:none !important}.bh.hold{animation:none}.hb{display:none}.env-seal{animation:none}.stamping{animation:none}.stage{animation:none}.breath .ring{animation:none;transform:scale(.8)}.wheel .disc{transition:none}}
 @media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -523,33 +528,92 @@ const scenes = {
     <g fill="#fff" opacity=".85"><ellipse cx="80" cy="200" rx="90" ry="26"/><ellipse cx="150" cy="215" rx="80" ry="24"/><ellipse cx="330" cy="232" rx="110" ry="28"/><ellipse cx="40" cy="235" rx="80" ry="22"/></g>
     <path d="M150 112q-6 30 0 40" stroke="#fff" stroke-width="2" stroke-dasharray="4 6" fill="none" opacity=".6"/>
     <g transform="translate(200 96) rotate(-12)" fill="#2b0f1f"><rect x="-46" y="-6" width="92" height="12" rx="6"/><path d="M-6-4l-20-30h12l26 30z"/><path d="M-6 4l-20 30h12l26-30z"/><path d="M-44-4l-8-14h8l10 14z"/></g>`,
-  sakura: () => `<rect width="400" height="260" fill="url(#blush)"/>
-    <path d="M70 260V150q-4-40 20-70M90 120q30-20 60-14M80 150q-30-20-50-10" stroke="#3a1424" stroke-width="12" fill="none" stroke-linecap="round"/>
-    <g fill="#f07ea0">${[[90,70,46],[150,96,40],[40,120,38],[120,40,34],[30,70,30],[190,70,28]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" opacity=".85"/>`).join('')}</g>
-    <g fill="#ffc2d3">${[[110,60,24],[60,100,22],[160,80,20],[80,40,18]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
-    ${petals.map(([x,y,r])=>`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${r.toFixed(1)}" ry="${(r/2).toFixed(1)}" fill="#f07ea0" opacity=".7"/>`).join('')}
-    <rect y="226" width="400" height="34" fill="#e9a8b8"/>${couple(230,232,1.05,'#3a1424')}`,
-  rain: () => `<rect width="400" height="260" fill="url(#grey)"/>
-    <g fill="#2a1a30"><rect x="20" y="120" width="60" height="140"/><rect x="290" y="40" width="34" height="220"/><path d="M290 40l17-26 17 26z"/><rect x="330" y="140" width="70" height="120"/><rect x="90" y="150" width="50" height="110"/></g>
-    <circle cx="307" cy="70" r="11" fill="#ffe6b8"/>
-    <g stroke="#e8d6ea" stroke-width="1.5" opacity=".45">${Array.from({length:40},(_,i)=>{const x=(i*37)%400,y=(i*53)%220;return `<path d="M${x} ${y}l-6 16"/>`}).join('')}</g>
-    <rect y="230" width="400" height="30" fill="#3a2a3e"/>
-    <path d="M170 168q32-34 64 0z" fill="#ff6b4a"/><rect x="201" y="168" width="2" height="36" fill="#22091a"/>${couple(186,232,1)}`,
-  colors: () => `<rect width="400" height="260" fill="#ffd9c2"/><circle cx="330" cy="50" r="60" fill="url(#glow)"/><circle cx="330" cy="50" r="22" fill="#fff1d6"/>
-    ${[['#ff6b4a',0,90],['#f7c948',56,70],['#4f8fd6',108,96],['#f07ea0',170,80],['#6bbf8a',228,104],['#9b3a62',292,76],['#f7c948',350,92]].map(([c,x,h])=>`<rect x="${x}" y="${190-h}" width="58" height="${h}" fill="${c}"/><rect x="${x+12}" y="${200-h}" width="12" height="16" fill="#fff" opacity=".7"/><rect x="${x+34}" y="${200-h}" width="12" height="16" fill="#fff" opacity=".7"/><rect x="${x+22}" y="${166}" width="14" height="24" fill="#3a1424" opacity=".6"/>`).join('')}
-    <rect y="190" width="400" height="70" fill="#3c6f9c"/>${waves(204)}
-    <path d="M120 226q60 10 120 0l-10 10h-100z" fill="#22091a"/><path d="M234 214q8-6 6 12" stroke="#22091a" stroke-width="3" fill="none"/>${couple(166,226,.7)}`,
-  paris: () => `${nightSky(50)}<rect y="200" width="400" height="60" fill="#2b0f1f"/>
-    <circle cx="200" cy="120" r="90" fill="url(#glow)" opacity=".5"/>
-    <path d="M200 30L188 110L170 200H186L200 150L214 200H230L212 110Z" fill="#22091a"/><rect x="180" y="104" width="40" height="8" fill="#22091a"/><rect x="172" y="150" width="56" height="8" fill="#22091a"/>
-    <g fill="#ffe6b8">${[60,80,100,120,140].map(y=>`<circle cx="${200+(y-30)*.18}" cy="${y}" r="1.6"/><circle cx="${200-(y-30)*.18}" cy="${y}" r="1.6"/>`).join('')}</g>
-    <g fill="#3a1424"><rect x="0" y="170" width="90" height="40"/><rect x="300" y="160" width="100" height="50"/></g>${couple(260,232,.95,'#14050f')}`,
-  snow: () => `<linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b8c8"/><stop offset="1" stop-color="#ffe6d6"/></linearGradient><rect width="400" height="260" fill="url(#dawn)"/>
-    <path d="M0 200L80 90L130 140L210 40L290 150L340 100L400 160V260H0z" fill="#9b6a86"/>
-    <path d="M80 90L100 118L88 116L72 124ZM210 40L238 80L222 76L206 86L194 74ZM340 100L356 122L340 118L326 124Z" fill="#fff"/>
-    <path d="M0 230Q200 200 400 226V260H0z" fill="#fff"/><g fill="#5a2148"><path d="M60 230l10-30 10 30z"/><path d="M84 232l8-24 8 24z"/><path d="M330 228l10-30 10 30z"/></g>
-    <rect x="250" y="196" width="40" height="30" fill="#8a3a5c"/><path d="M244 198h52l-26-18z" fill="#fff"/><rect x="262" y="206" width="10" height="10" fill="#ffd48a"/>
-    ${couple(170,240,.95)}${Array.from({length:30},(_,i)=>`<circle cx="${(i*67)%400}" cy="${(i*41)%200}" r="1.6" fill="#fff" opacity=".8"/>`).join('')}`,
+  sakura: () => `<linearGradient id="jpS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd3dc"/><stop offset=".6" stop-color="#ffeef0"/><stop offset="1" stop-color="#fff7ef"/></linearGradient>
+    <rect width="400" height="260" fill="url(#jpS)"/><circle cx="318" cy="58" r="40" fill="#fff" opacity=".55"/><circle cx="318" cy="58" r="22" fill="#ffb9a8" opacity=".8"/>
+    <path d="M220 168L292 70Q300 62 308 70L380 168Z" fill="#b9a6c9"/><path d="M278 88L292 70Q300 62 308 70L322 88L314 92L306 86L300 94L292 86L284 92Z" fill="#fff"/>
+    <path d="M-10 176Q60 150 140 168T300 160T420 172V260H-10Z" fill="#e9c7d2"/>
+    <g transform="translate(330 98)" fill="#c4313b"><rect x="-3" y="-34" width="6" height="12" fill="#5a2148"/>
+      ${[0,1,2,3,4].map(i=>`<rect x="${-14+i*1.6}" y="${-22+i*16}" width="${28-i*3.2}" height="10" fill="#e8c9a8"/><path d="M${-26+i*-2} ${-14+i*16}h${52+i*4}l-8-8h${-36-i*4}z"/>`).join('')}
+      <rect x="-16" y="56" width="32" height="12" fill="#e8c9a8"/></g>
+    <g transform="translate(250 162)" fill="#c4313b"><rect x="-26" y="-34" width="5" height="38"/><rect x="21" y="-34" width="5" height="38"/><path d="M-36-40h72l-4 7h-64z"/><rect x="-30" y="-28" width="60" height="4"/></g>
+    <path d="M150 260Q190 220 260 206Q300 198 330 200" stroke="#f3dccf" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <rect y="226" width="400" height="34" fill="#e3a9b7"/>
+    <g fill="#8a6a72"><rect x="176" y="196" width="10" height="4"/><rect x="178" y="200" width="6" height="12"/><rect x="172" y="190" width="18" height="6" rx="2"/><rect x="179" y="182" width="4" height="8"/></g>
+    <path d="M70 260V160q-6-44 22-80M86 128q34-24 70-14M80 158q-34-22-58-10M92 92q10-26 34-34" stroke="#4a1f2e" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <g>${[[90,66,48,'#f49ab0'],[150,96,42,'#f7a8bc'],[38,118,40,'#f49ab0'],[124,38,36,'#f7b6c6'],[28,66,32,'#f7a8bc'],[192,72,30,'#f49ab0'],[60,30,28,'#f7b6c6']].map(([x,y,r,c])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('')}</g>
+    <g fill="#ffd3df">${[[108,56,24],[58,98,22],[160,82,20],[84,32,18],[30,58,14],[196,62,14],[132,112,16]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+    <g fill="#fff" opacity=".7">${[[100,48,6],[150,78,5],[50,92,5],[120,24,4],[186,58,4]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+    <g class="fall">${petals.map(([x,y,r],i)=>`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${r.toFixed(1)}" ry="${(r/2).toFixed(1)}" fill="${i%2?'#f07ea0':'#ffc2d3'}" opacity=".85" transform="rotate(${i*37%180} ${x.toFixed(0)} ${y.toFixed(0)})"/>`).join('')}</g>
+    ${couple(230,232,1.05,'#3a1424')}`,
+  rain: () => `<linearGradient id="ukS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2945"/><stop offset=".7" stop-color="#6f5a7e"/><stop offset="1" stop-color="#9a7d94"/></linearGradient>
+    <linearGradient id="ukW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a52"/><stop offset="1" stop-color="#241a2c"/></linearGradient>
+    <rect width="400" height="260" fill="url(#ukS)"/>
+    <g fill="#3b2f4c">${[[0,150,44],[40,138,30],[70,156,40],[110,142,26],[130,160,44],[340,150,30],[370,140,30]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${260-y}"/>`).join('')}</g>
+    <g fill="#2a1f36"><rect x="200" y="118" width="86" height="92"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${202+i*12} 118v-10l4-6 4 6v10z"/>`).join('')}</g>
+    <g fill="#ffcf8a" opacity=".55">${[0,1,2,3,4,5].map(i=>`<rect x="${208+i*13}" y="134" width="4" height="10"/><rect x="${208+i*13}" y="156" width="4" height="10"/>`).join('')}</g>
+    <g fill="#241a30"><rect x="290" y="48" width="34" height="162"/><path d="M290 48l17-30 17 30z"/><rect x="304" y="6" width="6" height="14"/><rect x="286" y="88" width="42" height="6"/></g>
+    <circle cx="307" cy="70" r="13" fill="#ffe6b8"/><circle cx="307" cy="70" r="24" fill="url(#glow)" opacity=".6"/><path d="M307 70v-8M307 70l5 3" stroke="#3a2a30" stroke-width="1.6" stroke-linecap="round"/>
+    <rect y="210" width="400" height="50" fill="url(#ukW)"/>
+    <g opacity=".35"><rect x="293" y="214" width="28" height="40" fill="#241a30"/><ellipse cx="307" cy="222" rx="10" ry="3" fill="#ffe6b8"/></g>
+    <g transform="translate(30 168)"><rect width="100" height="44" rx="6" fill="#d7263d"/><rect y="20" width="100" height="3" fill="#a81a2e"/>
+      ${[0,1,2,3,4].map(i=>`<rect x="${6+i*18}" y="5" width="14" height="11" rx="2" fill="#ffe0b0"/><rect x="${6+i*18}" y="26" width="14" height="10" rx="2" fill="#ffe0b0" opacity=".85"/>`).join('')}
+      <circle cx="22" cy="46" r="7" fill="#1a1020"/><circle cx="80" cy="46" r="7" fill="#1a1020"/><circle cx="22" cy="46" r="3" fill="#8a7a8a"/><circle cx="80" cy="46" r="3" fill="#8a7a8a"/></g>
+    <g opacity=".3"><rect x="30" y="218" width="100" height="22" fill="#d7263d"/></g>
+    <g transform="translate(150 176)"><rect width="22" height="44" rx="3" fill="#c81e32"/><path d="M0 4q11-8 22 0" fill="#a8172a"/><g fill="#ffd9a0" opacity=".8">${[0,1,2].map(i=>`<rect x="4" y="${10+i*9}" width="6" height="7"/><rect x="12" y="${10+i*9}" width="6" height="7"/>`).join('')}</g></g>
+    <rect x="356" y="120" width="4" height="96" fill="#1a1020"/><path d="M350 120h16l-3-10h-10z" fill="#1a1020"/><circle cx="358" cy="124" r="26" fill="url(#glow)" opacity=".8"/><circle cx="358" cy="118" r="4" fill="#ffe6b8"/>
+    <ellipse cx="358" cy="236" rx="30" ry="4" fill="#ffe6b8" opacity=".25"/>
+    <path d="M170 168q32-34 64 0z" fill="#ff6b4a"/><path d="M170 168q8-6 16 0q8-6 16 0q8-6 16 0q8-6 16 0" fill="#e2553a"/><rect x="201" y="168" width="2" height="36" fill="#22091a"/>
+    <g class="rainA" stroke="#e8d6ea" stroke-width="1.4" opacity=".5">${Array.from({length:60},(_,i)=>{const x=(i*37)%420,y=(i*53)%260;return `<path d="M${x} ${y}l-6 16"/>`}).join('')}</g>
+    ${couple(186,232,1)}`,
+  colors: () => `<linearGradient id="itS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc9a6"/><stop offset="1" stop-color="#ffe9d6"/></linearGradient>
+    <linearGradient id="itW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6f8f"/><stop offset="1" stop-color="#1d4a66"/></linearGradient>
+    <rect width="400" height="260" fill="url(#itS)"/><circle cx="330" cy="50" r="60" fill="url(#glow)"/><circle cx="330" cy="50" r="22" fill="#fff1d6"/>
+    <path d="M150 70q6-30 30-30t30 30v120h-60z" fill="#e6c9a8" opacity=".7"/><rect x="172" y="24" width="16" height="40" fill="#d8b896" opacity=".7"/><path d="M168 24l12-14 12 14z" fill="#c9a07e" opacity=".7"/>
+    ${[['#ff6b4a',0,96,'#c84a30'],['#f7c948',56,74,'#c99a1c'],['#4f8fd6',108,100,'#2f6ab0'],['#f07ea0',170,84,'#c85a7a'],['#6bbf8a',228,108,'#3f8f5a'],['#9b3a62',292,80,'#6b1d3e'],['#f7c948',350,96,'#c99a1c']].map(([c,x,h,d])=>
+      `<rect x="${x}" y="${190-h}" width="58" height="${h}" fill="${c}"/><rect x="${x-2}" y="${186-h}" width="62" height="6" fill="${d}"/>
+      ${[0,1].map(r=>[12,34].map(cx=>`<g><rect x="${x+cx}" y="${198-h+r*28}" width="12" height="16" fill="#3a2a3e" opacity=".75"/><rect x="${x+cx-4}" y="${198-h+r*28}" width="4" height="16" fill="${d}"/><rect x="${x+cx+12}" y="${198-h+r*28}" width="4" height="16" fill="${d}"/></g>`).join('')).join('')}
+      <rect x="${x+8}" y="${190-h+h-22}" width="42" height="4" fill="${d}"/><g fill="#ff6b4a">${[0,1,2,3].map(i=>`<circle cx="${x+12+i*11}" cy="${190-h+h-24}" r="3"/>`).join('')}</g><g fill="#3f7a4a">${[0,1,2,3].map(i=>`<circle cx="${x+16+i*11}" cy="${190-h+h-25}" r="2.5"/>`).join('')}</g>`).join('')}
+    <path d="M56 112q26 10 52 0" stroke="#5a3a3a" stroke-width="1" fill="none"/><g>${[['#fff',66],['#f07ea0',80],['#4f8fd6',94]].map(([c,x])=>`<rect x="${x}" y="114" width="8" height="10" fill="${c}"/>`).join('')}</g>
+    <rect y="190" width="400" height="70" fill="url(#itW)"/>
+    <g opacity=".25">${[['#ff6b4a',0],['#f7c948',56],['#4f8fd6',108],['#f07ea0',170],['#6bbf8a',228],['#9b3a62',292],['#f7c948',350]].map(([c,x])=>`<rect x="${x}" y="192" width="58" height="26" fill="${c}"/>`).join('')}</g>
+    ${waves(204)}
+    <g>${[40,96,330,372].map(x=>`<rect x="${x}" y="178" width="5" height="44" fill="#fff"/>${[0,1,2,3].map(i=>`<rect x="${x}" y="${180+i*11}" width="5" height="5" fill="#c4313b"/>`).join('')}`).join('')}</g>
+    <g class="bob"><path d="M120 226q60 12 120 0l-10 10h-100z" fill="#1a0a14"/><path d="M234 214q8-6 6 12" stroke="#1a0a14" stroke-width="3" fill="none"/><path d="M118 222q-4-8 4-10" stroke="#1a0a14" stroke-width="3" fill="none"/>
+      <rect x="150" y="214" width="30" height="8" rx="3" fill="#9b3a62"/>${couple(166,226,.7)}
+      <path d="M244 160l-30 74" stroke="#5a3a2a" stroke-width="2.5"/><g fill="#1a0a14"><circle cx="238" cy="186" r="6"/><path d="M230 210q0-18 8-18t8 18z"/><rect x="232" y="180" width="12" height="3" fill="#f7c948"/></g></g>`,
+  paris: () => `<linearGradient id="frS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0c33"/><stop offset=".65" stop-color="#4b2160"/><stop offset="1" stop-color="#b0567a"/></linearGradient>
+    <linearGradient id="frW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1d4e"/><stop offset="1" stop-color="#160a22"/></linearGradient>
+    <rect width="400" height="260" fill="url(#frS)"/>${stars(40)}<circle cx="70" cy="50" r="14" fill="#fff1d6"/><circle cx="64" cy="46" r="13" fill="#2a1240"/>
+    <circle cx="200" cy="120" r="100" fill="url(#glow)" opacity=".45"/>
+    <g fill="#22091a"><path d="M196 18h8v14h-8z"/><path d="M193 32h14l6 66h-26z"/><path d="M185 96h30l16 64h-62z"/><path d="M168 158h64l22 62h-24q-10-34-30-34t-30 34h-24z"/>
+      <rect x="182" y="94" width="36" height="6"/><rect x="164" y="154" width="72" height="8"/></g>
+    <g stroke="#5a2a4a" stroke-width="1" opacity=".8">${[40,52,64,76,88].map(y=>`<path d="M${200-(y-30)*.12} ${y}l${(y-30)*.24} 10M${200+(y-30)*.12} ${y}l${-(y-30)*.24} 10"/>`).join('')}${[110,124,138].map(y=>`<path d="M${188-(y-100)*.25} ${y}l${24+(y-100)*.5} 12M${212+(y-100)*.25} ${y}l${-24-(y-100)*.5} 12"/>`).join('')}</g>
+    <g class="blink" fill="#ffe6b8">${Array.from({length:26},(_,i)=>{const y=24+((i*29)%190),w=y<96?(y-18)*.12:y<160?8+(y-96)*.3:28+(y-160)*.5,x=200+((i%2)?1:-1)*w*((i*7%10)/10);return `<circle cx="${x.toFixed(1)}" cy="${y}" r="1.4" style="animation-delay:${(i%6)*.25}s"/>`}).join('')}</g>
+    <g fill="#2b1030">${[[0,150,60],[60,166,44],[104,172,40],[260,168,46],[306,152,52],[358,162,42]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${210-y}"/><path d="M${x} ${y}l6-10h${w-12}l6 10z"/>`).join('')}</g>
+    <g fill="#ffcf8a" opacity=".7">${[[10,164],[28,176],[72,180],[116,184],[272,180],[318,166],[336,184],[368,176]].map(([x,y])=>`<rect x="${x}" y="${y}" width="6" height="8"/>`).join('')}</g>
+    <rect y="206" width="400" height="54" fill="url(#frW)"/>
+    <g opacity=".3"><path d="M186 210h28l-6 40h-16z" fill="#ffe6b8"/></g><g stroke="#ffe6b8" stroke-width="1.2" opacity=".35">${[0,1,2,3,4].map(i=>`<path d="M${150+i*22} ${218+i*7}h${20-i*2}"/>`).join('')}</g>
+    <path d="M0 210h400v6H0z" fill="#3a1830"/><g fill="#3a1830">${[0,1,2,3].map(i=>`<path d="M${i*100} 216h100v8a50 18 0 0 0-100 0z"/>`).join('')}</g>
+    <rect x="60" y="150" width="3" height="60" fill="#14050f"/><circle cx="61.5" cy="148" r="5" fill="#ffe6b8"/><circle cx="61.5" cy="150" r="22" fill="url(#glow)" opacity=".7"/>
+    ${couple(260,232,.95,'#14050f')}<use href="#heart" transform="translate(274 176) scale(.7)" fill="#ff6b4a" class="blink"/>`,
+  snow: () => `<linearGradient id="chS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5a9bd"/><stop offset=".6" stop-color="#ffd9cf"/><stop offset="1" stop-color="#fff1e6"/></linearGradient>
+    <rect width="400" height="260" fill="url(#chS)"/><circle cx="90" cy="110" r="60" fill="url(#glow)" opacity=".8"/>
+    <path d="M0 170L60 110L110 140L150 100L210 40L246 90L280 70L340 120L400 96V260H0z" fill="#c9a2bc"/>
+    <path d="M210 40L236 76L224 72L212 82L200 70L190 74ZM60 110L76 126L64 124L54 130ZM280 70L296 84L284 84L276 90Z" fill="#fff"/>
+    <path d="M0 196L70 150L130 178L200 136L260 170L330 140L400 166V260H0z" fill="#9b6a86"/>
+    <path d="M200 136L216 150L206 148L196 154L186 148Z" fill="#fff" opacity=".9"/>
+    ${[[18,206,1],[44,214,.8],[120,210,1.1],[330,204,1],[362,212,.8],[388,206,.7]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-40l14 22h-8l12 18H-18l12-18h-8z" fill="#4a2a48"/><path d="M0-40l6 10-6-2-6 2zM-8-18l8 3 8-3" fill="#fff" opacity=".85"/><rect x="-2" y="0" width="4" height="6" fill="#3a1424"/></g>`).join('')}
+    <path d="M0 226Q200 200 400 222V260H0z" fill="#fff"/><path d="M0 240Q200 222 400 238" stroke="#eadde6" stroke-width="2" fill="none"/>
+    <g transform="translate(270 222)"><rect x="-34" y="-34" width="68" height="34" fill="#8a3a3c"/><g stroke="#6a2a2c" stroke-width="1.5">${[0,1,2,3].map(i=>`<path d="M-34 ${-28+i*8}h68"/>`).join('')}</g>
+      <path d="M-44-32L0-62L44-32z" fill="#5a2228"/><path d="M-46-32L0-64L46-32L40-30L0-56L-40-30z" fill="#fff"/>
+      <rect x="18" y="-70" width="10" height="20" fill="#5a2228"/><rect x="16" y="-72" width="14" height="4" fill="#fff"/>
+      <g class="smoke" fill="#fff" opacity=".7"><circle cx="24" cy="-80" r="5"/><circle cx="30" cy="-92" r="7"/><circle cx="24" cy="-106" r="9"/></g>
+      <rect x="-24" y="-26" width="14" height="14" fill="#ffd48a"/><rect x="10" y="-26" width="14" height="14" fill="#ffd48a"/><path d="M-17-26v14M-24-19h14M17-26v14M10-19h14" stroke="#8a3a3c" stroke-width="1.5"/>
+      <circle cx="-17" cy="-19" r="18" fill="url(#glow)" opacity=".6"/><circle cx="17" cy="-19" r="18" fill="url(#glow)" opacity=".6"/>
+      <rect x="-6" y="-14" width="12" height="14" fill="#4a1a1c"/></g>
+    <path d="M150 260q20-14 60-20" stroke="#eadde6" stroke-width="2" stroke-dasharray="3 6" fill="none"/>
+    ${couple(170,240,.95)}<path d="M168 214q14 6 28 0" stroke="#c4313b" stroke-width="4" fill="none"/>
+    <g class="fall">${petals.concat(starList.slice(0,22).map(([x,y])=>[x,y*1.5,2])).map(([x,y,r],i)=>`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1+r*.35).toFixed(1)}" fill="#fff" opacity=".85"/>`).join('')}</g>`,
   santorini: () => `<rect width="400" height="260" fill="url(#sunset)"/><circle cx="90" cy="150" r="70" fill="url(#glow)"/><circle cx="90" cy="150" r="26" fill="#ffe0a8"/>
     <rect y="160" width="400" height="100" fill="url(#seaS)"/>${waves(176)}
     <path d="M180 260V150Q260 120 400 110V260Z" fill="#c98a7a"/>
@@ -597,6 +661,7 @@ const scenes = {
     <use href="#heart" transform="translate(200 130) scale(2.4)" fill="#fff"/>`
 };
 const svg = k => `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${defs}${scenes[k]()}</svg>`;
+window.__svg = svg;
 
 /* ================= القصة ================= */
 const S = {
@@ -1021,16 +1086,16 @@ function lineEl(l){
 const TOD = ['m','af','n'];
 /* أشياء مخبية بالرسمات */
 const HOT = {
- sakura:[[90,70,45,'الشجرة','الساكورا تزهر أسبوعين بس بالسنة. وأنا أزهر كل ما شفتك.'],[240,205,22,'احنا','هذولا احنا. انتي اللي على اليمين، وتضحكين أكيد.']],
- rain:[[202,160,24,'المظلة','مظلة وحدة، ومايلها عليك كلها. مثل كل مرة.'],[307,70,16,'الساعة','الساعة هذي تدق، وأنا قلبي يدق أسرع.']],
- paris:[[200,110,30,'البرج','يلمع كل ساعة. وانتي تلمعين كل ثانية.']],
+ sakura:[[250,140,22,'البوابة','بوابة التوري. يقولون اللي يمشي تحتها يدخل مكان أهدى. وأنا كل ما مشيت جنبك صرت أهدى.'],[330,110,22,'المعبد','خمس طوابق، وكل طابق أعلى من اللي قبله. مثل حبي لك.'],[90,70,45,'الشجرة','الساكورا تزهر أسبوعين بس بالسنة. وأنا أزهر كل ما شفتك.'],[240,205,22,'احنا','هذولا احنا. انتي اللي على اليمين، وتضحكين أكيد.']],
+ rain:[[80,190,26,'الباص','باص أحمر بطابقين. ركبنا فوق، قدام، مثل الأطفال.'],[161,198,14,'كشك التلفون','كشك أحمر قديم. لو اشتغل، كان اتصلت عليك منه وانتي جنبي.'],[202,160,24,'المظلة','مظلة وحدة، ومايلها عليك كلها. مثل كل مرة.'],[307,70,16,'الساعة','الساعة هذي تدق، وأنا قلبي يدق أسرع.']],
+ paris:[[200,110,30,'البرج','يلمع كل ساعة. وانتي تلمعين كل ثانية.'],[62,150,16,'الفانوس','فانوس على النهر، وظلنا طويل تحته.'],[200,230,22,'النهر','السين. والضو يرقص على الموية.']],
  santorini:[[90,150,30,'الشمس','أشهر غروب بالدنيا، وأنا كنت أطالعك.'],[322,118,18,'القبة','زرقا مثل السما، ومثل هدوئي معك.']],
  aurora:[[200,95,50,'الشفق','السما ترقص. ويقولون الشفق أرواح فرحانة.'],[318,210,18,'البيت','بيت صغير بالثلج، يكفينا.']],
  balloons:[[250,80,28,'البالون','طرنا، وما خفتي، لأنك ماسكة يدي.'],[70,70,24,'بالون ثاني','هذا بالون أحمر، مثل خدك لما تستحين.']],
- colors:[[330,50,24,'الشمس','شمس إيطاليا دافية، بس انتي أدفى.'],[180,226,26,'القارب','نركبه سوا، وأنا أجدف.']],
+ colors:[[238,196,18,'الجندولي','يجدف ويغني بالإيطالي، وأنا أسوي نفسي فاهم.'],[330,50,24,'الشمس','شمس إيطاليا دافية، بس انتي أدفى.'],[180,226,26,'القارب','نركبه سوا، وأنا أجدف.']],
  tulips:[[300,100,34,'الطاحونة','تدور مع الهوا، وأنا أدور حولك.']],
  desert:[[250,196,24,'الجمل','هذا مبروك. يحبك بس يحب يخوفك.'],[300,150,26,'الشمس','غروب الصحرا، مثل البر عندنا.']],
- snow:[[270,205,22,'البيت','فيه مدفأة، وانتي ملفوفة بحرامين.'],[210,60,30,'الجبل','ثابت وهادي، يذكرني فيني.']],
+ snow:[[292,124,14,'الدخان','المدفأة شغالة، يعني فيه شوكولاتة حارة تنتظرنا.'],[182,214,14,'الشال','شال واحد ملفوف علينا الثنين.'],[270,205,22,'البيت','فيه مدفأة، وانتي ملفوفة بحرامين.'],[210,60,30,'الجبل','ثابت وهادي، يذكرني فيني.']],
  sea:[[200,150,30,'الشمس','تنزل بالبحر كأنها تسبح.'],[278,218,20,'احنا','احنا على الرمل، والموج يكتب أسامينا.']],
  seaNight:[[300,58,24,'القمر','القمر شاهد على كل كلمة قلتها لك.'],[214,220,16,'الفانوس','فانوس صغير، يكفي يضوي لنا الثنين.']],
  boat:[[90,60,24,'القمر','طالعي القمر، ونسيتي ليش عصبتي.'],[205,208,30,'القارب','المكينة طفت. عادي، كذا تصير مع القباطنة.']],
