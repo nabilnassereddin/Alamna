@@ -132,7 +132,7 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .cup .wv{fill:transparent;transition:fill .3s}.cup.on{color:#3d8fd6}.cup.on .wv{fill:#7cc3f2}.cup:active{transform:scale(.9)}
 .meals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .meal{min-height:44px;padding:6px;justify-content:center;gap:5px;font-size:15px;background:var(--tint);color:var(--wine);border:1.5px solid var(--line)}.meal.on{background:var(--btn);color:var(--btnink);border-color:transparent}
-.carecal{display:block;margin-top:10px;font-size:13.5px;color:var(--coral);font-weight:600;text-decoration:none;text-align:center}
+.caredone{margin:10px 0 0;text-align:center;font-weight:600;color:var(--wine)}.carewa{margin-top:10px}.carewa.lite{min-height:44px;font-size:15px;opacity:.9}
 .schip{display:flex;justify-content:space-between;width:100%;margin:0 0 10px;padding:10px 14px;border:0;border-radius:16px;background:var(--tint);color:var(--wine);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 .strk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px;text-align:center}.strk div{background:var(--tint);border-radius:14px;padding:10px 4px}.strk b{display:block;font:400 28px Lalezar,serif;color:var(--wine)}.strk span{font-size:12.5px;color:var(--soft)}
 .achg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.achc{border-radius:16px;padding:12px;background:var(--tint);opacity:.55;display:flex;flex-direction:column;gap:2px}
@@ -2487,20 +2487,24 @@ function careNudge(c){
   const h = new Date().getHours();
   const late = MEALS.filter(([k,,, by]) => h >= by && !c.m[k]);
   if(late.length){ const [k, l] = late[late.length - 1];
-    return {k:'meal', t: k === 'b' ? 'فطرتي؟ لا تمشين يومك على معدة فاضية' : k === 'l' ? 'تغديتي؟ الحين وقت الغدا، كلي شي' : 'تعشيتي؟ لا تنامين جوعانة'}; }
+    return {k:'meal', t: k === 'b' ? 'يلا افطري، عشان أطمن عليك 🍳' : k === 'l' ? 'يلا تغدي، عشان أطمن عليك 🍲' : 'يلا تعشي ولا تنامين جوعانة، عشان أطمن عليك 🥗'}; }
   const want = Math.max(0, Math.min(CUPS, Math.floor((h - 8) / 1.75)));
-  if(c.w < want - 1) return {k:'water', t:`مويتك قليلة اليوم. المفروض تكونين على ${want} كاسات، اشربي كاسة الحين 💧`};
+  if(c.w < want - 1) return {k:'water', t:`يلا اشربي كاسة مويه، عشان أطمن عليك 💧 (المفروض الحين ${want} كاسات)`};
   return null;
 }
+const careMsg = c => `نوني، طمّنتك 💙
+💧 المويه: ${c.w} من ${CUPS} كاسات
+${MEALS.map(([k, l, e]) => `${e} ${l}: ${c.m[k] ? 'أكلت ✓' : 'لسا'}`).join('\n')}${c.w >= CUPS && MEALS.every(([k]) => c.m[k]) ? '\nخلصت كل شي اليوم 🤍' : ''}`;
 function careBox(){
-  const c = careGet(), n = careNudge(c), full = c.w >= CUPS;
+  const c = careGet(), n = careNudge(c), full = c.w >= CUPS, all = full && MEALS.every(([k]) => c.m[k]);
   const cup = i => `<button class="cup${i < c.w ? ' on' : ''}" data-cup="${i}" aria-label="كاسة ${i + 1}"><svg viewBox="0 0 24 30"><path d="M3 3h18l-2.2 23a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="wv" d="M4.6 11h14.8l-1.5 15.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8z"/></svg></button>`;
   return `<div class="care stage" id="care">
     <div class="carehd"><b>اهتمي بنفسك</b><span>${full ? 'كملتي مويتك اليوم 💙' : `💧 ${c.w} من ${CUPS} كاسات`}</span></div>
     ${n ? `<p class="carenudge">${n.t}</p>` : ''}
     <div class="cups">${Array.from({length:CUPS}, (_, i) => cup(i)).join('')}</div>
     <div class="meals">${MEALS.map(([k, l, e]) => `<button class="meal${c.m[k] ? ' on' : ''}" data-meal="${k}"><span>${e}</span>${l}${c.m[k] ? ' ✓' : ''}</button>`).join('')}</div>
-    <a class="carecal" href="reminders.ics" target="_blank" rel="noopener">خليه يذكرك بجوالك (يضيف تنبيهات للتقويم) ←</a></div>`;
+    ${all ? `<p class="caredone">كملتي مويتك وأكلك اليوم 💙</p>` : ''}
+    <a class="btn wa carewa${all ? '' : ' lite'}" href="${wa(careMsg(c))}" target="_blank" rel="noopener">${all ? 'طمّني نوني إنك خلصتي' : 'طمّني نوني وش سويتي'}</a></div>`;
 }
 function bindCare(){
   const box = document.getElementById('care'); if(!box) return;
@@ -2668,7 +2672,7 @@ const NEWS = [
  ['story','القصص صارت غير','يوميات بيتنا صارت محادثة بيني وبينك، أكتب لك وتردين. والمغامرة ورحلات الجواز صارت بملء الشاشة، والكلام ينكتب قدامك، ومعها خريطة تبين الطرق اللي مشيتيها والنهايات اللي باقية.','<path d="M5 6h20v14H12l-5 4v-4H5z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>','#6b1d3e'],
  ['stars2','نجومنا كبرت','صار فيها نجمة ذهبية لكل شهر من عمرنا، ومحطاتنا بتواريخها. وإذا شفتي نجمة طايحة، المسيها وتمني أمنية.','<path d="M15 4l3 7 7 .6-5.4 4.6 1.7 7L15 19.5 8.7 23.2l1.7-7L5 11.6l7-.6z" fill="#fff"/>','#3b1d5a'],
  ['g48','لعبة جديدة: ٢٠٤٨','اسحبي القلوب، وكل قلبين متشابهين يصيرون قلب أكبر. وصلي لـ ٢٠٤٨، ولك وسام. واللعبة تنحفظ لو طلعتي وترجعين تكملين.','<rect x="4" y="4" width="10" height="10" rx="2" fill="#fff"/><rect x="16" y="4" width="10" height="10" rx="2" fill="#fff" opacity=".6"/><rect x="4" y="16" width="10" height="10" rx="2" fill="#fff" opacity=".6"/><rect x="16" y="16" width="10" height="10" rx="2" fill="#fff"/>','#f2484f'],
- ['care','مويتك وأكلك','بالرئيسية صار فيه مكان تسجلين فيه كاسات المويه والفطور والغدا والعشا. وإذا تأخرتي، أذكرك. ولو تبين تنبيهات بجوالك، فيه زر يضيفها للتقويم.','<path d="M15 4c4 6 7 9.5 7 13a7 7 0 0 1-14 0c0-3.5 3-7 7-13z" fill="#fff"/>','#3d8fd6'],
+ ['care','مويتك وأكلك','بالرئيسية صار فيه مكان تسجلين فيه كاسات المويه والفطور والغدا والعشا. وإذا تأخرتي، أذكرك. ولما تخلصين، طمّنيني بالواتس.','<path d="M15 4c4 6 7 9.5 7 13a7 7 0 0 1-14 0c0-3.5 3-7 7-13z" fill="#fff"/>','#3d8fd6'],
  ['home','الرئيسية صارت أرتب','«اليوم» فيه اللي يتجدد كل يوم، و«عالمنا» فيه القصص والسفر والظروف. ولما أسافر من ٢ لـ ٩ ديسمبر، بيطلع لك فوق شريط يعد الأيام لين أرجع.','<path d="M5 14l10-8 10 8v10H5z" fill="none" stroke="#fff" stroke-width="2.2"/>','#6b1d3e']
 ];
 function whatsNew(){
