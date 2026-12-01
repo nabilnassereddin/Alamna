@@ -371,6 +371,20 @@ body.noscroll{overflow:hidden}
 .ow::after{content:"";position:absolute;left:50%;top:44%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#e8354a}
 .ow.op{background:var(--tint);color:var(--soft)}.ow.op::after{background:#bbb}
 .ow span{position:relative;z-index:1}
+@font-face{font-family:RQ;src:url(fonts/amiri-quran.woff) format('woff');font-display:block}
+.rq h2{font-size:30px}
+.rqbar{display:flex;gap:4px;margin-bottom:12px}.rqbar i{flex:1;height:5px;border-radius:3px;background:var(--line)}.rqbar i.ok{background:var(--wine)}.rqbar i.on{background:var(--coral)}
+.rqbox{background:var(--tint);border-radius:16px;padding:18px 16px;margin:10px 0 4px;border:1px solid var(--line)}
+.rqq{font:400 25px/2.35 RQ,serif;color:var(--ink);text-align:center;margin:0;word-spacing:2px}
+.rqb{font:400 22px/2.1 RQ,serif;color:var(--wine);text-align:center;margin:0 0 4px}
+.rqis{font:400 19px/1.9 RQ,serif;color:var(--soft);text-align:center;margin:0 0 4px}
+.rqn{font-family:RQ,serif;color:var(--coral);white-space:nowrap}
+.rqd{font:400 23px/2.1 RQ,serif;color:var(--ink);text-align:center;margin:0}
+.rqtip{font-size:15px;color:var(--soft);background:var(--card);border:1.5px dashed var(--coral);border-radius:12px;padding:10px 12px;margin:10px 0 0}
+.rqcnt{width:100%;margin-top:12px;flex-direction:column;justify-content:center;align-items:center;gap:0;min-height:110px;border-radius:20px;background:var(--btn);color:var(--btnink);text-align:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.rqcnt b{font:400 44px/1 Lalezar,serif}.rqcnt span{font-size:14px;opacity:.85}.rqcnt small{font-size:13px;opacity:.75;margin-top:4px}
+.rqcnt:active{transform:scale(.97)}.rqcnt.full{background:#2e8b57;color:#fff}
+.rqrow{display:flex;gap:10px;margin-top:12px}.rqgo{background:var(--coral);color:#fff}.rqgo:disabled{opacity:.45}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(20,5,14,.72);display:grid;place-items:center;padding:18px;overflow-y:auto;animation:in .3s ease both}
 .modal .card{max-width:440px;width:100%}
 .catbox{position:relative;height:260px;border-radius:20px;overflow:hidden;background:linear-gradient(#ffe9df,#f7c9bb);margin-bottom:12px}
@@ -1184,11 +1198,11 @@ function header(){
   document.getElementById('hello').textContent = name ? `${greet} ${name}` : 'عالمنا الصغير';
   if(hr >= 21 || hr < 5) document.documentElement.dataset.theme = 'dark';
   const dayEl = document.getElementById('day');
-  dayEl.innerHTML = name ? `${PREVIEW ? 'وضع المعاينة' : `يومنا ${dayNum()}`} · <a href="#" id="wel" style="color:var(--coral)">الرسالة الأولى</a> · <a href="#" id="bk" style="color:var(--coral)">حفظ التقدم</a> · <a href="#" id="mute" style="color:var(--coral);text-decoration:none" aria-label="${SND.on ? 'اقفلي الصوت' : 'شغلي الصوت'}">${SND.on ? '🔊' : '🔇'}</a>` : '';
+  dayEl.innerHTML = name && rqNeed() ? 'رقيتك أول، وبعدها عالمنا' : name ? `${PREVIEW ? 'وضع المعاينة' : `يومنا ${dayNum()}`} · <a href="#" id="wel" style="color:var(--coral)">الرسالة الأولى</a> · <a href="#" id="bk" style="color:var(--coral)">حفظ التقدم</a> · <a href="#" id="mute" style="color:var(--coral);text-decoration:none" aria-label="${SND.on ? 'اقفلي الصوت' : 'شغلي الصوت'}">${SND.on ? '🔊' : '🔇'}</a>` : '';
   const bkl = document.getElementById('bk'); if(bkl) bkl.addEventListener('click', e => { e.preventDefault(); tab = 'backup'; passView = null; render(); });
   const mu = document.getElementById('mute'); if(mu) mu.addEventListener('click', e => { e.preventDefault(); SND.set(!SND.on); if(SND.on) SND.play('chime'); header(); });
   const wl = document.getElementById('wel'); if(wl) wl.addEventListener('click', e => { e.preventDefault(); showWelcome(); });
-  const nav = document.getElementById('tabs'); nav.hidden = !name || tab === 'home';
+  const nav = document.getElementById('tabs'); nav.hidden = !name || tab === 'home' || rqNeed();
   if(!nav.hidden){ nav.innerHTML = `<button id="goHome" class="on">← الرئيسية</button>`;
     document.getElementById('goHome').addEventListener('click', () => { tab = 'home'; passView = null; advOpen = false; game = null; render(); window.scrollTo({top:0}); }); return; }
   nav.innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
@@ -1891,7 +1905,7 @@ function showMood(){
 }
 
 /* ---------- حفظ التقدم ---------- */
-const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm','n-newss','n-streak','n-stats','n-ach','n-diary','n-advseen','n-wishes','n-2048','n-2048best'];
+const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm','n-newss','n-streak','n-stats','n-ach','n-diary','n-advseen','n-wishes','n-2048','n-2048best','n-ruqya','n-ruqyn','n-ruqyp'];
 const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 function backupCode(){ const o = {}; KEYS.forEach(k => { const v = store.get(k, null); if(v !== null) o[k] = v; }); return 'NONI-' + b64e(JSON.stringify(o)); }
@@ -3209,10 +3223,82 @@ function tStars(){
   clearInterval(window._st); tick(); window._st = setInterval(tick, 1000);
 }
 
+/* ---------- الرقية اليومية (قفل) ---------- */
+const BASM = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
+const RQ = [
+ {t:'الفاتحة', q:1, ay:["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "مَٰلِكِ يَوْمِ ٱلدِّينِ", "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ"], n:1},
+ {t:'آية الكرسي', sub:'البقرة ٢٥٥', q:1, isti:1, ay:["ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌۭ وَلَا نَوْمٌۭ ۚ لَّهُۥ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍۢ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ"], start:255, n:1},
+ {t:'خواتيم البقرة', sub:'البقرة ٢٨٥–٢٨٦', q:1, isti:1, ay:["ءَامَنَ ٱلرَّسُولُ بِمَآ أُنزِلَ إِلَيْهِ مِن رَّبِّهِۦ وَٱلْمُؤْمِنُونَ ۚ كُلٌّ ءَامَنَ بِٱللَّهِ وَمَلَـٰٓئِكَتِهِۦ وَكُتُبِهِۦ وَرُسُلِهِۦ لَا نُفَرِّقُ بَيْنَ أَحَدٍۢ مِّن رُّسُلِهِۦ ۚ وَقَالُوا۟ سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ ٱلْمَصِيرُ", "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًۭا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَـٰفِرِينَ"], start:285, n:1},
+ {t:'الإخلاص', q:1, basm:1, ay:["قُلْ هُوَ ٱللَّهُ أَحَدٌ", "ٱللَّهُ ٱلصَّمَدُ", "لَمْ يَلِدْ وَلَمْ يُولَدْ", "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ"], n:3},
+ {t:'الفلق', q:1, basm:1, ay:["قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ", "مِن شَرِّ مَا خَلَقَ", "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", "وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ", "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ"], n:3},
+ {t:'الناس', q:1, basm:1, ay:["قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ", "مَلِكِ ٱلنَّاسِ", "إِلَـٰهِ ٱلنَّاسِ", "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ", "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ", "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ"], n:3, tip:'بعد ما تخلصين الثلاث سور، اجمعي كفوفك وانفثي فيها، وامسحي فيها راسك ووجهك وجسمك.'},
+ {t:'دعاء', d:'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ', n:3},
+ {t:'دعاء', d:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', n:3},
+ {t:'دعاء', d:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ', n:1},
+ {t:'دعاء', d:'اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ الْبَأْسَ، اشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا', n:1},
+ {t:'لو يوجعك شي', pre:'حطي يدك على مكان الوجع، وقولي «بسم الله» ثلاث مرات، وبعدها قولي هذا الدعاء سبع مرات:', d:'أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ', n:7, opt:1}
+];
+const rqAr = n => String(n).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]);
+const rqNeed = () => !!name && !PREVIEW && store.get('n-ruqya', '') !== ymd(new Date());
+function rqFont(){}
+function tRuqya(){
+  rqFont();
+  const today = ymd(new Date());
+  let p = store.get('n-ruqyp', null); if(!p || p.d !== today) p = {d:today, s:-1, c:0};
+  const save = () => store.set('n-ruqyp', p);
+  const total = RQ.length;
+  const draw = () => {
+    if(p.s < 0){
+      app.innerHTML = card(null, `<div class="rq"><p class="kick">قبل ما ندخل عالمنا</p><h2>رقيتك اليومية</h2>
+        <p style="font-size:17px">كل يوم، أول ما تفتحين، تحصنين نفسك. خمس دقايق بينك وبين ربك، وبعدها العالم كله لك.</p>
+        <p style="color:var(--soft);font-size:15px">اقرئي بصوت، ولو تقدرين تكونين على وضوء أحسن. وكل ما تخلصين مرة، اضغطي.</p>
+        <button class="btn rqgo" id="rqStart">يلا نبدأ <span>←</span></button></div>`);
+      document.getElementById('rqStart').addEventListener('click', () => { p.s = 0; p.c = 0; save(); SND.play('tap'); draw(); window.scrollTo({top:0}); });
+      return;
+    }
+    if(p.s >= total){
+      app.innerHTML = card(null, `<div class="rq rqdone"><p class="kick">تقبّل الله</p><h2>تحصّنتي اليوم</h2>
+        <p class="letter" style="font-size:19px">الله يحفظك من كل شر، ومن كل عين، ومن كل شي يضايقك. وأنا هنا أدعي لك بنفس الكلام كل يوم.</p>
+        <p style="color:var(--soft)">نوني</p>
+        <button class="btn rqgo" id="rqIn">ادخلي عالمنا <span>←</span></button></div>`);
+      document.getElementById('rqIn').addEventListener('click', () => {
+        store.set('n-ruqya', today); const st = store.get('n-ruqyn', 0); store.set('n-ruqyn', st + 1);
+        store.set('n-ruqyp', null); SND.play('chime'); hearts(20); tab = 'home'; passView = null; game = null; render(); window.scrollTo({top:0});
+      });
+      return;
+    }
+    const it = RQ[p.s], n = it.n, c = Math.min(p.c, n), full = c >= n;
+    let body;
+    if(it.q){
+      const st = it.start || 1;
+      const ayat = it.ay.map((a, j) => `${a} <span class="rqn">﴿${rqAr(st + j)}﴾</span>`).join(' ');
+      body = `${it.isti ? '<p class="rqis">أعوذ بالله من الشيطان الرجيم</p>' : ''}${it.basm ? `<p class="rqb">${BASM}</p>` : ''}<p class="rqq">${ayat}</p>`;
+    } else body = `${it.pre ? `<p style="font-size:15px;color:var(--soft);margin:0 0 8px;text-align:center">${it.pre}</p>` : ''}<p class="rqd">${it.d}</p>`;
+    const dots = RQ.map((_, j) => `<i class="${j < p.s ? 'ok' : j === p.s ? 'on' : ''}"></i>`).join('');
+    app.innerHTML = card(null, `<div class="rq"><div class="rqbar">${dots}</div>
+      <p class="kick">${rqAr(p.s + 1)} من ${rqAr(total)}${it.sub ? ` · ${it.sub}` : ''}</p><h2>${it.t}</h2>
+      ${it.opt ? '<p style="color:var(--soft);font-size:14px;margin-top:-4px">هذي لو تحسين بوجع. لو ما في، تقدرين تكملين.</p>' : ''}
+      <div class="rqbox">${body}</div>
+      ${it.tip && full ? `<p class="rqtip">${it.tip}</p>` : ''}
+      ${n > 1 ? `<button class="rqcnt${full ? ' full' : ''}" id="rqTap"><b>${rqAr(c)}</b><span>من ${rqAr(n)}</span><small>${full ? 'تمّت' : 'اضغطي كل ما تخلصين مرة'}</small></button>` : ''}
+      <div class="rqrow">
+        ${p.s > 0 ? '<button class="ghost" id="rqBack" style="margin:0;flex:0 0 auto;width:auto;padding:0 16px">→</button>' : ''}
+        <button class="btn rqgo" id="rqNext" style="margin:0;flex:1" ${full || it.opt ? '' : 'disabled'}>${p.s === total - 1 ? 'خلصت' : n === 1 ? 'قرأتها، التالي' : 'التالي'} <span>←</span></button>
+      </div></div>`);
+    if(n === 1 && !full){ p.c = 1; save(); document.getElementById('rqNext').disabled = false; }
+    const tp = document.getElementById('rqTap');
+    if(tp) tp.addEventListener('click', () => { if(p.c >= n) return; p.c++; save(); SND.play(p.c >= n ? 'chime' : 'tap'); if(navigator.vibrate) navigator.vibrate(15); draw(); });
+    document.getElementById('rqNext').addEventListener('click', () => { p.s++; p.c = 0; save(); SND.play('paper'); draw(); window.scrollTo({top:0}); });
+    const bk = document.getElementById('rqBack'); if(bk) bk.addEventListener('click', () => { p.s--; p.c = RQ[p.s].n; save(); draw(); window.scrollTo({top:0}); });
+  };
+  draw();
+}
+
 function render(){
   header(); if(name){ streakTick(); achCheck(); }
   if(!(tab === 'pass' && passView && passView.c && passView.c !== '__series')) SND.stopAmb();
   if(!name) return intro();
+  if(rqNeed()){ document.getElementById('tabs').hidden = true; return tRuqya(); }
   const lb = store.get('n-lastbk', 0), started = store.get('n-start', Date.now());
   if(tab !== 'backup' && !PREVIEW && Date.now() - Math.max(lb, started) > 7 * 864e5 && !window._nudged){
     window._nudged = true;
@@ -3226,7 +3312,7 @@ function render(){
 let taps = 0, tapT = 0;
 document.getElementById('hello').addEventListener('pointerup', () => {
   const now = Date.now(); taps = now - tapT < 1500 ? taps + 1 : 1; tapT = now;
-  if(taps < 5 || !name) return; taps = 0;
+  if(taps < 5 || !name || rqNeed()) return; taps = 0;
   const o = document.createElement('div'); o.className = 'secret';
   o.innerHTML = card('letter', `<p class="kick">لقيتي السر</p><h2>ما توقعت تلقينه</h2>
     <p class="letter" style="font-size:19px">إذا وصلتي لهنا، يعني إنك تلعبين بكل شي وتضغطين على كل شي، وهذا بالضبط اللي أحبه فيك. ما في أحد يدور على الأسرار إلا اللي قلبه فضولي وحلو.</p>
