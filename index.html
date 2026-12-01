@@ -123,6 +123,16 @@ summary{cursor:pointer;font-weight:600;color:var(--wine);min-height:44px;display
 .spill{position:fixed;bottom:16px;left:16px;z-index:60;display:flex;align-items:center;gap:8px;border:0;border-radius:22px;padding:9px 14px;background:#2a1640;color:#fff;font:inherit;font-size:14px;box-shadow:0 10px 24px -10px rgba(0,0,0,.6);cursor:pointer}
 .eq{display:flex;gap:2px;align-items:flex-end;height:14px}.eq i{width:3px;background:#ffd36b;border-radius:2px;animation:eq 1s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}@keyframes eq{0%,100%{height:4px}50%{height:14px}}
 
+.care{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin:0 0 12px}
+.carehd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.carehd b{font:400 21px Lalezar,serif;color:var(--wine)}.carehd span{font-size:14px;color:var(--soft);font-weight:600}
+.carenudge{margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:var(--tint);border-inline-start:4px solid var(--coral);font-size:15px;font-weight:600;color:var(--ink);animation:cnp 2.4s ease-in-out infinite}
+@keyframes cnp{50%{border-inline-start-color:transparent}}
+.cups{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:10px 0 8px}
+.cup{min-height:0;padding:4px 0;background:none;justify-content:center;color:var(--line);border-radius:10px}.cup svg{width:100%;max-width:30px;height:auto}
+.cup .wv{fill:transparent;transition:fill .3s}.cup.on{color:#3d8fd6}.cup.on .wv{fill:#7cc3f2}.cup:active{transform:scale(.9)}
+.meals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.meal{min-height:44px;padding:6px;justify-content:center;gap:5px;font-size:15px;background:var(--tint);color:var(--wine);border:1.5px solid var(--line)}.meal.on{background:var(--btn);color:var(--btnink);border-color:transparent}
+.carecal{display:block;margin-top:10px;font-size:13.5px;color:var(--coral);font-weight:600;text-decoration:none;text-align:center}
 .schip{display:flex;justify-content:space-between;width:100%;margin:0 0 10px;padding:10px 14px;border:0;border-radius:16px;background:var(--tint);color:var(--wine);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 .strk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px;text-align:center}.strk div{background:var(--tint);border-radius:14px;padding:10px 4px}.strk b{display:block;font:400 28px Lalezar,serif;color:var(--wine)}.strk span{font-size:12.5px;color:var(--soft)}
 .achg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.achc{border-radius:16px;padding:12px;background:var(--tint);opacity:.55;display:flex;flex-direction:column;gap:2px}
@@ -1905,7 +1915,7 @@ function showMood(){
 }
 
 /* ---------- حفظ التقدم ---------- */
-const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm','n-newss','n-streak','n-stats','n-ach','n-diary','n-advseen','n-wishes','n-2048','n-2048best','n-ruqya','n-ruqyn','n-ruqyp'];
+const KEYS = ['n-name','n-start','n-found','n-spin','n-trips','n-calm','n-opened','n-stamped','n-scr','n-album','n-hunt','n-word','n-xo','n-best','n-memlvl','n-pal','n-beats','n-hot','n-ow','n-cat','n-back','n-eps','n-chal','n-pzn','n-pzb','n-memb','n-news','n-snd','n-sleepm','n-newss','n-streak','n-stats','n-ach','n-diary','n-advseen','n-wishes','n-2048','n-2048best','n-ruqya','n-ruqyn','n-ruqyp','n-care','n-carew'];
 const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 function backupCode(){ const o = {}; KEYS.forEach(k => { const v = store.get(k, null); if(v !== null) o[k] = v; }); return 'NONI-' + b64e(JSON.stringify(o)); }
@@ -2324,6 +2334,9 @@ const stat = (k, inc) => { const s = store.get('n-stats', {}); if(inc){ s[k] = (
 
 /* ---------- الأوسمة ---------- */
 const ACH = [
+ ['wt1','💧','مرتوية','كملتي ٨ كاسات مويه بيوم واحد', () => store.get('n-carew', 0) >= 1],
+ ['wt7','💙','أسبوع مويه','كملتي مويتك ٧ أيام', () => store.get('n-carew', 0) >= 7],
+ ['rq7','🤲','محصّنة','رقيتي نفسك ٧ أيام', () => store.get('n-ruqyn', 0) >= 7],
  ['s3','🔥','٣ أيام ورا بعض','فتحتي التطبيق ٣ أيام بدون ما تقطعين', () => (store.get('n-streak', {}).best || 0) >= 3],
  ['s7','🔥','أسبوع كامل','٧ أيام ورا بعض. ولا يوم فات', () => (store.get('n-streak', {}).best || 0) >= 7],
  ['s14','🔥','أسبوعين','١٤ يوم ورا بعض', () => (store.get('n-streak', {}).best || 0) >= 14],
@@ -2467,6 +2480,45 @@ function fireworks(host, ms){
     for(let i = P.length - 1; i >= 0; i--) if(P[i].l <= 0) P.splice(i, 1);
     if(now - t0 < ms + 2500) requestAnimationFrame(f); else c.remove(); })(t0);
 }
+/* ---------- مويتك وأكلك ---------- */
+const CUPS = 8, MEALS = [['b','فطور','🍳',10],['l','غدا','🍲',15],['d','عشا','🥗',21]];
+const careGet = () => { const t = ymd(new Date()); let c = store.get('n-care', null); if(!c || c.d !== t) c = {d:t, w:0, m:{}}; return c; };
+function careNudge(c){
+  const h = new Date().getHours();
+  const late = MEALS.filter(([k,,, by]) => h >= by && !c.m[k]);
+  if(late.length){ const [k, l] = late[late.length - 1];
+    return {k:'meal', t: k === 'b' ? 'فطرتي؟ لا تمشين يومك على معدة فاضية' : k === 'l' ? 'تغديتي؟ الحين وقت الغدا، كلي شي' : 'تعشيتي؟ لا تنامين جوعانة'}; }
+  const want = Math.max(0, Math.min(CUPS, Math.floor((h - 8) / 1.75)));
+  if(c.w < want - 1) return {k:'water', t:`مويتك قليلة اليوم. المفروض تكونين على ${want} كاسات، اشربي كاسة الحين 💧`};
+  return null;
+}
+function careBox(){
+  const c = careGet(), n = careNudge(c), full = c.w >= CUPS;
+  const cup = i => `<button class="cup${i < c.w ? ' on' : ''}" data-cup="${i}" aria-label="كاسة ${i + 1}"><svg viewBox="0 0 24 30"><path d="M3 3h18l-2.2 23a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="wv" d="M4.6 11h14.8l-1.5 15.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8z"/></svg></button>`;
+  return `<div class="care stage" id="care">
+    <div class="carehd"><b>اهتمي بنفسك</b><span>${full ? 'كملتي مويتك اليوم 💙' : `💧 ${c.w} من ${CUPS} كاسات`}</span></div>
+    ${n ? `<p class="carenudge">${n.t}</p>` : ''}
+    <div class="cups">${Array.from({length:CUPS}, (_, i) => cup(i)).join('')}</div>
+    <div class="meals">${MEALS.map(([k, l, e]) => `<button class="meal${c.m[k] ? ' on' : ''}" data-meal="${k}"><span>${e}</span>${l}${c.m[k] ? ' ✓' : ''}</button>`).join('')}</div>
+    <a class="carecal" href="reminders.ics" target="_blank" rel="noopener">خليه يذكرك بجوالك (يضيف تنبيهات للتقويم) ←</a></div>`;
+}
+function bindCare(){
+  const box = document.getElementById('care'); if(!box) return;
+  const redraw = () => { box.outerHTML = careBox().replace('care stage', 'care'); bindCare(); };
+  box.querySelectorAll('[data-cup]').forEach(b => b.addEventListener('click', () => {
+    const c = careGet(), i = +b.dataset.cup;
+    c.w = i < c.w && i === c.w - 1 ? i : Math.max(c.w, i + 1);
+    const up = c.w > (careGet().w);
+    if(c.w >= CUPS && !c.f){ c.f = 1; store.set('n-care', c); store.set('n-carew', store.get('n-carew', 0) + 1); SND.play('chime'); hearts(18); achCheck(); }
+    else { store.set('n-care', c); SND.play(up ? 'pop' : 'tap'); }
+    redraw();
+  }));
+  box.querySelectorAll('[data-meal]').forEach(b => b.addEventListener('click', () => {
+    const c = careGet(), k = b.dataset.meal; c.m[k] = !c.m[k]; store.set('n-care', c);
+    SND.play(c.m[k] ? 'crunch' : 'tap'); if(c.m[k] && MEALS.every(([x]) => c.m[x])) hearts(12); redraw();
+  }));
+}
+
 function tHome(){
   const d = dayNum(), today = ymd(new Date());
   const nL = Math.min(d, LETTERS.length), letterNew = openedL < nL;
@@ -2512,6 +2564,7 @@ function tHome(){
     <button class="shero stage" data-go="stars" aria-label="نجومنا"><svg viewBox="0 100 400 330" preserveAspectRatio="xMidYMin slice" aria-hidden="true" id="hsky">${starArt()}${shootSvg()}</svg>
       <div class="sh-in"><small>نجومنا · من ٢٢ يوليو ٢٠٢٥</small><b id="hd">${daysT}</b><span>يوم سوا</span><em id="hms"></em><i id="hmile"></i><span class="hbar"><i id="hbi"></i></span></div></button>
     ${(() => { const s = store.get('n-streak', {n:0}); return `<button class="schip stage" id="toAch"><span>🔥 ${s.n || 1} ${(s.n || 1) === 1 ? 'يوم' : (s.n || 1) === 2 ? 'يومين' : (s.n || 1) <= 10 ? 'أيام' : 'يوم'} ورا بعض</span><span>🏅 ${achGot().length} من ${ACH.length} وسام</span></button>`; })()}
+    ${careBox()}
     <div class="seg stage" role="tablist">
       <button role="tab" data-v="today" class="${hv === 'today' ? 'on' : ''}" aria-selected="${hv === 'today'}"><b>اليوم</b><span>${doneN === dT.length ? 'خلصتي كل شي ✓' : `${dT.length - doneN} تنتظرك`}</span></button>
       <button role="tab" data-v="world" class="${hv === 'world' ? 'on' : ''}" aria-selected="${hv === 'world'}"><b>عالمنا</b><span>${wNew ? `${wNew} جديد` : 'قصص، سفر، ظروف'}</span></button>
@@ -2528,7 +2581,7 @@ function tHome(){
       <div id="bmsg"></div></div></div>
     <div class="sec">${card(null, `<h3>لون التطبيق</h3><div class="pals">${PALS.map(([k,c]) => `<button class="pal ${store.get('n-pal','wine') === k ? 'on' : ''}" data-pal="${k}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>`)}</div>`;
   const ta = document.getElementById('toAch'); if(ta) ta.addEventListener('click', () => { tab = 'ach'; render(); window.scrollTo({top:0}); });
-  applySeason(); bindBeat(); welcomeBack(); setTimeout(whatsNew, 700);
+  applySeason(); bindBeat(); bindCare(); welcomeBack(); setTimeout(whatsNew, 700);
   app.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { store.set('n-hv', b.dataset.v); const y = window.scrollY; tHome(); window.scrollTo({top:y}); }));
   const htick = () => { const el = document.getElementById('hms'); if(!el){ clearInterval(window._ht); return; }
     const ms = Date.now() - MET.getTime(), d = Math.floor(ms / 864e5), p2 = n => String(n).padStart(2,'0');
@@ -2615,6 +2668,7 @@ const NEWS = [
  ['story','القصص صارت غير','يوميات بيتنا صارت محادثة بيني وبينك، أكتب لك وتردين. والمغامرة ورحلات الجواز صارت بملء الشاشة، والكلام ينكتب قدامك، ومعها خريطة تبين الطرق اللي مشيتيها والنهايات اللي باقية.','<path d="M5 6h20v14H12l-5 4v-4H5z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>','#6b1d3e'],
  ['stars2','نجومنا كبرت','صار فيها نجمة ذهبية لكل شهر من عمرنا، ومحطاتنا بتواريخها. وإذا شفتي نجمة طايحة، المسيها وتمني أمنية.','<path d="M15 4l3 7 7 .6-5.4 4.6 1.7 7L15 19.5 8.7 23.2l1.7-7L5 11.6l7-.6z" fill="#fff"/>','#3b1d5a'],
  ['g48','لعبة جديدة: ٢٠٤٨','اسحبي القلوب، وكل قلبين متشابهين يصيرون قلب أكبر. وصلي لـ ٢٠٤٨، ولك وسام. واللعبة تنحفظ لو طلعتي وترجعين تكملين.','<rect x="4" y="4" width="10" height="10" rx="2" fill="#fff"/><rect x="16" y="4" width="10" height="10" rx="2" fill="#fff" opacity=".6"/><rect x="4" y="16" width="10" height="10" rx="2" fill="#fff" opacity=".6"/><rect x="16" y="16" width="10" height="10" rx="2" fill="#fff"/>','#f2484f'],
+ ['care','مويتك وأكلك','بالرئيسية صار فيه مكان تسجلين فيه كاسات المويه والفطور والغدا والعشا. وإذا تأخرتي، أذكرك. ولو تبين تنبيهات بجوالك، فيه زر يضيفها للتقويم.','<path d="M15 4c4 6 7 9.5 7 13a7 7 0 0 1-14 0c0-3.5 3-7 7-13z" fill="#fff"/>','#3d8fd6'],
  ['home','الرئيسية صارت أرتب','«اليوم» فيه اللي يتجدد كل يوم، و«عالمنا» فيه القصص والسفر والظروف. ولما أسافر من ٢ لـ ٩ ديسمبر، بيطلع لك فوق شريط يعد الأيام لين أرجع.','<path d="M5 14l10-8 10 8v10H5z" fill="none" stroke="#fff" stroke-width="2.2"/>','#6b1d3e']
 ];
 function whatsNew(){
@@ -2631,7 +2685,7 @@ function whatsNew(){
       <button class="ghost" id="nwSkip" style="margin-top:8px;border:0;font-size:14px">سكّري</button>`);
     m.querySelector('#nwNext').addEventListener('click', () => { if(i < L.length - 1){ i++; draw(); } else close(); });
     m.querySelector('#nwSkip').addEventListener('click', close);
-    const g = m.querySelector('#nwGo'); if(g) g.addEventListener('click', () => { close(); const [tb, gm] = ({stars2:['stars'], g48:['games', '2048']})[k] || [k]; tab = tb; game = gm || null; passView = null; window.scrollTo({top:0}); render(); });
+    const g = m.querySelector('#nwGo'); if(g) g.addEventListener('click', () => { close(); const [tb, gm] = ({stars2:['stars'], g48:['games', '2048'], care:['home']})[k] || [k]; tab = tb; game = gm || null; passView = null; window.scrollTo({top:0}); render(); });
   };
   draw(); document.body.appendChild(m);
 }
