@@ -2555,10 +2555,10 @@ const MILE_TXT = {
 };
 const mileDay = () => Math.floor((Date.now() - MET.getTime()) / 864e5);
 const mileCur = () => { const d = mileDay(); return MILES.filter(x => x <= d && d - x <= 2).pop() || 0; };
-const mileDue = () => { const m = mileCur(); return m && !PREVIEW && !(store.get('n-miles', [])).includes(m); };
+const mileDue = () => { const m = mileCur(); return m && (PREVIEW || !(store.get('n-miles', [])).includes(m)); };
 function mileShow(m){
   m = m || mileCur(); if(!m) return;
-  const seen = store.get('n-miles', []); if(!seen.includes(m)) store.set('n-miles', seen.concat(m));
+  const seen = store.get('n-miles', []); if(!PREVIEW && !seen.includes(m)) store.set('n-miles', seen.concat(m));
   const lines = MILE_TXT[m] || [`${mileName(m)} سوا.`, 'وكل يوم منها كان أحلى من اللي قبله، لأنك فيه.', 'الله يديمك لي، ويديمنا لبعض.'];
   const ms = Date.now() - MET.getTime(), H = Math.floor(m * 24), M = m * 1440;
   const nf = n => n.toLocaleString('en-US');
